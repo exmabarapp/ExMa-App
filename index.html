@@ -5040,6 +5040,7 @@ async function boardList(col, field, sort, local, scope, n) {
   boardMem.set(mk, { t: Date.now(), l });
   return sort([...l]);
 }
+   
 async function boardListDB(col, field, scope, n) {
   if (scope === "alle") {
     /* Allzeit: Top-Einträge laden und Gleichstände berücksichtigen */
