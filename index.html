@@ -2149,7 +2149,8 @@ body.fg-open { overflow: hidden; }
 .adv-meme { margin-top: 14px; border-radius: 16px; overflow: hidden; background: #0b0910; border: 1px solid rgba(255,255,255,.12); text-align: center; }
 .adv-meme b { display: block; padding: 10px 12px; font: 400 17px/1.32 "Dela Gothic One", Impact, sans-serif; text-transform: uppercase; color: #fff; -webkit-text-stroke: .6px #000; text-shadow: 0 2px 0 #000, 0 -1px 0 #000, 1px 0 0 #000, -1px 0 0 #000; letter-spacing: .02em; }
 .adv-meme .pic { background: radial-gradient(80% 90% at 50% 40%, #3a2a3a, #120c14); }
-.adv-meme .pic svg, .adv-meme .pic img { display: block; width: 100%; max-height: 190px; object-fit: cover; }
+.adv-meme .pic svg { display: block; width: 100%; max-height: 190px; object-fit: cover; }
+.adv-meme .pic img { display: block; width: 100%; height: auto; max-height: none; object-fit: contain; }
 .adv-team .advt-chk { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #fff; }
 .adv-team .advt-chk input { width: auto; }
 .advt-q { margin-top: 12px; padding: 10px 12px 12px; border-radius: 14px; border: 1px solid rgba(255,255,255,.15); }
@@ -11475,7 +11476,7 @@ async function advLos(n, d) {
     const inner = win ? advTicket(`Glückwunsch – einer von ${g.plaetze.length} Gewinnern!`, d.preis || "Gewinn", advCode(Advent.uid(), n), n === advHeute() ? "Glückstürchen · heute an der Bar" : "Glückstürchen")
       : advMeme(d.meme) + `<p class="adv-miss">Diesmal kein Freigetränk – dein Los fürs Finale hast du trotzdem.</p>`;
     const fertig = async (neu) => { if (!win) return; advClock(); if (await Advent.eingeloest(n)) advTicketDone(); if (neu) advKonfetti(); };
-    advRubbel(ex, inner, advK("exmaAdvRub" + n), fertig);
+    advRubbel(ex, inner, advK("exmaAdvRub" + n), fertig, win ? .30 : .10);
   }
   if (d.art === "finale" && advOffen(24)) {
     const f = await Advent.finale(); if (!$("advExtra") || !f) return;
@@ -11505,11 +11506,13 @@ function advQuiz(n, d) {
   }));
 }
 /* Rubbellos: Ergebnis liegt unter einer goldenen Rubbelschicht; ab ca. 45 % freigerubbelt wird alles aufgedeckt (einmal pro Türchen) */
-function advRubbel(box, inner, key, fertig) {
+function advRubbel(box, inner, key, fertig, schwelle = .45) {
   if (store.get(key) === "1") { box.innerHTML = inner; fertig(false); return; }
   box.innerHTML = `<div class="adv-rub"><div class="adv-rub-in">${inner}</div><canvas class="adv-rub-cv" aria-label="Rubbellos – zum Aufdecken rubbeln"></canvas><span class="adv-rub-hint">✦ Hier rubbeln ✦</span></div>`;
   const wrap = box.querySelector(".adv-rub"), cv = wrap.querySelector("canvas"), hint = wrap.querySelector(".adv-rub-hint");
-  requestAnimationFrame(() => {
+  /* erst messen, wenn Bilder geladen sind – sonst ist die Rubbelfläche zu klein */
+  const warte = Promise.all([...wrap.querySelectorAll("img")].map((i) => i.complete ? null : new Promise((r) => { i.onload = i.onerror = r; })));
+  Promise.race([warte, new Promise((r) => setTimeout(r, 2500))]).then(() => requestAnimationFrame(() => {
     const r = wrap.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
     cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
     const c = cv.getContext("2d"); c.scale(dpr, dpr);
@@ -11527,14 +11530,14 @@ function advRubbel(box, inner, key, fertig) {
     const check = () => {
       const d = c.getImageData(0, 0, cv.width, cv.height).data; let clear = 0, tot = 0;
       for (let i = 3; i < d.length; i += 4 * 64) { tot++; if (d[i] < 40) clear++; }
-      if (clear / tot > .45) reveal();
+      if (clear / tot > schwelle) reveal();
     };
     const reveal = () => { if (done) return; done = true; cv.style.transition = "opacity .5s"; cv.style.opacity = "0"; hint.remove(); setTimeout(() => cv.remove(), 520); store.set(key, "1"); fertig(true); };
     cv.addEventListener("pointerdown", (e) => { down = true; last = null; cv.setPointerCapture(e.pointerId); hint.style.opacity = "0"; scratch(pos(e)); });
-    cv.addEventListener("pointermove", (e) => { if (!down) return; scratch(pos(e)); if (++moves % 12 === 0) check(); });
+    cv.addEventListener("pointermove", (e) => { if (!down) return; scratch(pos(e)); if (++moves % 6 === 0) check(); });
     cv.addEventListener("pointerup", () => { down = false; check(); });
     cv.addEventListener("pointercancel", () => { down = false; });
-  });
+  }));
 }
 /* Glühwein-Bingo: 3 Glühweine unter 9 Feldern, begrenzte Versuche, ein Spiel pro Person */
 const ADV_GW = `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M12 16h20v16a8 8 0 0 1-8 8h-4a8 8 0 0 1-8-8z" fill="#c4362f" stroke="#1f2a44" stroke-width="2.2" stroke-linejoin="round"/><path d="M32 20c7 0 7 10 0 10" fill="none" stroke="#1f2a44" stroke-width="5"/><path d="M32 20c7 0 7 10 0 10" fill="none" stroke="#c4362f" stroke-width="2.4"/><path d="M14 20h16" stroke="#8e2420" stroke-width="3"/><path d="M17 12c-2-3 2-4 0-7M23 12c-2-3 2-4 0-7M29 12c-2-3 2-4 0-7" stroke="#f3ead8" stroke-width="1.8" fill="none" stroke-linecap="round"/><circle cx="25" cy="29" r="3" fill="#f3d48a"/></svg>`;
