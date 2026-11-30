@@ -5104,37 +5104,6 @@ async function boardListDB(col, field, scope, n) {
     ...d.data()
   }));
 }
-    /* Allzeit: Firestore sortiert Gleichstände (gleiche Becher/Punkte) nur nach Dokument-ID.
-       Darum alle Einträge mit dem Grenzwert nachladen und selbst sortieren (Zeit entscheidet). */
-    const top = await FB.db.collection(col).orderBy(field, "desc").limit(n).get();
-    const docs = new Map(top.docs.map((d) => [d.id, d]));
-    if (top.docs.length) {
-      const edge = top.docs[top.docs.length - 1].data()[field];
-      try { (await FB.db.collection(col).where(field, "==", edge).limit(60).get()).docs.forEach((d) => docs.set(d.id, d)); } catch (e) { console.warn("Gleichstand nachladen", e); }
-    }
-    return [...docs.values()].map((d) => ({ id: d.id, ...d.data() }));
-  } else if (scope === MONAT_START) {
-    /* Startmonat: Einträge mit Monatsfeld sortiert holen + die besten Allzeit-Einträge, die aus diesem Monat
-       stammen, aber noch kein Monatsfeld haben (vor dem Update). Früher: nur die ersten 120 Einträge des Monats –
-       danach tauchten neue Einträge nicht mehr auf (und es gab kein Top-10-Abzeichen). */
-    const [y, m] = scope.split("-").map(Number), a = new Date(y, m - 1, 1).getTime(), b = new Date(y, m, 1).getTime();
-    const ms = (d) => { const t = d.data().at; return t && t.toMillis ? t.toMillis() : t instanceof Date ? t.getTime() : +t || 0; };
-    let neu;
-    try { neu = await FB.db.collection(col).where("monat", "==", scope).orderBy(field, "desc").limit(n).get(); }
-    catch (e) { console.warn("Firestore-Index für die Monats-Bestenliste fehlt noch", e); neu = await FB.db.collection(col).where("monat", "==", scope).limit(60).get(); }
-    const alt = await FB.db.collection(col).orderBy(field, "desc").limit(n).get().catch(() => ({ docs: [] }));
-    const docs = new Map(neu.docs.map((d) => [d.id, d]));
-    alt.docs.forEach((d) => { const x = d.data(); if (!x.monat && ms(d) >= a && ms(d) < b) docs.set(d.id, d); });
-    return [...docs.values()].map((d) => ({ id: d.id, ...d.data() }));
-  } else {
-    try { qs = await FB.db.collection(col).where("monat", "==", scope).orderBy(field, "desc").limit(n).get(); }
-    catch (e) {   /* Index noch nicht angelegt (oder anderer Fehler): ohne Sortierung holen und selbst sortieren */
-      console.warn("Firestore-Index für die Monats-Bestenliste fehlt noch", e);
-      qs = await FB.db.collection(col).where("monat", "==", scope).limit(60).get();
-    }
-  }
-  return qs.docs.map((d) => ({ id: d.id, ...d.data() }));
-}
 
 const Top = {
   KEY: "exmaBeerpongTop",
