@@ -5041,8 +5041,68 @@ async function boardList(col, field, sort, local, scope, n) {
   return sort([...l]);
 }
 async function boardListDB(col, field, scope, n) {
-  let qs;
   if (scope === "alle") {
+    /* Allzeit: Top-Einträge laden und Gleichstände berücksichtigen */
+    const top = await FB.db.collection(col).orderBy(field, "desc").limit(n).get();
+    const docs = new Map(top.docs.map((d) => [d.id, d]));
+
+    if (top.docs.length) {
+      const edge = top.docs[top.docs.length - 1].data()[field];
+      try {
+        (await FB.db.collection(col).where(field, "==", edge).limit(60).get())
+          .docs.forEach((d) => docs.set(d.id, d));
+      } catch (e) {
+        console.warn("Gleichstand nachladen", e);
+      }
+    }
+
+    return [...docs.values()].map((d) => ({ id: d.id, ...d.data() }));
+  }
+
+  /* Monats-Bestenliste:
+     Alle Einträge des Monats laden und später lokal sortieren.
+     Dadurch ist kein zusammengesetzter Firestore-Index erforderlich. */
+  const monatDocs = await FB.db.collection(col)
+    .where("monat", "==", scope)
+    .get();
+
+  const docs = new Map(
+    monatDocs.docs.map((d) => [d.id, d])
+  );
+
+  /* Alte Einträge aus dem Startmonat berücksichtigen,
+     die noch kein Monatsfeld besitzen. */
+  if (scope === MONAT_START) {
+    const [y, m] = scope.split("-").map(Number);
+    const a = new Date(y, m - 1, 1).getTime();
+    const b = new Date(y, m, 1).getTime();
+
+    const ms = (d) => {
+      const t = d.data().at;
+      return t && t.toMillis ? t.toMillis()
+        : t instanceof Date ? t.getTime()
+        : +t || 0;
+    };
+
+    const alt = await FB.db.collection(col)
+      .orderBy(field, "desc")
+      .limit(n)
+      .get()
+      .catch(() => ({ docs: [] }));
+
+    alt.docs.forEach((d) => {
+      const x = d.data();
+      if (!x.monat && ms(d) >= a && ms(d) < b) {
+        docs.set(d.id, d);
+      }
+    });
+  }
+
+  return [...docs.values()].map((d) => ({
+    id: d.id,
+    ...d.data()
+  }));
+}
     /* Allzeit: Firestore sortiert Gleichstände (gleiche Becher/Punkte) nur nach Dokument-ID.
        Darum alle Einträge mit dem Grenzwert nachladen und selbst sortieren (Zeit entscheidet). */
     const top = await FB.db.collection(col).orderBy(field, "desc").limit(n).get();
