@@ -3186,7 +3186,7 @@ const CLUB = {
 };
 
 /* App-Version: bei jedem Update zusammen mit VERSION in sw.js hochzählen (lädt dann z. B. abzeichen.svg frisch) */
-const APP_V = "171";
+const APP_V = "172";
 
 const EVENTS = [
   {
@@ -8332,6 +8332,7 @@ const BADGE_STUFEN = {
   z: { name: "Zapfmeister", unit: "Gläser", need: [3, 5, 10, 15], txt: (n) => `${n} Gläser in einem Spiel gezapft.` },
   zt: { name: "Dauerzapfer", unit: "Gläser", need: [200, 500, 1000, 2000], sum: true, txt: (n) => `Insgesamt ${fmtNum(n)} Gläser gezapft.` },
   zock: { name: "Dauerzocker", unit: "Runden", need: [100, 500, 1000, 2500], sum: true, txt: (n) => `Insgesamt ${fmtNum(n)} Runden Minispiele gespielt.` },
+  tuer: { name: "Adventskalender", unit: "Türchen", need: [1, 5, 12, 20], sum: true, names: ["Erstes Türchen", "Naschkatze", "Plätzchenprofi", "Adventsprofi"], txt: (n) => (n === 1 ? "Dein erstes Türchen am eigenen Tag geöffnet." : `${n} Türchen jeweils am eigenen Tag geöffnet.`) },
   polt: { name: "Heimweg-Marathon", unit: "km", need: [2000, 5000, 10000, 21000], sum: true, km: true, txt: (n) => `Im Polnischen insgesamt ${n / 1000} km gelaufen.` }
 };
 const STUFE_FARBE = ["", "Grün", "Blau", "Rot", "Lila"];
@@ -8371,6 +8372,7 @@ const BADGE_LIST = [
   {"id": "koenig", "name": "Abendkönig", "desc": "Am Clubabend Platz 1 einer Bestenliste.", "tier": 4, "cat": "Am Abend"},
   /* Treue – thematisch sortiert */
   "@abende",
+  "@tuer",
   {"id": "serie", "name": "Seriensieger", "desc": "3 Clubabende in Folge.", "tier": 3, "cat": "Treue"},
   {"id": "mottofan", "name": "Mottofan", "desc": "Bei 3 verschiedenen Mottos dabei.", "tier": 2, "cat": "Treue"},
   {"id": "hatapp", "name": "Hat die App", "desc": "App auf dem Startbildschirm.", "tier": 1, "cat": "Treue"},
@@ -8404,7 +8406,7 @@ const BADGE_LIST = [
   {"id": "kleingedr", "name": "Kleingedrucktes", "desc": "Die Datenschutzerklärung bis ganz unten gelesen.", "tier": 3, "cat": "Geheim"}
 ].flatMap((b) => {
   if (typeof b !== "string") return [b];
-  const g = b.slice(1), d = BADGE_STUFEN[g], cat = { abende: "Treue", samm: "Treue", polt: "Geheim" }[g] || "Minispiele";
+  const g = b.slice(1), d = BADGE_STUFEN[g], cat = { abende: "Treue", samm: "Treue", tuer: "Treue", polt: "Geheim" }[g] || "Minispiele";
   return d.need.map((n, k) => ({ id: `${g}-${k + 1}`, name: d.names ? d.names[k] : `${d.name} ${STUFE_FARBE[k + 1]}`, desc: d.txt(n), tier: k + 1, cat, grp: g, lv: k + 1 }));
 });
 const BADGE_CATS = ["Gold", "Am Abend", "Treue", "Minispiele", "Geheim"];
@@ -8750,6 +8752,8 @@ const Badges = (() => {
     },
     bp(n, ms, movingHit) { stufe("bp", n); if (n >= 50) unlock("bpgold"); if (n >= 10 && ms < 10000) unlock("blitz"); if (movingHit) unlock("moving"); },
     bus(n) { stufe("bus", n); if (n >= 51) unlock("endstation"); },
+    /* Adventskalender: Türchen, die am eigenen Tag geöffnet wurden (= Lose) */
+    tuer(n) { stufe("tuer", n); },
     zapf(n, level, split) { stufe("z", n); if (n >= 19) unlock("zapfgold"); if (level >= .999) unlock("milli"); if (split) unlock("splitg"); },
     turnier(st, mine) {
       if (!mine || !st.groups.length) return;
@@ -11178,7 +11182,7 @@ const Advent = (() => {
     try {
       const [t, nm] = await Promise.all([FB.db.doc("adventT/" + uid()).get(), FB.db.doc("adventName/" + uid()).get()]);
       if (t.exists) {
-        const d = t.data(); me.o = Object.keys(d.o || {}).map(Number); me.c = Object.keys(d.c || {}).map(Number);
+        const d = t.data(); me.o = Object.keys(d.o || {}).map(Number); me.c = Object.keys(d.c || {}).map(Number); Badges.tuer(me.o.length);
         me.qa = {}; me.qf = [];
         for (const [k, v] of Object.entries(d.c || {})) if (v && v.ref === "b:0") me.qf.push(+k);
         for (const [k, v] of Object.entries(d.c || {})) if (v && typeof v.ref === "string" && v.ref.startsWith("q:")) {
@@ -11226,11 +11230,11 @@ const Advent = (() => {
   /* Los für das heutige Türchen (nur am Tag selbst, nur einmal) */
   async function oeffnen(n) {
     markSeen(n);
-    if (PV) { if (!me.name || n !== advHeute() || me.o.includes(n)) return false; me.o.push(n); jset(K_ME, me); return true; }
+    if (PV) { if (!me.name || n !== advHeute() || me.o.includes(n)) return false; me.o.push(n); jset(K_ME, me); Badges.tuer(me.o.length); return true; }
     await bereit(); await load();
     if (!Live.remote || !uid() || !me.name || n !== advHeute() || me.o.includes(n)) return false;
     await losSchreiben("o", n, FB.fv.serverTimestamp());
-    me.o.push(n); jset(K_ME, me); return true;
+    me.o.push(n); jset(K_ME, me); Badges.tuer(me.o.length); return true;
   }
   async function challenge(n, refId) {
     if (PV) { if (!me.name || n !== advHeute() || me.c.includes(n)) return false; me.c.push(n); jset(K_ME, me); toastAdv(`Challenge geschafft – Extra-Los für Türchen ${n}! 🎟️ (Vorschau)`); const st = $("advChSt"); if (st) { st.textContent = "✓ geschafft"; st.className = "st ok"; } advProg(); return true; }
