@@ -2724,6 +2724,12 @@ body:has(#advSheet) .bdg-over { z-index: 95; }
 @keyframes dekoLi { 0%,100% { opacity: .35; } 50% { opacity: 1; } }
 .menu-head { position: relative; }
 .app.dezember .menu-head .logo { position: relative; }
+/* iPhone im Safari-Browser (nicht als App installiert): Safari legt seine Leiste über den oberen Rand.
+   Darum dort oben etwas Luft, damit Logo und Lichterkette darunter sichtbar und antippbar bleiben. */
+.ios-web .menu-head { padding-top: calc(60px + var(--safe-t)); }
+.ios-web .app.dezember .menu-head { padding-top: calc(94px + var(--safe-t)); }
+.ios-web #dekoGirl { top: calc(var(--safe-t) + 48px); }
+.ios-web .deko-hut { top: calc(78px + var(--safe-t)); }
 /* iPhone: Logo muss antippbar sein (5× für den Teamzugang) – sonst schluckt Safari die Klicks
    auf das Bild, zoomt beim schnellen Tippen oder legt die verschwommene Leiste darüber */
 .menu-head .logo, .topbar .logo { position: relative; z-index: 9; cursor: pointer; touch-action: manipulation;
@@ -3186,7 +3192,7 @@ const CLUB = {
 };
 
 /* App-Version: bei jedem Update zusammen mit VERSION in sw.js hochzählen (lädt dann z. B. abzeichen.svg frisch) */
-const APP_V = "172";
+const APP_V = "173";
 
 const EVENTS = [
   {
@@ -4722,6 +4728,7 @@ function setupJump() {
 
 /* App-Installation */
 const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+if (/iP(hone|ad|od)/.test(navigator.userAgent) && !standalone) document.documentElement.classList.add("ios-web");
 const inFrame = (() => { try { return window.self !== window.top; } catch { return true; } })();
 const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 let deferredPrompt = null;
