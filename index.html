@@ -3182,7 +3182,7 @@ const CLUB = {
 };
 
 /* App-Version: bei jedem Update zusammen mit VERSION in sw.js hochzählen (lädt dann z. B. abzeichen.svg frisch) */
-const APP_V = "165";
+const APP_V = "170";
 
 const EVENTS = [
   {
@@ -11209,23 +11209,29 @@ const Advent = (() => {
     await FB.db.doc("adventName/" + uid()).set({ name, stg, mat });
     me.name = name; me.stg = stg; me.mat = mat; jset(K_ME, me);
   }
+  /* Los speichern: Gibt es noch kein Los-Dokument, wird es neu angelegt. Ein „update“ auf ein fehlendes
+     Dokument lehnen die Regeln mit „keine Berechtigung“ ab (nicht mit „nicht gefunden“) – darum vorher nachsehen. */
+  async function losSchreiben(feld, n, v) {
+    const ref = FB.db.doc("adventT/" + uid());
+    const neu = () => ref.set(feld === "o" ? { o: { [n]: v }, c: {} } : { o: {}, c: { [n]: v } });
+    const dazu = () => ref.update({ [feld + "." + n]: v });
+    const da = (await ref.get()).exists;
+    try { await (da ? dazu() : neu()); }
+    catch (e) { await (da ? neu() : dazu()); }   /* falls ein zweites Gerät gerade dasselbe Dokument angelegt hat */
+  }
   /* Los für das heutige Türchen (nur am Tag selbst, nur einmal) */
   async function oeffnen(n) {
     markSeen(n);
     if (PV) { if (!me.name || n !== advHeute() || me.o.includes(n)) return false; me.o.push(n); jset(K_ME, me); return true; }
     await bereit(); await load();
     if (!Live.remote || !uid() || !me.name || n !== advHeute() || me.o.includes(n)) return false;
-    const ref = FB.db.doc("adventT/" + uid()), ts = FB.fv.serverTimestamp();
-    try { await ref.update({ ["o." + n]: ts }); }
-    catch (e) { if (e && e.code === "not-found") await ref.set({ o: { [n]: ts }, c: {} }); else throw e; }
+    await losSchreiben("o", n, FB.fv.serverTimestamp());
     me.o.push(n); jset(K_ME, me); return true;
   }
   async function challenge(n, refId) {
     if (PV) { if (!me.name || n !== advHeute() || me.c.includes(n)) return false; me.c.push(n); jset(K_ME, me); toastAdv(`Challenge geschafft – Extra-Los für Türchen ${n}! 🎟️ (Vorschau)`); const st = $("advChSt"); if (st) { st.textContent = "✓ geschafft"; st.className = "st ok"; } advProg(); return true; }
     if (!Live.remote || !uid() || !me.name || n !== advHeute() || me.c.includes(n)) return false;
-    const ref = FB.db.doc("adventT/" + uid()), v = { at: FB.fv.serverTimestamp(), ref: refId || "" };
-    try { await ref.update({ ["c." + n]: v }); }
-    catch (e) { if (e && e.code === "not-found") await ref.set({ o: {}, c: { [n]: v } }); else throw e; }
+    await losSchreiben("c", n, { at: FB.fv.serverTimestamp(), ref: refId || "" });
     me.c.push(n); jset(K_ME, me); toastAdv(`Challenge geschafft – Extra-Los für Türchen ${n}! 🎟️`);
     const st = $("advChSt"); if (st) { st.textContent = "✓ geschafft"; st.className = "st ok"; }
     if (typeof advProg === "function") advProg(); return true;
