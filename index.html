@@ -11318,7 +11318,23 @@ const Advent = (() => {
     if (typeof advProg === "function") advProg(); return true;
   }
   /* Nach jedem gespeicherten Spielstand: passt er zur heutigen Challenge? */
- async function aufgabe(kind) {
+ async function spielstand(spiel, wert, refId) {
+  const n = advHeute();
+  if (!n || me.c.includes(n) || !me.name) return;
+
+  const d = jget(K_T(n), null);
+  const ch = d && d.d && d.d.ch;
+
+  if (!ch || ch.spiel !== spiel || wert < ch.min) return;
+
+  try {
+    await challenge(n, refId);
+  } catch (e) {
+    console.warn("Challenge", e);
+  }
+}
+
+async function aufgabe(kind) {
   const n = advHeute();
   if (!n) return false;
 
