@@ -11168,7 +11168,7 @@ const xlMark = (e) => e && e.xl ? `<i class="xl-mk" title="mit Extraleben" aria-
 const ADV_VORLAGE = {
   1: { art: "start", leben: 1, titel: "Willkommen im ExMa-Adventskalender!", text: "Ab heute geht hier jeden Morgen um 8 Uhr ein Türchen auf – bis Heiligabend.\n\nSo geht’s: Jedes Türchen, das du am selben Tag öffnest, ist ein Los. Manche Türchen haben eine kleine Aufgabe – die gibt ein Extra-Los. An den Clubabenden warten Glückstürchen mit Freigetränken.\n\nUnd am 24. verlosen wir unter allen Losen einen Airfryer. Dein erstes Los hast du hiermit schon sicher. 🎟️" },
   2: { art: "glueck", titel: "Heute ist X-Mas! 🎄", text: "Weihnachtsmarkt ab 18 Uhr, Club ab 21 Uhr. Heute verlosen wir unter allen, die dieses Türchen öffnen, 5 Freigetränke für den Abend – ob du dabei bist, siehst du sofort.", preis: "1 Freigetränk", plaetze: [3, 7, 12, 14, 19], btnT: "Infos zum Abend", btnL: "#exma-xmas", meme: { oben: "Wenn du dachtest, heute ist dein Glückstag", unten: "und dann doch wieder selbst zahlst", art: "geld" } },
-  3: { art: "challenge", titel: "Teil ein Foto von X-Mas", text: "Die ersten Bilder von gestern sind auf der Fotowand. Such dir eins aus und teil es mit jemandem – dafür gibt’s ein Extra-Los.", belohnung: "1 Extra-Los", ch: { spiel: "foto", min: 0 }, btnT: "Zur Fotowand", btnL: "#fotowand" },
+  3: { art: "challenge", titel: "Schau dir die X-Mas-Fotos an", text: "Die ersten Bilder von gestern sind online. Öffne unseren Fotoordner auf Google Drive – dafür gibt’s ein Extra-Los.", belohnung: "1 Extra-Los", ch: { spiel: "drive", min: 0 }, btnT: "Google Drive öffnen", btnL: "https://drive.google.com/drive/folders/1C5orHPw4jBbj7t3EH7HZjYtHBYrCbyEd?usp=sharing" },
   4: { art: "challenge", leben: 1, titel: "Busfahrer für den Heimweg", text: "Uniwoche geschafft! Für die Fahrt nach Hause: Schaff im Busfahrer mindestens 20 Karten und speicher dein Ergebnis.", belohnung: "1 Extra-Los", ch: { spiel: "busfahrer", min: 20 }, btnT: "Busfahrer spielen", btnL: "#busfahrer" },
   5: { art: "inhalt", titel: "Unsere X-Mas-Drinks zum Nachmixen", text: "Christmas Spritz\n100 ml Prosecco, 4 cl Aperol (oder 2 cl Zimtsirup), ein Schuss Soda, Eis. Mit einem Rosmarinzweig und ein paar Granatapfelkernen servieren.\n\nLebkuchen Espresso Martini\n4 cl Wodka, 3 cl Kaffeelikör, 3 cl frischer Espresso, 1–2 cl Lebkuchensirup. Mit viel Eis kräftig shaken, ins gekühlte Glas abseihen, drei Kaffeebohnen obendrauf." },
   6: { art: "versteck", titel: "Wir haben etwas versteckt …", text: "Irgendwo auf dem Campus wartet eine Überraschung auf dich. Hier ist der erste Hinweis: der Umkreis, in dem es liegt. Wer es findet, darf es behalten!\n\nMorgen gibt’s ein genaueres Bild." },
@@ -11535,9 +11535,14 @@ async function advSheet(n) {
     else { window.open(`https://wa.me/?text=${encodeURIComponent(text + " " + url)}`, "_blank", "noopener"); done(); }
   });
   body.querySelectorAll("[data-advgo]").forEach((el) => el.addEventListener("click", () => {
-    if (d.streich) { setTimeout(() => { const ex = $("advExtra"); if (ex) ex.innerHTML = `<p class="adv-miss">Reingefallen! 😄 Dein normales Los hast du trotzdem.</p>`; }, 400); return; }
-    advClose();
-  }));
+  if (d.streich) { setTimeout(() => { const ex = $("advExtra"); if (ex) ex.innerHTML = `<p class="adv-miss">Reingefallen! 😄 Dein normales Los hast du trotzdem.</p>`; }, 400); return; }
+
+  if (d.ch && d.ch.spiel === "drive" && window.__advAufgabe) {
+    window.__advAufgabe("drive");
+  }
+
+  advClose();
+}));
   if (!me.name && (Live.remote || ADV_PV)) { advAnmeldung(n, d); return; }
   await advLos(n, d);
 }
