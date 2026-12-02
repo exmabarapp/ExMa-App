@@ -11131,7 +11131,7 @@ function renderTeamPage() {
    Finale:     Team zieht ein Los → adventZiehung/finale (einmalig) + adventGewinn/<Konto> (Code: nur Gewinner und Team).
    Kosten:     ~1 Schreibvorgang pro Person und Tag, 1 Lesezugriff pro neuem Türchen. */
 const ADV_Y = 2026, ADV_H = 8;
-const ADV_SPIEL = { beerpong: ["Beerpong", "cups", "Becher"], busfahrer: ["Busfahrer", "score", "Karten"], zapfmeister: ["Zapfmeister", "score", "Punkte"], polnischen: ["Polnischen", "dm", "dm"] };
+const ADV_SPIEL = { beerpong: ["Beerpong", "cups", "Becher"], busfahrer: ["Busfahrer", "score", "Karten"], zapfmeister: ["Zapfmeister", "score", "Punkte"], polnischen: ["Polnischen", "dm", "dm"], drive: ["Google Drive", "", "Ordner"] };
 const ADV_ART = { start: "Start", glueck: "Glückstürchen", bingo: "Glühwein-Bingo", erste5: "Erste 5", quiz: "Quizfrage", challenge: "Challenge", inhalt: "Für dich", versteck: "Versteck", finale: "Finale" };
 /* Grobgerüst – im Team-Bereich mit „Vorlage einspielen“ in die Datenbank, danach dort frei änderbar */
 /* ================= Extraleben (aus dem Adventskalender) =================
@@ -11318,19 +11318,20 @@ const Advent = (() => {
     if (typeof advProg === "function") advProg(); return true;
   }
   /* Nach jedem gespeicherten Spielstand: passt er zur heutigen Challenge? */
-  async function spielstand(spiel, wert, refId) {
-    const n = advHeute(); if (!n || me.c.includes(n) || !me.name) return;
-    const d = jget(K_T(n), null); const ch = d && d.d && d.d.ch;
-    if (!ch || ch.spiel !== spiel || wert < ch.min) return;
-    try { await challenge(n, refId); } catch (e) { console.warn("Challenge", e); }
+ async function aufgabe(kind) {
+  const n = advHeute();
+  if (!n) return false;
+
+  const d = await inhalt(n);
+  const ch = d && d.ch;
+
+  if (ch && (ch.spiel === kind || (kind === "wunsch" && ch.spiel === "frei"))) {
+    return await challenge(n, "");
   }
-  /* Aufgabe ohne Spielstand: „wunsch“, „foto“, „abzeichen“, „geheim“ (oder „frei“ = Wunsch). Zählt nur, wenn das heutige Türchen genau diese Aufgabe hat. */
-  function aufgabe(kind) {
-    const n = advHeute(); if (!n) return;
-    const d = jget(K_T(n), null); const ch = d && d.d && d.d.ch;
-    if (ch && (ch.spiel === kind || (kind === "wunsch" && ch.spiel === "frei"))) challenge(n, "").catch((e) => console.warn("Challenge", e));
-  }
-  window.__advAufgabe = aufgabe;
+
+  return false;
+}
+window.__advAufgabe = aufgabe;
   /* Quiz: eine Antwort pro Türchen (die Regeln verbieten Änderungen). Nur die richtige gibt ein Los. */
   async function quiz(n, i, ok) {
     if (PV) { if (!me.name || n !== advHeute() || me.c.includes(n)) return false; me.qa = me.qa || {}; me.qa[n] = i; if (i !== ok) me.qf = [...new Set([...(me.qf || []), n])]; me.c.push(n); jset(K_ME, me); return true; }
@@ -11534,15 +11535,21 @@ async function advSheet(n) {
     if (navigator.share) navigator.share({ title: "ExMa Bar", text, url }).then(done).catch(() => {});
     else { window.open(`https://wa.me/?text=${encodeURIComponent(text + " " + url)}`, "_blank", "noopener"); done(); }
   });
-  body.querySelectorAll("[data-advgo]").forEach((el) => el.addEventListener("click", () => {
-  if (d.streich) { setTimeout(() => { const ex = $("advExtra"); if (ex) ex.innerHTML = `<p class="adv-miss">Reingefallen! 😄 Dein normales Los hast du trotzdem.</p>`; }, 400); return; }
+  body.querySelectorAll("[data-advgo]").forEach((el) => el.addEventListener("click", async () => {
+    if (d.streich) {
+      setTimeout(() => {
+        const ex = $("advExtra");
+        if (ex) ex.innerHTML = `<p class="adv-miss">Reingefallen! 😄 Dein normales Los hast du trotzdem.</p>`;
+      }, 400);
+      return;
+    }
 
-  if (d.ch && d.ch.spiel === "drive" && window.__advAufgabe) {
-    window.__advAufgabe("drive");
-  }
+    if (d.ch && d.ch.spiel === "drive" && window.__advAufgabe) {
+      await window.__advAufgabe("drive");
+    }
 
-  advClose();
-}));
+    advClose();
+  }));
   if (!me.name && (Live.remote || ADV_PV)) { advAnmeldung(n, d); return; }
   await advLos(n, d);
 }
