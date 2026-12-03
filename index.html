@@ -11338,6 +11338,14 @@ async function aufgabe(kind) {
   const n = advHeute();
   if (!n) return false;
 
+  await bereit();
+  await load();
+
+  if (!Live.remote || !uid() || !me.name) {
+    toastAdv("Bitte zuerst anmelden und Internetverbindung prüfen.");
+    return false;
+  }
+
   const d = await inhalt(n);
   const ch = d && d.ch;
 
