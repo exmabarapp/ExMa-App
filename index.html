@@ -11559,21 +11559,25 @@ async function advSheet(n) {
     if (navigator.share) navigator.share({ title: "ExMa Bar", text, url }).then(done).catch(() => {});
     else { window.open(`https://wa.me/?text=${encodeURIComponent(text + " " + url)}`, "_blank", "noopener"); done(); }
   });
-  body.querySelectorAll("[data-advgo]").forEach((el) => el.addEventListener("click", async () => {
-    if (d.streich) {
-      setTimeout(() => {
-        const ex = $("advExtra");
-        if (ex) ex.innerHTML = `<p class="adv-miss">Reingefallen! 😄 Dein normales Los hast du trotzdem.</p>`;
-      }, 400);
-      return;
-    }
+  body.querySelectorAll("[data-advgo]").forEach((el) => el.addEventListener("click", () => {
+  if (d.streich) {
+    setTimeout(() => {
+      const ex = $("advExtra");
+      if (ex) ex.innerHTML = `<p class="adv-miss">Reingefallen! 😄 Dein normales Los hast du trotzdem.</p>`;
+    }, 400);
+    return;
+  }
 
-    if (d.ch && d.ch.spiel === "drive" && window.__advAufgabe) {
-      await window.__advAufgabe("drive");
-    }
+  // Türchen sofort schließen
+  advClose();
 
-    advClose();
-  }));
+  // Extra-Los unabhängig davon im Hintergrund speichern
+  if (d.ch && d.ch.spiel === "drive" && window.__advAufgabe) {
+    window.__advAufgabe("drive").catch((e) => {
+      console.warn("Drive-Challenge konnte nicht gespeichert werden:", e);
+    });
+  }
+}));
   if (!me.name && (Live.remote || ADV_PV)) { advAnmeldung(n, d); return; }
   await advLos(n, d);
 }
