@@ -11559,25 +11559,31 @@ async function advSheet(n) {
     if (navigator.share) navigator.share({ title: "ExMa Bar", text, url }).then(done).catch(() => {});
     else { window.open(`https://wa.me/?text=${encodeURIComponent(text + " " + url)}`, "_blank", "noopener"); done(); }
   });
-  body.querySelectorAll("[data-advgo]").forEach((el) => el.addEventListener("click", () => {
-  if (d.streich) {
-    setTimeout(() => {
-      const ex = $("advExtra");
-      if (ex) ex.innerHTML = `<p class="adv-miss">Reingefallen! 😄 Dein normales Los hast du trotzdem.</p>`;
-    }, 400);
-    return;
-  }
+    body.querySelectorAll("[data-advgo]").forEach((el) => el.addEventListener("click", () => {
+    if (d.streich) {
+      setTimeout(() => {
+        const ex = $("advExtra");
+        if (ex) ex.innerHTML = `<p class="adv-miss">Reingefallen! 😄 Dein normales Los hast du trotzdem.</p>`;
+      }, 400);
+      return;
+    }
 
-  // Türchen sofort schließen
-  advClose();
-
-  // Extra-Los unabhängig davon im Hintergrund speichern
-  if (d.ch && d.ch.spiel === "drive" && window.__advAufgabe) {
-    window.__advAufgabe("drive").catch((e) => {
-      console.warn("Drive-Challenge konnte nicht gespeichert werden:", e);
-    });
-  }
-}));
+    /* Drive-Challenge im Hintergrund speichern – das Türchen bleibt offen */
+    if (heute && d.ch && d.ch.spiel === "drive" && !Advent.me().c.includes(n) && window.__advAufgabe) {
+      Promise.resolve()
+        .then(() => window.__advAufgabe("drive"))
+        .then((ok) => {
+          if (ok !== true) return;
+          const st = $("advChSt");
+          if (st) { st.textContent = "✓ geschafft"; st.className = "st ok"; }
+          toastAdv("⭐ Extra-Los gesichert!");
+        })
+        .catch((err) => {
+          console.warn("Drive-Challenge konnte nicht gespeichert werden:", err);
+          toastAdv("Extra-Los konnte nicht gespeichert werden – Internet?");
+        });
+    }
+  }));
   if (!me.name && (Live.remote || ADV_PV)) { advAnmeldung(n, d); return; }
   await advLos(n, d);
 }
