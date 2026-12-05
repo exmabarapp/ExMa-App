@@ -3243,7 +3243,7 @@ const CLUB = {
 };
 
 /* App-Version: bei jedem Update zusammen mit VERSION in sw.js hochzählen (lädt dann z. B. abzeichen.svg frisch) */
-const APP_V = "184";
+const APP_V = "185";
 
 const EVENTS = [
   {
@@ -11382,7 +11382,7 @@ const Advent = (() => {
   /* Inhalt eines Türchens: einmal laden, dann vom Handy (2 h, damit spätere Korrekturen ankommen) */
   async function inhalt(n) {
     if (PV) {
-      const tpl = ADV_VORLAGE[n] ? { ...ADV_VORLAGE[n], vorschau: true } : null;
+      const tpl = ADV_VORLAGE[n] ? { ...ADV_VORLAGE[n], vorschau: true, nurVorlage: true } : null;
       if (!Live.remote) return tpl;
       try { const s = await FB.db.doc("advent/t" + n).get(); return s.exists ? { ...s.data(), vorschau: true } : tpl; } catch { return tpl; }
     }
@@ -11651,6 +11651,7 @@ async function advSheet(n) {
   const chSt = !chDone ? (heute ? "offen" : "vorbei") : (me.qf || []).includes(n) ? (d.bingo ? "✗ verloren" : "✗ falsch") : "✓ geschafft";
   body.innerHTML = `
     ${d.vorschau ? `<p class="adv-pv">Vorschau – hier wird nichts gespeichert, Lose zählen nicht.</p>` : ""}
+    ${d.nurVorlage ? `<p class="adv-pv">Nur die eingebaute Vorlage – dein Inhalt aus der Datenbank ist vor dem Tag nur im Team-Bereich sichtbar.</p>` : ""}
     <span class="chip">✦ ${esc(ADV_ART[d.art] || "Türchen")}</span>
     ${d.bild ? `<img class="adv-img" src="${esc(d.bild)}" alt="">` : ""}
     ${d.text ? `<p>${esc(d.text).replace(/\n/g, "<br>")}</p>` : ""}
