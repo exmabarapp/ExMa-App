@@ -2716,6 +2716,57 @@ body:has(#advSheet) .bdg-over { z-index: 95; }
 .mt-tag .mt-n{margin-top:4px;font:400 36px/1.02 "Gloock",Georgia,serif;color:#13241c}
 .mt-tag .mt-pr{margin-top:6px;font-size:60px;color:#13241c}.mt-tag .mt-pr em{color:#B8302F}
 .mt-leer{inset:0;display:grid;place-items:center;text-align:center;font:400 64px/1.2 "Gloock",Georgia,serif}.mt-leer small{display:block;margin-top:14px;font:400 28px "Bricolage Grotesque",sans-serif;opacity:.7}
+
+/* ===== Pause bis Januar: kleines Banner + große Infotafel (Milchglas) ===== */
+.pz-klein, .pz-tafel { --pz-g: #E9C46A; color: #fff; position: relative; overflow: hidden;
+  background: linear-gradient(160deg, rgba(255,255,255,.16), rgba(255,255,255,.06) 55%, rgba(255,255,255,.1));
+  -webkit-backdrop-filter: blur(16px) saturate(140%); backdrop-filter: blur(16px) saturate(140%);
+  border: 1px solid rgba(255,255,255,.22); box-shadow: inset 0 1px 0 rgba(255,255,255,.28), 0 14px 30px rgba(0,0,0,.35); }
+.pz-klein::before, .pz-tafel::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .55;
+  background: radial-gradient(circle at 12% 18%, #fff 0 1px, transparent 1.6px), radial-gradient(circle at 78% 30%, #fff 0 1px, transparent 1.6px),
+  radial-gradient(circle at 46% 70%, #fff 0 .8px, transparent 1.4px), radial-gradient(circle at 90% 82%, #fff 0 1px, transparent 1.6px),
+  radial-gradient(circle at 30% 92%, #fff 0 .8px, transparent 1.4px); }
+.pz-klein { margin: 10px 0 0; padding: 12px; border-radius: 20px; }
+.pz-k-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 0 2px; }
+.pz-k-top small { font-size: 10px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--pz-g); }
+.pz-k-top b { font-size: 15px; font-weight: 800; }
+.pz-k-r { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 9px; }
+.pz-k-p { display: flex; align-items: center; gap: 8px; padding: 6px 10px 6px 6px; border-radius: 14px; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.14); min-width: 0; }
+.pz-k-p i { width: 32px; height: 32px; flex: none; border-radius: 10px; padding: 3px; background: rgba(255,255,255,.85); } .pz-k-p i svg { width: 100%; height: 100%; display: block; }
+.pz-k-p b { display: block; font-size: 12px; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .pz-k-p small { display: block; font-size: 10.5px; color: var(--pz-g); font-weight: 700; }
+.pz-tafel { margin: 14px 0 0; padding: 20px 16px 16px; border-radius: 28px; }
+.pz-tafel::after { content: ""; position: absolute; width: 240px; height: 240px; right: -90px; top: -110px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, rgba(233,196,106,.35), transparent 65%); }
+.pz-kopf { position: relative; display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.pz-kopf small { font-size: 11px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--pz-g); }
+.pz-kopf b { display: block; margin-top: 7px; font-family: var(--f-display); font-weight: 400; font-size: 32px; line-height: .95; text-transform: uppercase; text-shadow: 0 2px 14px rgba(0,0,0,.35); }
+.pz-kopf em { font-style: normal; color: var(--pz-g); }
+.pz-cd { flex: none; width: 74px; height: 74px; border-radius: 50%; display: grid; place-content: center; text-align: center;
+  background: rgba(255,255,255,.12); border: 2px solid var(--pz-g); box-shadow: 0 0 0 5px rgba(233,196,106,.12), 0 6px 16px rgba(0,0,0,.3); }
+.pz-cd b { margin: 0; font-size: 28px; line-height: 1; color: #fff; text-shadow: none; } .pz-cd span { font-size: 9.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--pz-g); margin-top: 2px; }
+.pz-weg { position: relative; list-style: none; margin: 18px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; }
+.pz-weg::before { content: ""; position: absolute; top: 17px; left: 16.6%; right: 16.6%; height: 2px; background: repeating-linear-gradient(90deg, rgba(255,255,255,.45) 0 6px, transparent 6px 11px); }
+.pz-weg li { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.pz-weg li i { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: rgba(30,38,66,.9); border: 1.5px solid rgba(255,255,255,.35); }
+.pz-weg li i svg { width: 20px; height: 20px; }
+.pz-weg li b { font-size: 12.5px; font-weight: 800; margin-top: 4px; } .pz-weg li small { font-size: 10.5px; color: rgba(255,255,255,.65); line-height: 1.2; padding: 0 2px; }
+.pz-weg li.jetzt i { background: var(--pz-g); border-color: #fff; box-shadow: 0 0 0 5px rgba(233,196,106,.25), 0 0 18px rgba(233,196,106,.6); }
+.pz-weg li.jetzt i svg { stroke: #1f2a44; }
+.pz-weg li.jetzt b::after { content: "jetzt"; display: block; width: max-content; margin: 3px auto 0; padding: 1px 7px; border-radius: 99px; font-size: 9.5px; letter-spacing: .08em; text-transform: uppercase; background: var(--pz-g); color: #1f2a44; }
+.pz-weg li.vorbei { opacity: .45; }
+.pz-peek { position: relative; margin-top: 18px; }
+.pz-peek-l { display: inline-block; transform: rotate(-3deg); padding: 3px 10px; margin: 0 0 -6px 6px; position: relative; z-index: 2; border-radius: 6px;
+  font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; background: var(--pz-g); color: #1f2a44; box-shadow: 0 3px 8px rgba(0,0,0,.3); }
+.pz-peek-g { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.pz-p { position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 4px; padding: 14px 12px 12px; border-radius: 20px; border: 1px solid rgba(255,255,255,.2); }
+.pz-p i { width: 58px; height: 58px; margin-bottom: 4px; border-radius: 16px; padding: 5px; background: rgba(255,255,255,.88); box-shadow: 0 6px 14px rgba(0,0,0,.25); transform: rotate(-4deg); }
+.pz-casino i { transform: rotate(4deg); }
+.pz-p i svg { width: 100%; height: 100%; display: block; }
+.pz-p small { font-size: 10.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--pz-g); }
+.pz-p b { font-family: var(--f-display); font-weight: 400; font-size: 15px; overflow-wrap: anywhere; line-height: 1.02; text-transform: uppercase; }
+.pz-p em { font-style: normal; font-size: 11.5px; line-height: 1.3; color: rgba(255,255,255,.75); }
+.pz-neujahr { background: linear-gradient(160deg, rgba(246,211,60,.32), rgba(246,211,60,.06)); }
+.pz-casino { background: linear-gradient(160deg, rgba(200,20,50,.42), rgba(122,12,46,.12)); }
 /* ================= Dezember-Look ================= */
 .app.dezember .menu-head { padding-top: calc(48px + var(--safe-t)); }
 #dekoGirl { position: absolute; left: 0; right: 0; top: calc(var(--safe-t) + 2px); height: 56px; pointer-events: none; }
@@ -3192,7 +3243,7 @@ const CLUB = {
 };
 
 /* App-Version: bei jedem Update zusammen mit VERSION in sw.js hochzählen (lädt dann z. B. abzeichen.svg frisch) */
-const APP_V = "183";
+const APP_V = "184";
 
 const EVENTS = [
   {
@@ -9150,6 +9201,62 @@ function renderDjPage() {
   djTimer = setInterval(() => { if (location.hash !== "#dj") { clearInterval(djTimer); return; } ago(); if (!document.hidden && Date.now() - at > 6000) refresh(); }, 1000);
 }
 
+/* ================= Pause zwischen Volltanken und Neujahr: Infotafel mit Sneak Peek =================
+   klein: unter dem Adventskalender, solange Volltanken noch kommt
+   groß:  ab Ende Volltanken bis zur Neujahrsparty – bis Heiligabend unter dem Adventskalender, danach oben */
+const PAUSE = {
+  ab: new Date("2026-12-10T03:00:00+01:00"),
+  bis: new Date("2027-01-06T12:00:00+01:00"),
+  peek: [
+    { k: "neujahr", wann: "Mi 6. Januar", was: "Neujahrsparty", info: "Wir starten ins neue Jahr – mit Limoncello" },
+    { k: "casino", wann: "ab 4. Januar", was: "ExMa Royale", info: "Unser Casino in der App – 5 Tische, Abzeichen als Chips" },
+  ],
+};
+const pauseArt = {
+  neujahr: `<svg viewBox="0 0 64 64" aria-hidden="true"><g stroke="#1f2a44" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M22 58 h20 M32 58 V40" fill="none"/><path d="M20 12 h24 l-3 20 q-1 8 -9 8 q-8 0 -9 -8z" fill="#fff1a8"/>
+    <path d="M21.4 22 h21.2 l-1.6 10 q-1 6 -9 6 q-8 0 -9 -6z" fill="#f6d33c"/></g>
+    <g fill="#ffd166"><circle cx="50" cy="12" r="2.4"/><circle cx="12" cy="18" r="2"/><circle cx="54" cy="28" r="1.6"/></g>
+    <path d="M48 6 l1.2 2.6 2.8.4 -2 2 .5 2.8 -2.5 -1.4 -2.5 1.4 .5 -2.8 -2 -2 2.8-.4z" fill="#fff"/></svg>`,
+  casino: `<svg viewBox="0 0 64 64" aria-hidden="true"><g stroke="#1f2a44" stroke-width="2" stroke-linejoin="round">
+    <ellipse cx="32" cy="46" rx="20" ry="7" fill="#7A0C2E"/><path d="M12 40 v6 a20 7 0 0 0 40 0 v-6" fill="#5a0822"/><ellipse cx="32" cy="40" rx="20" ry="7" fill="#B00020"/>
+    <path d="M12 32 v6 a20 7 0 0 0 40 0 v-6" fill="#8a6d22"/><ellipse cx="32" cy="32" rx="20" ry="7" fill="#C8A951"/>
+    <ellipse cx="32" cy="32" rx="9" ry="3" fill="#EFE3C1"/></g>
+    <g stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M14 32 h4 M46 32 h4 M30 25.4 h4 M30 38.6 h4"/></g>
+    <g transform="translate(44 12) rotate(14)"><rect x="-8" y="-8" width="16" height="16" rx="3.6" fill="#EFE3C1" stroke="#1f2a44" stroke-width="2"/>
+    <circle cx="-3.4" cy="-3.4" r="1.7" fill="#B00020"/><circle cx="3.4" cy="3.4" r="1.7" fill="#B00020"/><circle r="1.7" fill="#B00020"/></g></svg>`,
+};
+function pauseZeit(t) { return t < PAUSE.bis; }
+const pauseIco = {
+  buch: `<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M9 8h7"/></svg>`,
+  baum: `<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3 5h-2l4 6h-2.5l4 6H5.5l4-6H7l4-6H9z"/><path d="M12 19v3"/></svg>`,
+  start: `<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/><circle cx="12" cy="12" r="2.5"/></svg>`,
+};
+function pauseKlein(t) {
+  if (!(t < PAUSE.ab)) return "";
+  return `<div class="pz-klein" role="note">
+    <div class="pz-k-top"><b>Danach: Pause bis Januar</b><small>Sneak Peek</small></div>
+    <div class="pz-k-r">${PAUSE.peek.map((x) => `<span class="pz-k-p"><i>${pauseArt[x.k]}</i><span><b>${esc(x.was)}</b><small>${esc(x.wann)}</small></span></span>`).join("")}</div>
+  </div>`;
+}
+function pauseGross(t) {
+  if (!(t >= PAUSE.ab && t < PAUSE.bis)) return "";
+  const vorWeih = t < new Date("2026-12-25T00:00:00+01:00");
+  const tage = Math.max(0, Math.ceil((new Date("2027-01-06T00:00:00+01:00") - t) / 864e5));
+  return `<section class="pz-tafel" aria-label="Pause bis Januar">
+    <div class="pz-kopf"><div><small>Club macht Pause</small><b>Wir sehen uns<br><em>im Januar</em></b></div>
+      <div class="pz-cd" aria-label="noch ${tage} Tage"><b>${tage}</b><span>${tage === 1 ? "Tag" : "Tage"}</span></div></div>
+    <ol class="pz-weg">
+      <li class="${vorWeih ? "jetzt" : "vorbei"}"><i>${pauseIco.buch}</i><b>Prüfungen</b><small>Viel Erfolg!</small></li>
+      <li class="${vorWeih ? "" : "jetzt"}"><i>${pauseIco.baum}</i><b>Weihnachten</b><small>Erholt euch gut</small></li>
+      <li><i>${pauseIco.start}</i><b>Neustart</b><small>Mi 6. Januar</small></li>
+    </ol>
+    <div class="pz-peek"><span class="pz-peek-l">Sneak Peek</span>
+      <div class="pz-peek-g">${PAUSE.peek.map((x) => `<div class="pz-p pz-${x.k}"><i>${pauseArt[x.k]}</i><small>${esc(x.wann)}</small><b>${esc(x.was)}</b><em>${esc(x.info)}</em></div>`).join("")}</div>
+    </div>
+  </section>`;
+}
+
 /* ================= Fotowand: alle vergangenen Clubabende als Polaroids ================= */
 /* Titel im Stil der Abend-Kacheln (Neon, Verlauf, Kontur, Schreibschrift), verkleinert fürs Polaroid */
 /* Hintergrund wie auf den Abend-Kacheln: die gezeichnete Szene des Mottos */
@@ -9736,7 +9843,9 @@ function buildMenu() {
   const tNow = new Date(), ph = clubPhase(tNow);
   phBuiltKey = phaseKey(ph, tNow);
   /* im Rückblick zeigt die große Kachel schon den nächsten Abend */
-  const evA = ph && ph.phase === "rueck" ? EVENTS.find((e) => e.startDate > tNow) || null : EVENTS[now];
+  let evA = ph && ph.phase === "rueck" ? EVENTS.find((e) => e.startDate > tNow) || null : EVENTS[now];
+  /* in der Pause: vergangener Abend weicht der Infotafel (außer Rückblick-Phase des Abends) */
+  if (evA && isPast(evA) && !(ph && ph.phase) && pauseGross(tNow)) evA = null;
   const evB = evA ? EVENTS[EVENTS.indexOf(evA) + 1] : null;
   const nextStrip = (ev) => {
     const i = EVENTS.indexOf(ev);
@@ -9814,7 +9923,7 @@ function buildMenu() {
     </div>`;
   /* ---- je nach Phase zusammensetzen ---- */
   const tnTile = (ev) => ev && ev.turnier && tnOpen(ev) ? `<a class="tn-link" href="#turnier"><span>🏆</span><span><b>Beerpong-Turnier</b><small>Gruppen, Spielplan &amp; Turnierbaum – live</small></span><i>${ICON_ARROW}</i></a>` : "";
-  const hero = (label, cdTo) => evA ? `<div class="hm-hero">${evTile(evA, label, true, cdTo)}</div>${ph && ph.phase !== "rueck" ? "" : tnTile(evA)}` : `<div class="tile-btn hm-nextsoon"><small>Nächster Abend</small><b>Folgt bald</b><span>Infos kommen hier und auf Instagram.</span></div>`;
+  const hero = (label, cdTo) => evA ? `<div class="hm-hero">${evTile(evA, label, true, cdTo)}</div>${ph && ph.phase !== "rueck" ? "" : tnTile(evA)}` : pauseGross(tNow) || `<div class="tile-btn hm-nextsoon"><small>Nächster Abend</small><b>Folgt bald</b><span>Infos kommen hier und auf Instagram.</span></div>`;
   const next = evB ? nextStrip(evB) : "";
   /* Semester-Zeitstrahl: der letzte Abend (Fotos), der aktuelle und alle kommenden */
   const semester = (() => {
@@ -9845,7 +9954,7 @@ function buildMenu() {
         ${phMarkt(ev, tNow)}${phSpecials(ev)}${phHappy(ev, tNow)}
         <div class="ph-row"><button type="button" class="ph-btn wa" data-share="${i}">${ICON_WA}Freunde einladen</button><a class="ph-btn" href="#${ev.id}">Drinks &amp; Preise</a></div>
       </div>
-      ${advTile()}${games}${bar}${next}${semester}${rest}`;
+      ${advTile()}${pauseKlein(tNow)}${games}${bar}${next}${semester}${rest}`;
   } else if (ph && ph.phase === "live") {
     const ev = ph.ev;
     html = `<div class="ph-block t-${ev.thema}" style="${phaseStyle(ev.th)}">
@@ -9869,12 +9978,14 @@ function buildMenu() {
           ${ev.fotos ? `<a class="ph-btn" href="#fotos-${ev.id}">${ICON_CAM}Fotos vom Abend</a>` : `<p class="ph-note">${ICON_CAM}Fotos vom Abend folgen in der Fotowand.</p>`}
         </div>
       </div>
-      ${hero("Als Nächstes", null)}${advTile()}${next}${games}${bar}${semester}${rest}`;
+      ${!evA && pauseGross(tNow) ? advTile() + hero("Als Nächstes", null) : hero("Als Nächstes", null) + advTile()}${next}${games}${bar}${semester}${rest}`;
   } else {
     /* „Diese Woche“ nur, wenn der Abend wirklich in den nächsten Tagen ist (z. B. nicht in den Ferien) */
     const t0 = new Date(tNow); t0.setHours(0, 0, 0, 0);
     const tage = evA ? Math.round((new Date(evA.startDate).setHours(0, 0, 0, 0) - t0) / 864e5) : 0;
-    html = `${hero(tage < 7 ? "Diese Woche" : tage < 14 ? "Nächste Woche" : "Nächster Abend", null)}${advTile()}${next}${games}${bar}${semester}${rest}`;
+    const heroH = hero(tage < 7 ? "Diese Woche" : tage < 14 ? "Nächste Woche" : "Nächster Abend", null);
+    html = !evA && pauseGross(tNow) ? `${advTile()}${heroH}${next}${games}${bar}${semester}${rest}`
+      : `${heroH}${advTile()}${pauseKlein(tNow)}${next}${games}${bar}${semester}${rest}`;
   }
   g.innerHTML = html;
   if (phSub) { phSub(); phSub = null; }
