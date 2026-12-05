@@ -11595,7 +11595,7 @@ function renderAdvent() {
   const door = ([n, sp]) => {
     const open = seen.has(n) || me.o.includes(n), today = !open && advOffen(n) && n === heute;
     const cls = ["dr", ADV_ROT.includes(n) ? "r" : ADV_GRUEN.includes(n) ? "g" : ADV_GELB.includes(n) ? "y" : "", sp || "", open ? "open" : today ? "today" : advOffen(n) ? "" : "fut"].join(" ");
-    const sub = { 2: "Club", 9: "Club", 6: "Versteck", 24: "Finale" }[n];
+    const sub = { 2: "Club", 9: "Club", 6: "Nikolaus", 24: "Finale" }[n];
     const ic = me.c.includes(n) ? "stern" : me.o.includes(n) ? "los" : "ok";
     return `<button type="button" class="${cls}" data-n="${n}" aria-label="Türchen ${n}"><span class="pn"><span>${n}</span>${sub ? `<em>${sub}</em>` : ""}</span>${open ? `<span class="rw">${advIcon(ic)}</span>` : ""}</button>`;
   };
