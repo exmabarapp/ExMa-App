@@ -2080,9 +2080,12 @@ async function loadTop(key, scope = monatKey(), n = 3) {   /* angezeigt werden h
   if (!Live.remote) return (await src.api().list(scope)).slice(0, n);
   const past = scope !== "alle" && scope < monatKey();
   /* leere Liste nur 2 Minuten merken – vielleicht spielt gerade jemand die erste Runde */
-  try { const c = JSON.parse(localStorage.getItem(ck) || "null"); if (c && c.l && (past && c.l.length || Date.now() - c.t < (c.l.length ? BEST_TTL : 120000))) return c.l; } catch {}
+  /* Zeit-Vorschau (?zeit=…) nie merken und nie Gemerktes nutzen: sonst steht dort ein Zeitstempel aus der „Zukunft“ und gilt tagelang als frisch */
+  const alter = (c) => Date.now() - c.t;
+  try { const c = !window.__zeitVorschau && JSON.parse(localStorage.getItem(ck) || "null");
+    if (c && c.l && (past && c.l.length || (alter(c) >= 0 && alter(c) < (c.l.length ? BEST_TTL : 120000)))) return c.l; } catch {}
   const l = (await boardList(src.col, src.field, (x) => src.api().sort(x), () => [], scope, n)).slice(0, n).map(({ name, score, cups, ms, glasses, xl }) => ({ name, score, cups, ms, glasses, ...(xl ? { xl } : {}) }));
-  try { localStorage.setItem(ck, JSON.stringify({ t: Date.now(), l })); } catch {}
+  if (!window.__zeitVorschau) try { localStorage.setItem(ck, JSON.stringify({ t: Date.now(), l })); } catch {}
   return l;
 }
 async function loadBest(key) { return (await loadTop(key))[0] || null; }

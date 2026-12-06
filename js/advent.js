@@ -155,7 +155,7 @@ const Advent = (() => {
       try { const s = await FB.db.doc("advent/t" + n).get(); return s.exists ? { ...s.data(), vorschau: true } : tpl; } catch { return tpl; }
     }
     const c = jget(K_T(n), null);
-    if (c && Date.now() - c.t < 2 * 3600e3) return c.d;
+    if (c && Date.now() - c.t >= 0 && Date.now() - c.t < 2 * 3600e3) return c.d;
     await bereit();
     if (!Live.remote) return c ? c.d : null;
     try {
