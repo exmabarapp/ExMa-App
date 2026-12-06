@@ -3243,7 +3243,7 @@ const CLUB = {
 };
 
 /* App-Version: bei jedem Update zusammen mit VERSION in sw.js hochzählen (lädt dann z. B. abzeichen.svg frisch) */
-const APP_V = "187";
+const APP_V = "188";
 
 const EVENTS = [
   {
@@ -11375,7 +11375,9 @@ const Advent = (() => {
           if (cd && cd.d && cd.d.quiz && cd.d.quiz.ok !== i) me.qf.push(+k);
         }
       }
+      if (!t.exists) { me.o = []; me.c = []; }
       if (nm.exists) { const v = nm.data(); me.name = v.name; me.stg = v.stg || ""; me.mat = v.mat; }
+      else me.name = "";   /* dieses Konto ist nicht angemeldet (z. B. nach Team-Login): Anmeldung zeigen statt stumm scheitern */
       loaded = true; jset(K_ME, me);
     } catch (e) { console.warn("Advent laden", e); }
     return me;
@@ -11475,8 +11477,7 @@ window.__advAufgabe = aufgabe;
     me.qa = me.qa || {}; me.qa[n] = i;
     if (i !== ok) { me.qf = [...new Set([...(me.qf || []), n])]; }
     const ref = FB.db.doc("adventT/" + uid()), v = { at: FB.fv.serverTimestamp(), ref: "q:" + i };
-    try { await ref.update({ ["c." + n]: v }); }
-    catch (e) { if (e && e.code === "not-found") await ref.set({ o: {}, c: { [n]: v } }); else throw e; }
+    await losSchreiben("c", n, v);
     me.c.push(n); jset(K_ME, me); return true;
   }
   async function platz(n) {
@@ -11507,8 +11508,7 @@ window.__advAufgabe = aufgabe;
     if (!Live.remote || !uid() || !me.name || n !== advHeute() || me.c.includes(n)) return false;
     if (!gewonnen) me.qf = [...new Set([...(me.qf || []), n])];
     const ref = FB.db.doc("adventT/" + uid()), v = { at: FB.fv.serverTimestamp(), ref: gewonnen ? "b:1" : "b:0" };
-    try { await ref.update({ ["c." + n]: v }); }
-    catch (e) { if (e && e.code === "not-found") await ref.set({ o: {}, c: { [n]: v } }); else throw e; }
+    await losSchreiben("c", n, v);
     me.c.push(n); jset(K_ME, me); return true;
   }
   async function eingeloest(n) {
@@ -11774,7 +11774,7 @@ function advQuiz(n, d) {
     if (!me.name) { toastAdv("Bitte erst anmelden"); return; }
     const i = +b.dataset.q;
     ex.querySelectorAll("[data-q]").forEach((x) => { x.disabled = true; });
-    try { await Advent.quiz(n, i, q.ok); } catch (e) { console.warn("Quiz", e); toastAdv("Antwort nicht gespeichert – Internet?"); ex.querySelectorAll("[data-q]").forEach((x) => { x.disabled = false; }); return; }
+    try { await Advent.quiz(n, i, q.ok); } catch (e) { console.warn("Quiz", e); toastAdv(e && e.code === "permission-denied" ? "Antwort nicht gespeichert – bitte App neu öffnen und neu anmelden" : "Antwort nicht gespeichert – Internet?"); ex.querySelectorAll("[data-q]").forEach((x) => { x.disabled = false; }); return; }
     ex.querySelectorAll("[data-q]").forEach((x) => { const k = +x.dataset.q; x.classList.toggle("ok", k === q.ok); x.classList.toggle("bad", k === i && i !== q.ok); });
     const st = $("advChSt"); if (st) { st.textContent = i === q.ok ? "✓ richtig" : "✗ falsch"; st.className = "st " + (i === q.ok ? "ok" : "bad"); }
     if (i === q.ok) { toastAdv("Richtig! Extra-Los 🎟️"); advKonfetti(); } else toastAdv(`Leider falsch – richtig war ${"ABCD"[q.ok]}`);
