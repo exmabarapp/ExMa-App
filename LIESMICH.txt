@@ -355,5 +355,6 @@ Aufbau (seit v190, Dezember 2026): Die App ist in Teile aufgeteilt.
   js/seiten.js    Abzeichen, Musik, Fotowand, Startseite, Navigation
   js/advent.js    Adventskalender
   js/team.js      Nutzung, PayPal, Tresen-Bildschirm
+  js/turnier.js   Beerpong-Turnier (Spielerseite und Turnierleitung im Team-Bereich)
 Benachrichtigungen: scripts/push.mjs (automatisch, max. 3 pro Tag, am Clubabend 4).
 Eigene Nachrichten mit Datum: scripts/nachrichten.mjs.

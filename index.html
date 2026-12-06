@@ -21,7 +21,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders:opsz,wght@10..72,700&family=IBM+Plex+Mono:wght@400;700&display=swap" rel="stylesheet">
 <script>
 /* App-Version: bei jedem Update zusammen mit VERSION in sw.js hochzählen – lädt dann CSS, Skripte und abzeichen.svg frisch */
-const APP_V = "192";
+const APP_V = "193";
 document.write(`<link rel="stylesheet" href="app.css?v=${APP_V}">`);
 </script>
 </head>
@@ -177,8 +177,8 @@ document.write(`<link rel="stylesheet" href="app.css?v=${APP_V}">`);
 </div>
 
 <script>
-/* Die App in Teilen (Reihenfolge wichtig): Abende & Einstellungen, Bilder, Clubabend, Spiele, Seiten, Advent, Team */
-for (const f of ["abende","bilder","club","spiele","seiten","advent","team"]) document.write(`<script src="js/${f}.js?v=${APP_V}"><\/script>`);
+/* Die App in Teilen (Reihenfolge wichtig): Abende & Einstellungen, Bilder, Clubabend, Turnier, Spiele, Seiten, Advent, Team */
+for (const f of ["abende","bilder","club","turnier","spiele","seiten","advent","team"]) document.write(`<script src="js/${f}.js?v=${APP_V}"><\/script>`);
 </script>
 </body>
 </html>

@@ -9,7 +9,7 @@ const Nutzung = (() => {
   const jget = () => { try { return JSON.parse(localStorage.getItem(K)) || {}; } catch { return {}; } };
   const jset = (v) => { try { localStorage.setItem(K, JSON.stringify(v)); } catch {} };
   const SEITE = (id) => !id ? "start" : id.startsWith("fotos-") || id === "fotowand" ? "fotowand"
-    : ["beerpong", "beerpong2", "busfahrer", "zapfmeister", "polnischen", "spiele"].includes(id) ? "spiele"
+    : ["beerpong", "beerpong2", "busfahrer", "zapfmeister", "polnischen", "spiele", "turnier"].includes(id) ? "spiele"
     : ["ich", "abzeichen"].includes(id) ? "ich" : ["drinks", "paypal"].includes(id) ? "drinks"
     : ["musik", "ranking", "wuensche", "advent", "awareness"].includes(id) ? id
     : EVENTS.some((e) => e.id === id) ? "abend" : "";

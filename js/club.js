@@ -329,6 +329,7 @@ function renderDetail(ev) {
       <p class="script">${subHTML(ev)}</p>
       ${ev.absage && !isPast(ev) ? `<div class="absage" role="note"><span class="ab-x" aria-hidden="true">✕</span><span><b>Abgesagt: ${esc(ev.absage.was)}</b>${esc(ev.absage.text)}</span></div>` : ""}
       ${reg}${pastBox}
+      ${ev.turnier ? `<a class="tn-link" href="#turnier"><span>🏆</span><span><b>Beerpong-Turnier</b><small>Gruppen, Spielplan &amp; Turnierbaum – live</small></span><i>${ICON_ARROW}</i></a>` : ""}
       ${ev.spiel === "beerpong" ? `<a class="game-card" href="#beerpong">${gameDemo()}<span class="mini-tag">Minispiel</span><span class="gc-text"><b>Beerpong</b><small>Schon mal fürs Turnier üben</small></span><i>${ICON_ARROW}</i></a>` : ""}
       <dl class="facts">${facts}</dl>
       ${timeline}
@@ -389,6 +390,7 @@ function renderDetail(ev) {
   setupInstall();
   d.scrollTop = 0;
   fitTitle($("dTitle"), Math.min(76, Math.min(app.clientWidth, 480) * .2));
+  tnHideIfEnded($("detail"));
 }
 
 /* Sprungleiste */
@@ -1254,6 +1256,7 @@ function renderTeam() {
     <div class="tm-launch" role="group" aria-label="Starten">
       <button type="button" class="tm-go" id="tTresen"><span aria-hidden="true">🖥️</span><b>Tresen</b><small>Vollbild am Laptop</small></button>
       <a class="tm-go" href="#dj"><span aria-hidden="true">🎧</span><b>DJ-Pult</b><small>Musikwünsche</small></a>
+      <a class="tm-go" href="#turnier-team"><span aria-hidden="true">🏆</span><b>Turnier</b><small>Turnierleitung</small></a>
       <a class="tm-go" href="#advent-team"><span aria-hidden="true">🎄</span><b>Advent</b><small>Türchen &amp; Gewinne</small></a>
       <a class="tm-go" href="#nutzung"><span aria-hidden="true">📊</span><b>Nutzung</b><small>Wer die App nutzt</small></a>
     </div>

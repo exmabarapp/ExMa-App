@@ -1242,10 +1242,12 @@ function clubPhase(now = new Date()) {
   }
   return null;
 }
+/* Turnier-Kachel im Menü erst ab 1 Stunde vor Turnierbeginn */
+const tnOpen = (ev, now = new Date()) => now >= ev.startDate.getTime() - 3600e3;
 const phaseKey = (ph, now = new Date()) => {
   if (!ph) return "none";
   const hh = trHH(ph.ev), h = !hh ? "-" : now < hh.from ? "soon" : now < hh.to ? "on" : "off";
-  return [ph.phase, ph.ev.id, h, ph.last ? "last" : ""].join("|");
+  return [ph.phase, ph.ev.id, h, ph.last ? "last" : "", ph.ev.turnier && tnOpen(ph.ev, now) ? "tn" : ""].join("|");
 };
 /* Farben des Abends für die Abend-Kacheln (wie in der Tresen-Ansicht) */
 const phaseStyle = (th) => {
@@ -1479,7 +1481,8 @@ function buildMenu() {
       <a href="mailto:${esc(CLUB.email)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7l8 6 8-6"/></svg><span>E-Mail</span></a>
     </div>`;
   /* ---- je nach Phase zusammensetzen ---- */
-  const hero = (label, cdTo) => evA ? `<div class="hm-hero">${evTile(evA, label, true, cdTo)}</div>` : pauseGross(tNow) || `<div class="tile-btn hm-nextsoon"><small>Nächster Abend</small><b>Folgt bald</b><span>Infos kommen hier und auf Instagram.</span></div>`;
+  const tnTile = (ev) => ev && ev.turnier && tnOpen(ev) ? `<a class="tn-link" href="#turnier"><span>🏆</span><span><b>Beerpong-Turnier</b><small>Gruppen, Spielplan &amp; Turnierbaum – live</small></span><i>${ICON_ARROW}</i></a>` : "";
+  const hero = (label, cdTo) => evA ? `<div class="hm-hero">${evTile(evA, label, true, cdTo)}</div>${ph && ph.phase !== "rueck" ? "" : tnTile(evA)}` : pauseGross(tNow) || `<div class="tile-btn hm-nextsoon"><small>Nächster Abend</small><b>Folgt bald</b><span>Infos kommen hier und auf Instagram.</span></div>`;
   const next = evB ? nextStrip(evB) : "";
   /* Semester-Zeitstrahl: der letzte Abend (Fotos), der aktuelle und alle kommenden */
   const semester = (() => {
@@ -1506,6 +1509,7 @@ function buildMenu() {
     const ev = ph.ev, i = EVENTS.indexOf(ev);
     html = `${hero("Heute Abend!", ph.open.getTime())}
       <div class="ph-block t-${ev.thema}" style="${phaseStyle(ev.th)}">
+        ${tnTile(ev)}
         ${phSpecials(ev)}${phHappy(ev, tNow)}
         <div class="ph-row"><button type="button" class="ph-btn wa" data-share="${i}">${ICON_WA}Freunde einladen</button><a class="ph-btn" href="#${ev.id}">Drinks &amp; Preise</a></div>
       </div>
@@ -1513,6 +1517,7 @@ function buildMenu() {
   } else if (ph && ph.phase === "live") {
     const ev = ph.ev;
     html = `<div class="ph-block t-${ev.thema}" style="${phaseStyle(ev.th)}">
+        ${tnTile(ev)}
         <a class="ph-live-head${ph.last ? " last" : ""}" href="#${ev.id}"><span class="ph-dot"></span><b>${esc(ev.titel.join(" "))}</b><span>${ph.last ? "Letzte Runde! Schluss um" : "Live · Theke offen bis"} ${trClockFmt(ph.close)}</span></a>
         <div class="ph-count"><small>Heute über den Tresen</small><b id="phCount">–</b><span id="phThree"></span>
           <div class="ph-self" id="phSelf"></div>
@@ -1527,6 +1532,7 @@ function buildMenu() {
         <div class="ph-rueck"><small>${esc(ev.titel.join(" "))} · Endstand</small><h3>Danke fürs Kommen!</h3>
           <div class="ph-rn"><b id="phCount">–</b><span>Getränke über den Tresen</span></div>
           <p class="ph-lead" id="phLead"></p>
+          ${ev.turnier ? `<div id="phChamp"></div>` : ""}
           ${ev.fotos ? `<a class="ph-btn" href="#fotos-${ev.id}">${ICON_CAM}Fotos vom Abend</a>` : `<p class="ph-note">${ICON_CAM}Fotos vom Abend folgen in der Fotowand.</p>`}
         </div>
       </div>
@@ -1544,7 +1550,12 @@ function buildMenu() {
   if (ph && ph.phase !== "tag") phSub = Live.subscribe(phLive);
   Live.setMenu(ph && ph.phase === "live" ? 60000 : ph && ph.phase === "rueck" ? 30 * 60000 : 0);
   g.querySelectorAll("[data-share]").forEach((bt) => bt.addEventListener("click", () => shareWhatsApp(EVENTS[+bt.dataset.share])));
-
+  tnHideIfEnded(g);
+  if ($("phChamp")) {   /* ein einziger Lesezugriff */
+    const fill = () => TStore.once().then((d) => { const st = tnState(d), el = $("phChamp"); if (!el || !st.champ) return;
+      el.innerHTML = `<a class="ph-champ" href="#turnier"><span>🏆</span><span><small>Beerpong-Turniersieger</small><b>${esc(st.champ)}</b><em>Finale ${Math.max(...st.M.F.r.s)}:${Math.min(...st.M.F.r.s)} gegen ${esc(st.M.F.lose)}${st.M.P3.win ? ` · Platz 3: ${esc(st.M.P3.win)}` : ""}</em></span></a>`; }).catch(() => {});
+    if (Live.remote || FB.off) fill(); else setTimeout(fill, 2500);
+  }
   phSelfPick = false; renderPhSelf();
   updateTile();
   phaseTick();
@@ -1609,6 +1620,7 @@ function routeInner() {
   const id = location.hash.slice(1);
   /* alte Links auf das frühere Karussell landen im Menü */
   if (id === "abende") { navReplace = true; location.replace("#"); return; }
+  if (id !== "turnier" && id !== "turnier-team") tnStop();
   trackNav(id); Nutzung.seite(id);
   if (id === "beerpong" || id === "beerpong2") { Bus.close(); Zapf.close(); Pol.close(); Game.open(id === "beerpong2" ? 2 : 1); return; }
   if (id === "busfahrer") { Game.close(); Zapf.close(); Pol.close(); Bus.open(); return; }
@@ -1627,6 +1639,8 @@ function routeInner() {
   if (id === "advent") { setMenu(false); renderAdvent(); show(true); return; }
   if (id === "advent-team") { setMenu(false); renderAdventTeam(); show(true); return; }
   if (id === "nutzung") { setMenu(false); renderNutzungTeam(); show(true); return; }
+  if (id === "turnier") { renderTurnier(); show(true); return; }
+  if (id === "turnier-team") { renderTurnierAdmin(); show(true); return; }
   if (id === "fotowand") { setMenu(false); renderFotowand(); show(true); return; }
   if (id === "musik") { setMenu(false); renderMusikPage(); show(true); return; }
   if (id === "drinks") { setMenu(false); renderDrinksPage(); show(true); return; }
@@ -1664,13 +1678,13 @@ TAB_ICON.paypal = '<path d="M7 21l2.2-14h5.3c2.7 0 4.2 1.5 3.7 4-.5 2.8-2.6 4.2-
 function tabFor(id) {
   if (!id) return "start";
   if (["drinks", "paypal"].includes(id)) return "drinks";
-  if (["spiele", "beerpong", "beerpong2", "busfahrer", "zapfmeister"].includes(id)) return "spiele";
+  if (["spiele", "beerpong", "beerpong2", "busfahrer", "zapfmeister", "turnier"].includes(id)) return "spiele";
   if (["musik"].includes(id)) return "musik";
   if (["ich", "abzeichen"].includes(id)) return "ich";
   if (id === "advent") return "start";
   return null;
 }
-const TAB_HIDE = ["team", "advent-team", "nutzung", "dj", "polnischen"];
+const TAB_HIDE = ["team", "turnier-team", "advent-team", "nutzung", "dj", "polnischen"];
 let tabMode = "", tabAva = "";
 function tabbarRender() {
   const bar = $("tabbar"); if (!bar) return;
@@ -1760,7 +1774,11 @@ const GAME_TABS = [
 const GAME_VAL = { beerpong: (e) => e.cups, busfahrer: (e) => e.score, zapfmeister: (e) => e.score };
 const gameFmt = (key, v) => BEST_SRC[key].fmt(key === "beerpong" ? { cups: v } : { score: v });
 function renderSpielePage() {
+  const tev = EVENTS.find((e) => e.turnier && !isPast(e));
+  const tn = tev ? (tnOpen(tev) ? `<a class="tp-tn" href="#turnier"><span>🏆</span><span><b>Beerpong-Turnier</b><small>Gruppen, Spielplan &amp; Turnierbaum – live</small></span><i>${ICON_ARROW}</i></a>`
+    : `<a class="tp-tn" href="#${tev.id}"><span>🏆</span><span><b>Beerpong-Turnier</b><small>${esc(tev.wd)} ${esc(tev.dm)} ab ${esc(tev.time)} Uhr · ${esc(tev.titel.join(" "))}</small></span><i>${ICON_ARROW}</i></a>`) : "";
   pageShell("spiele-page", "Spiele", `
+    ${tn}
     ${GAME_TABS.map((g) => `<article class="tp-game">
       <a class="tile-btn ${g.cls} tp-art" href="#${g.key}" aria-label="${g.name} spielen">${g.key === "zapfmeister" && !isDezember() ? zapfSzene(true) : g.art()}<span class="tp-art-t"><b>${g.name}</b><small>${g.sub}</small></span></a>
       <div class="tp-lb">
