@@ -15,6 +15,10 @@ on:
         description: "Nur anzeigen, nichts senden"
         type: boolean
         default: true
+      zeit:
+        description: "Nur bei „Nur anzeigen“: so tun, als wäre es diese Zeit (z. B. 2026-12-24T08:10:00+01:00)"
+        type: string
+        default: ""
 
 concurrency:
   group: benachrichtigungen
@@ -37,3 +41,4 @@ jobs:
         env:
           FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
           DRY: ${{ github.event_name == 'workflow_dispatch' && inputs.probe && '1' || '0' }}
+          JETZT: ${{ github.event_name == 'workflow_dispatch' && inputs.probe && inputs.zeit || '' }}
