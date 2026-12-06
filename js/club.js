@@ -428,50 +428,63 @@ window.addEventListener("appinstalled", () => {
   hideInstallTip();
 });
 
-/* Hinweis beim Öffnen: kurz einblenden, außer die App ist schon installiert */
-let tipTimer = null;
+/* Fenster „App installieren“ beim Öffnen: einmal pro Besuch, außer die App ist schon installiert.
+   Mit Chrome/Android installiert der Knopf direkt (Browser-Dialog), auf dem iPhone geht es nur über „Teilen“ – dort zeigt das Fenster die Schritte.
+   „Später“: 3× ganz normal, danach nur noch alle 7 Tage. */
 function alreadyInstalled() {
   if (standalone) { try { localStorage.setItem("exmaInstalled", "1"); } catch {} return true; }
   try { return localStorage.getItem("exmaInstalled") === "1"; } catch { return false; }
 }
+const IC_TEILEN = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>`;
+const IC_PLUS = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg>`;
+const IC_MENU = `<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>`;
+const inAppBrowser = /Instagram|FBAN|FBAV|Snapchat|TikTok|LinkedInApp|WhatsApp/i.test(navigator.userAgent);
 function tipText() {
-  if (deferredPrompt) return "Leg sie mit einem Tipp auf deinen Startbildschirm.";
-  if (isIOS) return "Tippe in Safari auf „Teilen“ und dann auf „Zum Home-Bildschirm“.";
-  return "Tippe oben rechts im Browser auf ⋮ und wähle „App installieren“ oder „Zum Startbildschirm hinzufügen“.";
+  if (deferredPrompt) return "";
+  const schritt = (ic, t) => `<li><i>${ic}</i><span>${t}</span></li>`;
+  if (isIOS) return `${inAppBrowser || !/Safari/i.test(navigator.userAgent) || /CriOS|FxiOS/i.test(navigator.userAgent) ? `<p class="inst-hint">Öffne den Link zuerst in <b>Safari</b> – nur dort geht das auf dem iPhone.</p>` : ""}
+    <ol class="inst-steps">${schritt(IC_TEILEN, "Unten auf <b>Teilen</b> tippen")}${schritt(IC_PLUS, "<b>Zum Home-Bildschirm</b> wählen")}${schritt("✓", "Oben rechts <b>Hinzufügen</b> – fertig")}</ol>`;
+  return `${inAppBrowser ? `<p class="inst-hint">Öffne den Link zuerst in deinem normalen Browser (Chrome).</p>` : ""}
+    <ol class="inst-steps">${schritt(IC_MENU, "Oben rechts das Browsermenü <b>⋮</b> öffnen")}${schritt(IC_PLUS, "<b>App installieren</b> oder <b>Zum Startbildschirm</b> wählen")}${schritt("✓", "Bestätigen – fertig")}</ol>`;
 }
 let tipShownOnce = false;
+function instDarf() {
+  const n = +(store.get("exmaInstNein") || 0), zuletzt = +(store.get("exmaInstZuletzt") || 0);
+  return n < 3 || Date.now() - zuletzt > 7 * 864e5;
+}
+function instFuellen() {
+  $("installTipText").innerHTML = tipText();
+  $("installTipBtn").hidden = !deferredPrompt;
+  $("installTipLater").textContent = deferredPrompt ? "Später" : "Alles klar";
+}
 function showInstallTip(force) {
-  if (alreadyInstalled()) return;
-  if (!force && (tipShownOnce || !app.classList.contains("is-menu"))) return;
+  if (alreadyInstalled() || inFrame) return;
+  if (!force && (tipShownOnce || !app.classList.contains("is-menu") || !instDarf())) return;
   tipShownOnce = true;
   const tip = $("installTip");
-  tip.classList.toggle("bottom", isIOS);
-  $("installTipText").textContent = tipText();
-  $("installTipBtn").hidden = !deferredPrompt;
+  instFuellen();
   tip.hidden = false;
   requestAnimationFrame(() => requestAnimationFrame(() => tip.classList.add("show")));
-  clearTimeout(tipTimer);
-  tipTimer = setTimeout(hideInstallTip, 9000);
 }
-function hideInstallTip() {
+function hideInstallTip(spaeter) {
   const tip = $("installTip");
   if (!tip || tip.hidden) return;
+  if (spaeter) { store.set("exmaInstNein", String(+(store.get("exmaInstNein") || 0) + 1)); store.set("exmaInstZuletzt", String(Date.now())); }
   tip.classList.remove("show");
-  setTimeout(() => { tip.hidden = true; }, 500);
+  setTimeout(() => { tip.hidden = true; }, 350);
 }
-$("installTipClose").addEventListener("click", hideInstallTip);
+$("installTipClose").addEventListener("click", () => hideInstallTip(true));
+$("installTipLater").addEventListener("click", () => hideInstallTip(true));
+$("installTip").addEventListener("click", (e) => { if (e.target === $("installTip")) hideInstallTip(true); });
 $("installTipBtn").addEventListener("click", async () => {
   if (!deferredPrompt) return;
   deferredPrompt.prompt();
-  await deferredPrompt.userChoice.catch(() => null);
+  const r = await deferredPrompt.userChoice.catch(() => null);
   deferredPrompt = null;
-  hideInstallTip();
+  hideInstallTip(!(r && r.outcome === "accepted"));
 });
-window.addEventListener("beforeinstallprompt", () => {
-  const tip = $("installTip");
-  if (tip && !tip.hidden) { $("installTipText").textContent = tipText(); $("installTipBtn").hidden = false; }
-});
-setTimeout(() => showInstallTip(), 1200);
+window.addEventListener("beforeinstallprompt", () => { if (!$("installTip").hidden) instFuellen(); });
+setTimeout(() => showInstallTip(), 1500);
 /* Benachrichtigungen: einmal von selbst fragen (das Handy verlangt trotzdem ein Antippen + Bestätigen).
    „Später“ = in 5 Tagen wieder, nach 3× „Später“ nicht mehr. Auf dem iPhone erst, wenn die App installiert ist. */
 function showPushTip() {

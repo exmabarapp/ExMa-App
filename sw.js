@@ -6,7 +6,7 @@
    am Zwischenspeicher vorbei geladen (cache: "reload"/"no-store"/"no-cache"), sonst kommen Updates halb oder gar nicht an.
    Der Speichername enthält den Pfad der App: So stören sich Original und Testversion
    unter derselben Domain nicht gegenseitig. */
-const VERSION = "exma-v193";
+const VERSION = "exma-v194";
 const SCOPE = self.registration.scope;
 const CACHE = VERSION + "|" + SCOPE;
 const CORE = [
@@ -15,6 +15,7 @@ const CORE = [
   "./logo.png",
   "./manifest.webmanifest",
   "./icon-192.png",
+  "./badge-96.png",
   "./icon-512.png",
   "./apple-touch-icon.png",
   "./paypal-qr.png"
@@ -77,7 +78,7 @@ self.addEventListener("push", (e) => {
   const n = d.notification || {}, x = d.data || {};
   const link = (d.fcmOptions && d.fcmOptions.link) || x.link || "./";
   e.waitUntil(self.registration.showNotification(n.title || x.title || "ExMa Bar", {
-    body: n.body || x.body || "", icon: n.icon || "icon-192.png", badge: "icon-192.png", image: n.image || x.image,
+    body: n.body || x.body || "", icon: n.icon || "icon-192.png", badge: "badge-96.png", image: n.image || x.image,
     tag: d.fcmMessageId || undefined, data: { link }
   }));
 });

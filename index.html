@@ -21,7 +21,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders:opsz,wght@10..72,700&family=IBM+Plex+Mono:wght@400;700&display=swap" rel="stylesheet">
 <script>
 /* App-Version: bei jedem Update zusammen mit VERSION in sw.js hochzählen – lädt dann CSS, Skripte und abzeichen.svg frisch */
-const APP_V = "193";
+const APP_V = "194";
 document.write(`<link rel="stylesheet" href="app.css?v=${APP_V}">`);
 </script>
 </head>
@@ -48,14 +48,18 @@ document.write(`<link rel="stylesheet" href="app.css?v=${APP_V}">`);
     <!-- Club live: Counter, Matrikel-Duell, Wunschbox -->
     <section class="view view-club" id="club" aria-label="Sauf-Ranking und Wünsche" aria-hidden="true"></section>
 
-    <!-- Hinweis: App installieren -->
-    <aside class="install-tip" id="installTip" role="status" hidden>
-      <svg class="arrow-tip" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l7 9h-4.5v9h-5v-9H5z" transform="rotate(35 12 12)"/></svg>
-      <img src="icon-192.png" alt="">
-      <div><b>Hol dir die ExMa-App!</b><p id="installTipText"></p></div>
-      <button class="go" id="installTipBtn" type="button" hidden>App installieren</button>
-      <button class="x" id="installTipClose" type="button" aria-label="Hinweis schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-    </aside>
+    <!-- Fenster: App installieren (Android/Chrome: echter Installieren-Dialog, iPhone: kurze Anleitung) -->
+    <div class="inst-dlg" id="installTip" role="dialog" aria-modal="true" aria-labelledby="instT" hidden>
+      <div class="inst-card">
+        <button class="inst-x" id="installTipClose" type="button" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        <img class="inst-ico" src="icon-192.png" alt="">
+        <h2 id="instT">Hol dir die ExMa-App</h2>
+        <p class="inst-sub">Liegt danach bei deinen Apps – mit Benachrichtigungen bei Happy Hour, Türchen und Absagen.</p>
+        <div id="installTipText"></div>
+        <button class="inst-go" id="installTipBtn" type="button" hidden>App installieren</button>
+        <button class="inst-later" id="installTipLater" type="button">Später</button>
+      </div>
+    </div>
 
     <!-- Hinweis: Benachrichtigungen erlauben -->
     <aside class="install-tip push-tip bottom" id="pushTip" role="dialog" aria-label="Benachrichtigungen" hidden>

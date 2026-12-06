@@ -179,7 +179,7 @@ for (let i = 0; i < geraete.length; i += 500) {
     tokens: teil.map((g) => g.t),
     notification: { title: m.title, body: m.body },
     data: { link: m.link },
-    webpush: { fcmOptions: { link: m.link }, notification: { icon: SEITE + "icon-192.png", badge: SEITE + "icon-192.png" } }
+    webpush: { fcmOptions: { link: m.link }, notification: { icon: SEITE + "icon-192.png", badge: SEITE + "badge-96.png" } }
   });
   ok += r.successCount;
   await Promise.all(r.responses.map((x, j) => {

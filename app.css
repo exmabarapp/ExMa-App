@@ -2921,3 +2921,25 @@ s.abg { text-decoration-color: #ff3b3b; text-decoration-thickness: 2px; opacity:
 .push-toast { position: fixed; left: 50%; bottom: calc(96px + var(--safe-b)); transform: translateX(-50%); z-index: 60; padding: 10px 16px; border-radius: 999px;
   background: #10142e; color: #fff; font-weight: 800; font-size: 14px; white-space: nowrap; box-shadow: 0 10px 30px rgba(0,0,0,.4); animation: pushToast 2.6s both; }
 @keyframes pushToast { 0% { opacity: 0; transform: translate(-50%, 10px); } 10%, 85% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; } }
+
+/* ===== Fenster „App installieren“ ===== */
+.inst-dlg { position: fixed; inset: 0; z-index: 120; display: grid; place-items: end center; padding: 16px 14px calc(16px + var(--safe-b));
+  background: rgba(8, 6, 20, .55); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); opacity: 0; transition: opacity .3s; }
+.inst-dlg.show { opacity: 1; }
+.inst-card { position: relative; width: 100%; max-width: 420px; padding: 26px 20px 14px; border-radius: 28px; text-align: center; color: #fff;
+  background: linear-gradient(165deg, rgba(60,30,90,.92), rgba(20,16,40,.94)); border: 1px solid rgba(255,255,255,.16);
+  box-shadow: 0 24px 60px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.2); transform: translateY(40px); transition: transform .35s cubic-bezier(.2,.9,.3,1.2); }
+.inst-dlg.show .inst-card { transform: none; }
+.inst-ico { width: 76px; height: 76px; border-radius: 20px; margin: -60px auto 10px; display: block; box-shadow: 0 10px 26px rgba(0,0,0,.5), 0 0 0 4px rgba(255,255,255,.12); }
+.inst-card h2 { margin: 0; font-family: var(--f-display); font-weight: 400; font-size: 26px; line-height: 1; text-transform: uppercase; }
+.inst-sub { margin: 8px auto 4px; max-width: 320px; font-size: 13.5px; line-height: 1.4; color: rgba(255,255,255,.75); }
+.inst-x { position: absolute; top: 12px; right: 12px; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; border: 0; background: rgba(255,255,255,.1); color: #fff; cursor: pointer; }
+.inst-x svg { width: 14px; height: 14px; }
+.inst-steps { list-style: none; margin: 14px 0 4px; padding: 0; display: grid; gap: 8px; text-align: left; }
+.inst-steps li { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 16px; background: rgba(255,255,255,.08); font-size: 14px; line-height: 1.3; }
+.inst-steps li i { flex: none; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; font-style: normal; font-weight: 800; background: #fff; color: #2d6cf6; }
+.inst-steps li i svg { width: 20px; height: 20px; }
+.inst-hint { margin: 12px 0 0; padding: 9px 12px; border-radius: 12px; font-size: 13px; background: rgba(233,196,106,.16); color: #ffe2a0; }
+.inst-go { width: 100%; margin-top: 16px; padding: 15px; border: 0; border-radius: 99px; font: inherit; font-weight: 800; font-size: 16px; color: #fff; cursor: pointer;
+  background: linear-gradient(90deg, #ff4fa0, #8f5cff); box-shadow: 0 8px 22px rgba(255,79,160,.35); }
+.inst-later { margin-top: 6px; padding: 10px 20px; border: 0; background: none; color: rgba(255,255,255,.65); font: inherit; font-weight: 700; font-size: 14px; cursor: pointer; }
