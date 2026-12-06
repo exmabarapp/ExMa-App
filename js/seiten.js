@@ -2058,10 +2058,11 @@ const setPlayerName = (n) => { store.set("exmaPlayerName", n); };
 /* Top-10-Listen: 60 Sekunden auf dem Handy merken (mehrmals „Top 10“ tippen kostet nur einmal) */
 [Top, BusTop, ZapfTop, PolTop].forEach((o) => {
   const list = o.list.bind(o), drop = () => { o._c = null; };
-  o.list = async () => {
-    if (!Live.remote) return list();
-    if (o._c && Date.now() - o._c.t < 60000) return o._c.l;
-    const l = await list(); o._c = { t: Date.now(), l }; return l;
+  /* Zeitraum (Monat oder „alle“) mitgeben und getrennt merken – sonst kam z. B. für „alle“ die Monatsliste zurück */
+  o.list = async (scope = monatKey()) => {
+    if (!Live.remote) return list(scope);
+    if (o._c && o._c.s === scope && Date.now() - o._c.t < 60000) return o._c.l;
+    const l = await list(scope); o._c = { t: Date.now(), s: scope, l }; return l;
   };
   ["add", "remove", "clear"].forEach((m) => { const f = o[m].bind(o); o[m] = async (...x) => { drop(); try { return await f(...x); } finally { drop(); } }; });
 });
