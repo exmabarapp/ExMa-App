@@ -10,7 +10,7 @@ Aktualisieren auf GitHub Pages:
 Der Link bleibt gleich. Installierte Apps holen sich die neue Version beim nächsten Öffnen.
 
 Inhalte:
-Alle Abende, Drinks, Preise, Links und die Getränkekarte stehen in index.html ganz oben
+Alle Abende, Drinks, Preise, Links und die Getränkekarte stehen in js/abende.js
 im Abschnitt "INHALTE". Neue Abende einfach in EVENTS ergänzen – die Reihenfolge ergibt
 sich aus dem Datum, der nächste Abend erscheint automatisch zuerst.
 Bei jeder neuen Version in sw.js die Zahl bei VERSION erhöhen.
@@ -103,7 +103,7 @@ ExMa X-Mas (02.12.) – seit v86
 - Happy Hour: happyHour: null = keine. Bei Bedarf wie bei der Vodka Night eintragen.
 - Gold-Abzeichen "Glühwein-Gang" (abzeichen: "xmas") gibt es für alle, die an dem Abend dabei sind.
 - Bildausschnitte für Vorschau-Karte, Polaroid und Tresen: SCENE_VB im Code.
-- Bei jedem Update APP_V in index.html und VERSION in sw.js zusammen hochzählen.
+- Bei jedem Update APP_V in index.html (oben im <head>) und VERSION in sw.js zusammen hochzählen.
 
 === Version 91/92: Dezember-Look (schaltet sich selbst ein) ===
 Vom 1.12. 0:00 bis 31.12. 23:59 automatisch, danach wieder aus – auch bei offener App.
@@ -344,3 +344,16 @@ Vorschau vorher: Link mit ?zeit=2026-12-05T20:00 öffnen.
 
 === Version 162 ===
 - Neujahrsparty wieder ausgetragen (noch nicht veröffentlichen). Look, Drinks und Abzeichen-Bild bleiben im Code vorbereitet (Abzeichen erscheint erst, wenn der Abend eingetragen ist).
+
+Aufbau (seit v190, Dezember 2026): Die App ist in Teile aufgeteilt.
+  index.html      Grundgerüst und APP_V (Version)
+  app.css         das ganze Aussehen
+  js/abende.js    Clubabende (EVENTS), Getränkekarte, Einstellungen  ← hier wird am meisten geändert
+  js/bilder.js    gezeichnete Szenen und Drinks
+  js/club.js      Abend-Seite, Volltanken, Live-Zähler, Firebase, Benachrichtigungen
+  js/spiele.js    Minispiele
+  js/seiten.js    Abzeichen, Musik, Fotowand, Startseite, Navigation
+  js/advent.js    Adventskalender
+  js/team.js      Nutzung, PayPal, Tresen-Bildschirm
+Benachrichtigungen: scripts/push.mjs (automatisch, max. 3 pro Tag, am Clubabend 4).
+Eigene Nachrichten mit Datum: scripts/nachrichten.mjs.

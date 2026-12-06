@@ -1,5 +1,5 @@
 # Automatische Benachrichtigungen (siehe scripts/push.mjs)
-# Läuft alle 10 Minuten und bei jeder Änderung an index.html (z. B. neue Absage).
+# Läuft alle 10 Minuten und bei jeder Änderung an den Abenden (js/abende.js) oder den Nachrichten (z. B. neue Absage).
 # Von Hand: Actions › Benachrichtigungen › Run workflow („Nur anzeigen“ angehakt = nichts wird gesendet)
 name: Benachrichtigungen
 
@@ -8,7 +8,7 @@ on:
     - cron: "*/10 * * * *"
   push:
     branches: ["main"]
-    paths: ["index.html"]
+    paths: ["js/abende.js", "scripts/push.mjs", "scripts/nachrichten.mjs"]
   workflow_dispatch:
     inputs:
       probe:
