@@ -19,3 +19,8 @@ for (let n = 1; n <= 24; n++) {
 const n = (c) => db.collection(c).count().get().then((r) => r.data().count);
 console.log(`Anmeldungen: ${await n("adventName")} · Teilnehmer mit Losen: ${await n("adventT")} · Ziehung: ${(await db.doc("adventZiehung/finale").get()).exists ? "schon gezogen!" : "noch offen"}`);
 console.log(`Geräte für Benachrichtigungen: ${await n("push")}`);
+/* heutiges Türchen genauer (Fehlersuche) */
+const heute = new Date(Date.now() + 3600e3 - 8 * 3600e3).getUTCDate();
+console.log(`Heute ${heute}: ` + JSON.stringify(docs["t" + heute] || null));
+const ts = (await db.collection("adventT").get()).docs.map((d) => d.data());
+console.log(`Heute geöffnet: ${ts.filter((t) => t.o && t.o[heute]).length} · Aufgabe gelöst: ${ts.filter((t) => t.c && t.c[heute]).length}`);
