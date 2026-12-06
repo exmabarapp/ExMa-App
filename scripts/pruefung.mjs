@@ -24,3 +24,6 @@ const heute = new Date(Date.now() + 3600e3 - 8 * 3600e3).getUTCDate();
 console.log(`Heute ${heute}: ` + JSON.stringify(docs["t" + heute] || null));
 const ts = (await db.collection("adventT").get()).docs.map((d) => d.data());
 console.log(`Heute geöffnet: ${ts.filter((t) => t.o && t.o[heute]).length} · Aufgabe gelöst: ${ts.filter((t) => t.c && t.c[heute]).length}`);
+/* Busfahrer: beste Ergebnisse (für Fragen zu Rekorden) */
+const bus = (await db.collection("busfahrer").orderBy("score", "desc").limit(6).get()).docs.map((d) => d.data());
+console.log("Busfahrer Top: " + bus.map((e) => `${e.name} ${e.score} (${e.monat || "-"}, ${e.at && e.at.toDate ? e.at.toDate().toISOString().slice(0, 10) : "?"})`).join(" · "));
