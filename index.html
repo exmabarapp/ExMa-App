@@ -1821,175 +1821,6 @@ body.fg-open { overflow: hidden; }
 .zeit-vorschau { position: fixed; left: 50%; top: calc(6px + var(--safe-t)); transform: translateX(-50%); z-index: 10000; display: flex; align-items: center; gap: 8px; padding: 6px 12px;
   border-radius: 999px; background: #ffd23f; color: #241500; font: 700 12px var(--f-body); text-decoration: none; box-shadow: 0 4px 16px rgba(0,0,0,.5); white-space: nowrap; }
 .zeit-vorschau b { font-weight: 800; text-transform: uppercase; letter-spacing: .08em; } .zeit-vorschau i { font-style: normal; opacity: .75; }
-/* ===== Beerpong-Turnier ===== */
-.tn-link { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 18px; text-decoration: none; color: #fff; margin-top: 10px;
-  background: linear-gradient(120deg, rgba(255,211,110,.18), rgba(255,63,142,.18)); border: 1.5px solid rgba(255,211,110,.55); box-shadow: 0 0 18px rgba(255,140,80,.2); }
-.tn-link > span:first-child { font-size: 26px; }
-.tn-link b { display: block; font-family: var(--f-display); font-weight: 400; font-size: 16px; text-transform: uppercase; }
-.tn-link small { display: block; font-size: 12px; font-weight: 700; color: #ffd9b8; }
-.tn-link i { margin-left: auto; width: 30px; height: 30px; border-radius: 50%; background: #fff; color: #12041f; display: grid; place-items: center; flex: none; }
-.tn-link i svg { width: 14px; height: 14px; }
-.ph-block .tn-link { margin-top: 0; }
-.ph-champ { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 16px; text-decoration: none; color: #fff; background: rgba(255,211,110,.1); border: 1.5px solid #ffd36e; }
-.ph-champ > span:first-child { font-size: 34px; }
-.ph-champ small { display: block; font-size: 10.5px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: #ffd36e; }
-.ph-champ b { display: block; font-size: 22px; font-weight: 800; }
-.ph-champ em { font-style: normal; font-size: 12px; color: var(--dim); }
-.tn-page { color: #fff; background: radial-gradient(90% 35% at 50% 0%, color-mix(in srgb, var(--tgM) 30%, transparent), transparent 70%), radial-gradient(80% 40% at 50% 100%, color-mix(in srgb, var(--tgZ) 35%, transparent), transparent 70%), var(--night); }
-.tn-wrap { padding: 4px 16px 60px; display: grid; gap: 12px; }
-.tn-ttl small { font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--tgA); }
-.tn-ttl h2 { margin: 2px 0 0; font-family: var(--f-display); font-weight: 400; font-size: 30px; line-height: 1.05; text-transform: uppercase; background: var(--tg); -webkit-background-clip: text; background-clip: text; color: transparent; }
-#tnBody { display: grid; gap: 12px; }
-.tn-muted { margin: 0; font-size: 12.5px; color: var(--dim); }
-.tn-pill { justify-self: start; display: flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; background: color-mix(in srgb, var(--tgM) 16%, transparent); border: 1px solid color-mix(in srgb, var(--tgM) 50%, transparent); font-size: 12.5px; font-weight: 800; }
-.tn-pill.gold { background: rgba(255,211,110,.14); border-color: rgba(255,211,110,.6); }
-.tn-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--tgM); box-shadow: 0 0 8px var(--tgM); flex: none; animation: phBlink 1.2s ease-in-out infinite; }
-.tn-dot.g { background: #3ee08a; box-shadow: 0 0 8px #3ee08a; }
-.tn-card { display: grid; gap: 10px; padding: 14px; border-radius: 20px; background: rgba(255,255,255,.04); border: 1px solid color-mix(in srgb, var(--tgM) 35%, transparent); }
-.tn-card.tight { gap: 5px; }
-.tn-empty { text-align: center; justify-items: center; } .tn-empty span { font-size: 13px; color: var(--dim); }
-.tn-pick { display: grid; justify-items: center; gap: 2px; padding: 18px; border-radius: 20px; border: 0; color: #fff; background: var(--tgbg); box-shadow: 0 0 22px color-mix(in srgb, var(--tgM) 45%, transparent); font: inherit; }
-.tn-pick span { font-size: 26px; } .tn-pick b { font-size: 20px; font-weight: 800; } .tn-pick small { font-size: 12.5px; font-weight: 700; }
-.tn-mine { background: linear-gradient(160deg, color-mix(in srgb, var(--tgZ) 35%, transparent), rgba(18,4,31,.9)); border: 1.5px solid color-mix(in srgb, var(--tgM) 55%, transparent); }
-.tn-mh { display: flex; align-items: baseline; gap: 8px; }
-.tn-mh span { font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--tgA); }
-.tn-mh b { font-size: 22px; font-weight: 800; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tn-mh button { margin-left: auto; background: none; border: 0; color: var(--dim); font: 700 12px var(--f-body); text-decoration: underline; padding: 4px; }
-.tn-ms { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-.tn-ms div { padding: 6px 2px; border-radius: 12px; background: rgba(255,255,255,.06); text-align: center; }
-.tn-ms small { display: block; font-size: 10px; color: var(--dim); font-weight: 800; text-transform: uppercase; letter-spacing: .05em; } .tn-ms b { font-size: 18px; font-weight: 800; }
-.tn-next { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 10px; padding: 12px; border-radius: 16px; background: rgba(255,255,255,.07); }
-.tn-next.hot { background: var(--tgbg); text-shadow: 0 2px 8px rgba(40,0,60,.35); }
-.tn-next.out { background: rgba(255,255,255,.05); }
-.tn-next small { grid-column: 1 / -1; font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
-.tn-nv { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; min-width: 0; } .tn-nv b { font-size: 19px; font-weight: 800; } .tn-nv span { font-size: 13px; opacity: .85; }
-.tn-tisch { grid-row: 2 / 4; grid-column: 2; display: grid; place-items: center; padding: 6px 12px; border-radius: 14px; background: rgba(18,4,31,.4); }
-.tn-tisch span { font-size: 11px; font-weight: 800; } .tn-tisch b { font-size: 32px; font-weight: 800; line-height: 1; }
-.tn-wait { grid-column: 1; font-size: 12px; font-weight: 700; opacity: .9; }
-.tn-plan-go { justify-self: start; background: none; border: 0; padding: 0; color: #fff; font: 800 13px var(--f-body); text-decoration: underline; }
-.tn-status { grid-column: 1 / -1; font-size: 15px; font-weight: 800; }
-.tn-plan small { display: block; font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--dim); margin-bottom: 2px; }
-.tn-pr { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto 40px; gap: 8px; align-items: center; padding: 7px 4px; border-bottom: 1px solid rgba(255,255,255,.07); font-size: 13.5px; }
-.tn-pr > span:first-child { font-weight: 800; color: var(--dim); } .tn-pr > span:nth-child(3) { font-size: 12px; color: var(--dim); } .tn-pr > span:last-child { text-align: right; font-weight: 800; }
-.tn-pr.w > span:last-child { color: #8ff0b4; } .tn-pr.l > span:last-child { color: #ff9aa8; } .tn-pr.now { background: color-mix(in srgb, var(--tgM) 18%, transparent); border-radius: 10px; } .tn-pr.now > span:last-child { color: var(--tgA); } .tn-pr.pause { opacity: .55; }
-.tn-reg { display: flex; justify-content: center; align-items: center; gap: 8px; height: 48px; border-radius: 999px; text-decoration: none; color: #fff; font-weight: 800; background: linear-gradient(90deg, var(--a3), #ff8a3d); }
-.tn-reg svg { width: 14px; height: 14px; }
-.tn-h { margin: 10px 2px 0; font-family: var(--f-display); font-weight: 400; font-size: 20px; text-transform: uppercase; }
-.tn-h small { font-family: var(--f-body); font-size: 11px; font-weight: 800; letter-spacing: .1em; color: var(--tgA); margin-left: 6px; }
-.tn-legend { display: grid; gap: 3px; font-size: 12px; color: var(--dim); }
-.tn-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
-.tn-legend i.q1 { background: var(--tgM); } .tn-legend i.q3 { background: var(--tgA); }
-.tn-grp { padding: 10px 12px; border-radius: 18px; background: rgba(255,255,255,.04); border: 1px solid color-mix(in srgb, var(--tgM) 30%, transparent); }
-.tn-gh { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; } .tn-gh b { font-size: 16px; font-weight: 800; } .tn-gh span { font-size: 11px; color: var(--dim); }
-.tn-grp table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
-.tn-grp td { padding: 4px 3px; text-align: right; } .tn-grp td.tm { text-align: left; font-weight: 700; max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .tn-grp td.pl { width: 18px; text-align: left; color: var(--dim); }
-.tn-grp tr.th td { font-size: 10px; color: var(--dim); font-weight: 800; text-transform: uppercase; }
-.tn-grp tr.q1 td.pl { box-shadow: inset 3px 0 var(--tgM); } .tn-grp tr.q3 td.pl { box-shadow: inset 3px 0 var(--tgA); } .tn-grp tr.q3x td.pl { box-shadow: inset 3px 0 color-mix(in srgb, var(--tgA) 35%, transparent); }
-.tn-grp tr.me { background: color-mix(in srgb, var(--tgM) 22%, transparent); } .tn-grp td.pk { font-weight: 800; }
-.tn-live { display: grid; gap: 2px; margin-top: 6px; padding-top: 6px; border-top: 1px dashed rgba(255,255,255,.12); font-size: 11.5px; color: var(--dim); }
-.tn-live span.done { opacity: .6; } .tn-live b { color: #fff; }
-.tn-best { gap: 4px; } .tn-best > small { font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--tgA); }
-.tn-best > div { display: grid; grid-template-columns: 22px minmax(0, 1fr) 42px auto; gap: 6px; font-size: 13px; }
-.tn-best i, .tn-best em { font-style: normal; color: var(--dim); font-size: 12px; } .tn-best .out { opacity: .45; }
-.tn-best.in-card { display: grid; }
-.tn-bracket { display: grid; grid-template-columns: repeat(4, 150px); gap: 10px; overflow-x: auto; padding-bottom: 8px; scroll-snap-type: x proximity; }
-.tn-col { display: grid; grid-template-rows: auto 1fr; gap: 8px; scroll-snap-align: start; }
-.tn-cb { display: flex; flex-direction: column; justify-content: space-around; gap: 6px; }
-.tn-cb.last { justify-content: center; gap: 28px; }
-.tn-col h4 { margin: 0; font-size: 10.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--tgA); }
-.tn-m { position: relative; border-radius: 10px; background: rgba(255,255,255,.06); border: 1px solid color-mix(in srgb, var(--tgM) 35%, transparent); overflow: hidden; }
-.tn-m small { display: block; padding: 3px 7px 0; font-size: 9.5px; font-weight: 800; color: var(--dim); }
-.tn-m div { display: flex; justify-content: space-between; gap: 4px; padding: 3px 7px; font-size: 12px; color: var(--dim); }
-.tn-m div span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tn-m div.w { color: #fff; font-weight: 800; } .tn-m div.me { background: color-mix(in srgb, var(--tgM) 28%, transparent); color: #fff; } .tn-m div.ph span { font-style: italic; font-size: 11px; }
-.tn-m em { position: absolute; right: 24px; top: 4px; font-style: normal; font-size: 9px; font-weight: 800; color: #12041f; background: var(--tgA); padding: 0 4px; border-radius: 4px; }
-.tn-m.fin { border-color: #ffd36e; box-shadow: 0 0 14px rgba(255,211,110,.35); }
-.lp-wrap { padding: 10px 8px; border-radius: 20px; background: #12051f; border: 2px solid rgba(255,255,255,.14); }
-.lp { display: block; width: 100%; height: auto; font-family: var(--f-body); }
-.lp-off { fill: #0b0314; } .lp-wc { fill: #160a26; }
-.lp-room { fill: #1f0b38; } .lp-flur { fill: #1a0a30; }
-.lp-wall line { stroke-width: 4; stroke-linecap: square; }
-.lp-pf rect { fill: rgba(255,255,255,.62); }
-.lp-lbl text { fill: rgba(255,255,255,.32); font-size: 10.5px; font-weight: 800; letter-spacing: .04em; }
-.lp-lbl text.hi { fill: rgba(255,255,255,.7); font-size: 11.5px; }
-.lp-lbl text.wc { text-anchor: middle; font-size: 8.5px; fill: rgba(255,255,255,.5); }
-.lp-lbl text.flur { text-anchor: middle; font-size: 11px; letter-spacing: .5em; fill: rgba(255,255,255,.28); }
-.lp-exit rect { fill: #0c6b3a; } .lp-exit text { fill: #fff; font-size: 9.5px; font-weight: 800; text-anchor: middle; }
-.lp-t > rect:not(.lp-ring) { fill: #2c1450; stroke: rgba(255,255,255,.45); stroke-width: 1.5; }
-.lp-t text { text-anchor: middle; fill: #fff; }
-.lp-n { font-size: 17px; font-weight: 800; } .lp-g { font-size: 9.5px; font-weight: 800; fill: rgba(255,255,255,.55) !important; }
-.lp-t.me > rect:not(.lp-ring) { fill: #ff2a3d; stroke: #fff; stroke-width: 2; filter: drop-shadow(0 0 7px rgba(255,42,61,.9)); }
-.lp-t.me .lp-g { fill: rgba(255,255,255,.85) !important; }
-.lp-ring { fill: none; stroke: #ff2a3d; stroke-width: 2; transform-box: fill-box; transform-origin: center; animation: lpRing 1.6s ease-out infinite; }
-@keyframes lpRing { from { opacity: .9; transform: scale(.85); } to { opacity: 0; transform: scale(1.35); } }
-@media (prefers-reduced-motion: reduce) { .lp-ring { animation: none; opacity: .6; } }
-.lp-pill rect { fill: #fff; } .lp-pill text { fill: #c00018 !important; font-size: 10px; font-weight: 800; }
-.tn-champ { justify-items: center; text-align: center; gap: 2px; border: 2px solid #ffd36e; background: radial-gradient(70% 70% at 50% 25%, rgba(255,211,110,.3), transparent 70%), rgba(255,255,255,.04); box-shadow: 0 0 26px rgba(255,211,110,.3); }
-.tn-champ > div { font-size: 46px; } .tn-champ small { font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: #ffd36e; }
-.tn-champ b { font-size: 30px; font-weight: 800; background: var(--tg); -webkit-background-clip: text; background-clip: text; color: transparent; } .tn-champ span { font-size: 13px; color: var(--dim); }
-.tn-sheet { position: fixed; inset: 0; z-index: 60; background: rgba(5,0,12,.6); display: flex; align-items: flex-end; justify-content: center; }
-.tn-sheet[hidden] { display: none; }
-.tn-sh { width: 100%; max-width: 480px; max-height: 88dvh; overflow-y: auto; border-radius: 26px 26px 0 0; background: #1d0a32; padding: 12px 16px calc(18px + var(--safe-b)); display: grid; gap: 12px; box-shadow: 0 -20px 40px rgba(0,0,0,.5); color: #fff; }
-.tn-grab { justify-self: center; width: 44px; height: 5px; border-radius: 9px; background: rgba(255,255,255,.3); }
-.tn-sh h3 { margin: 0; font-size: 21px; font-weight: 800; } .tn-sh > p { margin: -6px 0 0; font-size: 13px; color: var(--dim); }
-.tn-k { font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--tgA); margin-bottom: -8px; }
-.tn-sh input[type=search] { height: 46px; padding: 0 14px; border-radius: 14px; border: 0; background: rgba(255,255,255,.09); color: #fff; font: 600 16px var(--f-body); }
-.tn-list { display: grid; gap: 4px; }
-.tn-list button { display: flex; justify-content: space-between; align-items: center; padding: 12px; border-radius: 12px; border: 0; background: rgba(255,255,255,.05); color: #fff; font: 700 16px var(--f-body); text-align: left; }
-.tn-list button small { font-size: 12px; color: var(--dim); } .tn-list button.sel { background: var(--tgbg); } .tn-list button.sel small { color: #fff; }
-.tn-x { height: 44px; border-radius: 999px; border: 1.5px solid rgba(255,255,255,.25); background: none; color: #fff; font: 800 14px var(--f-body); }
-.tn-toast { position: fixed; left: 50%; bottom: calc(22px + var(--safe-b)); transform: translateX(-50%); z-index: 70; width: min(440px, calc(100% - 32px)); padding: 12px 14px; border-radius: 14px; background: #0f3b26; border: 1px solid #3ee08a; color: #c9ffe0; font-weight: 800; font-size: 13.5px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,.5); }
-.tn-toast[hidden] { display: none; }
-/* Turnierleitung */
-.tn-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
-.tn-steps span { padding: 7px 2px; border-radius: 9px; text-align: center; font-size: 11px; font-weight: 800; background: rgba(255,255,255,.06); color: var(--dim); }
-.tn-steps span.on { background: var(--tgbg); color: #fff; } .tn-steps span.done { background: rgba(143,240,180,.14); color: #8ff0b4; }
-.tn-ah { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; } .tn-ah b { font-size: 16px; font-weight: 800; } .tn-ah small { font-size: 12px; color: var(--dim); }
-.tn-card textarea { width: 100%; box-sizing: border-box; padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,.2); background: rgba(0,0,0,.25); color: #fff; font: 600 15px/1.5 var(--f-body); resize: vertical; }
-.tn-r2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; }
-.tn-btn { display: flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 14px; border-radius: 999px; border: 0; background: var(--tgbg); color: #fff; font: 800 14px var(--f-body); text-decoration: none; text-shadow: 0 1px 6px rgba(40,0,60,.35); }
-.tn-btn.ghost { background: transparent; border: 1.5px solid rgba(255,255,255,.3); text-shadow: none; } .tn-btn.red { background: #8a1020; } .tn-btn.big { min-height: 54px; font-size: 16px; }
-.tn-btn[disabled] { opacity: .35; } .tn-btn[data-armed] { background: #ff3b3b; }
-.tn-gp { display: grid; grid-template-columns: 22px 1fr; gap: 1px 8px; padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,.07); }
-.tn-gp b { grid-row: 1 / 3; font-size: 18px; font-weight: 800; color: var(--tgA); } .tn-gp span { font-size: 13px; font-weight: 700; } .tn-gp small { font-size: 11px; color: var(--dim); }
-.tn-livebar { display: flex; align-items: center; gap: 8px; padding: 9px 12px; border-radius: 14px; background: rgba(143,240,180,.1); border: 1px solid rgba(143,240,180,.45); font-size: 13px; font-weight: 800; color: #bff7d4; }
-.tn-tr { display: grid; grid-template-columns: 30px minmax(0, 1fr) 70px; align-items: center; gap: 8px; padding: 8px 6px; border-radius: 12px; border: 0; background: rgba(255,255,255,.05); color: #fff; font: inherit; text-align: left; }
-.tn-tn { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; background: rgba(255,255,255,.12); font-weight: 800; font-size: 14px; }
-.tn-tm { display: grid; grid-template-columns: 1fr 38px 1fr; gap: 4px; font-size: 13px; min-width: 0; }
-.tn-tm b { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .tn-tm b:last-child { text-align: right; }
-.tn-tm i { font-style: normal; text-align: center; color: var(--dim); font-weight: 800; }
-.tn-st { text-align: right; font-size: 11px; font-weight: 800; color: var(--dim); }
-.tn-tr.done { opacity: .65; } .tn-tr.done .tn-st { color: #8ff0b4; } .tn-tr.done .tn-tm i { color: #fff; }
-.tn-tr.off { opacity: .4; } .tn-tr.off .tn-tm { display: block; font-size: 12px; }
-.tn-all summary { display: flex; justify-content: space-between; align-items: baseline; cursor: pointer; list-style: none; } .tn-all summary::-webkit-details-marker { display: none; }
-.tn-all summary b { font-size: 15px; font-weight: 800; } .tn-all summary small { font-size: 12px; color: var(--dim); }
-.tn-all h4 { margin: 8px 0 0; font-size: 12px; color: var(--tgA); text-transform: uppercase; letter-spacing: .1em; }
-.tn-row { display: grid; grid-template-columns: 62px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 8px 4px; border: 0; border-bottom: 1px solid rgba(255,255,255,.07); background: none; color: #fff; font: 600 13px var(--f-body); text-align: left; }
-.tn-row.locked { opacity: .4; } .tn-row.locked b { font-weight: 600; font-size: 11.5px; }
-.tn-round { display: flex; align-items: baseline; gap: 6px; } .tn-round b { font-size: 20px; font-weight: 800; } .tn-round span { font-size: 13px; color: var(--dim); }
-.tn-round em { margin-left: auto; font-style: normal; font-size: 13px; font-weight: 800; color: #8ff0b4; }
-.tn-rbar { height: 8px; border-radius: 9px; background: rgba(255,255,255,.1); overflow: hidden; margin: 2px 0 4px; } .tn-rbar i { display: block; height: 100%; border-radius: 9px; background: #3ee08a; transition: width .4s; }
-.tn-row span:first-child { color: var(--dim); font-size: 11.5px; } .tn-row span:nth-child(2) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .tn-row.open b { color: var(--dim); font-weight: 600; }
-.tn-afprev { display: grid; gap: 3px; font-size: 12.5px; } .tn-afprev i { font-style: normal; color: var(--tgA); font-weight: 800; margin-right: 6px; } .tn-afprev small { color: var(--dim); }
-.tn-card.danger { border-color: rgba(255,59,59,.4); }
-.tn-sc { display: grid; grid-template-columns: 1fr 14px 1fr; align-items: center; gap: 6px; }
-.tn-side { display: grid; justify-items: center; gap: 6px; padding: 8px 4px; border-radius: 16px; border: 1.5px solid transparent; }
-.tn-side.f { border-color: color-mix(in srgb, var(--tgM) 70%, transparent); background: rgba(255,255,255,.04); }
-.tn-side > b { font-size: 15px; font-weight: 800; text-align: center; overflow-wrap: anywhere; }
-.tn-side small { font-size: 11px; font-weight: 800; color: #8ff0b4; }
-.tn-stp { display: flex; align-items: center; gap: 6px; }
-.tn-stp button { width: 40px; height: 40px; border-radius: 12px; border: 0; background: rgba(255,255,255,.12); color: #fff; font: 800 22px var(--f-body); }
-.tn-stp span { width: 54px; height: 58px; border-radius: 14px; background: #fff; color: #12041f; display: grid; place-items: center; font-size: 32px; font-weight: 800; }
-.tn-vs { font-size: 26px; font-weight: 800; text-align: center; }
-.tn-quick small { font-size: 11px; font-weight: 800; color: var(--dim); text-transform: uppercase; letter-spacing: .08em; }
-.tn-quick div { display: grid; grid-template-columns: repeat(11, 1fr); gap: 3px; margin-top: 4px; }
-.tn-quick button { height: 34px; padding: 0; border-radius: 8px; border: 0; background: rgba(255,255,255,.08); color: #fff; font: 800 14px var(--f-body); }
-.tn-quick button.on { background: var(--tgbg); }
-.tn-gg { display: grid; gap: 6px; padding: 10px; border-radius: 14px; background: rgba(255,211,110,.1); border: 1px dashed rgba(255,211,110,.6); }
-.tn-gg small { font-size: 12px; color: #ffd36e; font-weight: 700; } .tn-gg div { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.tn-gg button { height: 44px; border-radius: 999px; border: 0; background: #fff; color: #12041f; font: 800 14px var(--f-body); } .tn-gg button.on { background: var(--tgbg); color: #fff; }
-.tn-res { padding: 10px 12px; border-radius: 14px; background: rgba(143,240,180,.1); border: 1px solid rgba(143,240,180,.4); font-size: 14px; font-weight: 700; text-align: center; }
-.tn-err { padding: 10px 12px; border-radius: 14px; background: rgba(255,59,59,.12); border: 1px solid rgba(255,59,59,.5); font-size: 13px; font-weight: 700; color: #ffb3b3; }
 /* ===== Clubabend: Abend-Kacheln im Menü (Clubtag, Live, Rückblick) ===== */
 .ph-block { display: grid; gap: 12px; }
 .tile-btn.hm-nextsoon { display: grid; gap: 4px; padding: 16px; border-radius: 20px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.15); color: #fff; }
@@ -2612,111 +2443,6 @@ body:has(#advSheet) .bdg-over { z-index: 95; }
 .xm-snow { animation: xmSnow 9s linear infinite; }
 @keyframes xmSnow { from { transform: translateY(-40px); } to { transform: translateY(220px); } }
 @media (prefers-reduced-motion: reduce) { .xm-glow, .xm-flame, .xm-steam, .xm-snow { animation: none; } }
-/* ================= Weihnachtsmarkt ================= */
-.mk-row { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 8px 0; }
-.mk-row + .mk-row { border-top: 1px dashed rgba(234,217,184,.22); }
-.mk-ico svg { width: 44px; height: 44px; display: block; }
-.mk-nm b { display: block; font-size: 15px; font-weight: 800; color: #fff; }
-.mk-nm small { display: block; font-size: 12px; color: var(--dim); margin-top: 1px; }
-.mk-nm em { display: inline-block; margin-top: 4px; font-style: normal; font-size: 11.5px; font-weight: 800; color: var(--a1); padding: 2px 8px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--a1) 55%, transparent); }
-.mk-pr { font-size: 18px; font-weight: 800; color: var(--frost); white-space: nowrap; }
-.mk-pr small, .tr-mk-pr small { font-size: .6em; font-weight: 800; opacity: .8; }
-.mk-row.var, .tr-mk-row.var { row-gap: 0; }
-.mk-var { display: grid; gap: 3px; grid-column: 2 / -1; margin-top: -6px; }
-.mk-var > span { display: flex; align-items: baseline; gap: 6px; font-size: 12.5px; color: var(--dim); }
-.mk-var i { font-style: normal; flex: 1; min-width: 0; }
-.mk-var b { font-size: 12.5px; font-weight: 800; color: var(--frost); white-space: nowrap; }
-.mk-var > span::before { content: ""; flex: none; width: 5px; height: 5px; border-radius: 50%; background: currentColor; opacity: .6; transform: translateY(-2px); }
-.tr-mk-row .mk-var { gap: 6px; margin-top: -8px; }
-.tr-mk-row .mk-var > span, .tr-mk-row .mk-var b { font-size: 26px; }
-.tr-mk-row .mk-var > span { color: #a9b5a6; } .tr-mk-row .mk-var b { color: #f3ead8; }
-.tr-mk-row .mk-var > span::before { width: 9px; height: 9px; transform: translateY(-5px); }
-.mk-when { margin: -4px 0 10px; font-size: 13px; font-weight: 700; color: var(--a1); }
-.mk-card { padding: 6px 14px; border-radius: 18px; background: rgba(255,255,255,.04); border: 1px solid color-mix(in srgb, var(--a1) 35%, transparent); }
-.ph-markt { display: grid; gap: 8px; padding: 12px 14px 8px; border-radius: 18px; text-decoration: none; color: #fff; background: linear-gradient(160deg, #1c2a21, #121b16); border: 1.5px solid rgba(233,183,124,.55); }
-.ph-markt.on { box-shadow: 0 0 22px rgba(233,183,124,.18); }
-.ph-markt .mk-head { display: grid; gap: 2px; }
-.ph-markt .mk-head b { font-family: "Gloock", Georgia, serif; font-weight: 400; font-size: 22px; color: #f3ead8; }
-.ph-markt .mk-head small { font-size: 12px; font-weight: 700; color: #e9b77c; }
-.ph-markt .mk-tag { display: inline-flex; align-items: center; gap: 6px; justify-self: start; padding: 3px 10px; border-radius: 999px; background: #f3ead8; color: #1c2a21; font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
-.ph-markt .mk-tag .ph-dot { background: #c4362f; box-shadow: none; }
-.ph-markt .mk-nm small { color: #a9b5a6; } .ph-markt .mk-nm em { color: #e9b77c; border-color: rgba(233,183,124,.5); }
-/* Tresen: Markttafel */
-.tr-hh.markt { background: linear-gradient(170deg, #1f2e24, #121b16); border: 3px solid rgba(233,183,124,.7); justify-content: flex-start; padding: 30px 40px 26px; }
-.tr-hh.markt .tr-tag { background: #f3ead8; color: #1c2a21; }
-.tr-mk-title { margin-top: 10px; font-family: "Gloock", Georgia, serif; font-size: 78px; line-height: 1; color: #f3ead8; }
-.tr-mk-list { width: 100%; margin-top: 18px; display: grid; gap: 4px; text-align: left; }
-.tr-mk-row { display: grid; grid-template-columns: 96px minmax(0, 1fr) auto; align-items: center; gap: 20px; padding: 12px 6px; }
-.tr-mk-row + .tr-mk-row { border-top: 2px dashed rgba(234,217,184,.25); }
-.tr-mk-ico svg { width: 96px; height: 96px; display: block; }
-.tr-mk-nm b { display: block; font-size: 38px; font-weight: 800; color: #fff; line-height: 1.05; }
-.tr-mk-nm small { display: block; font-size: 22px; color: #a9b5a6; margin-top: 4px; }
-.tr-mk-nm em { display: inline-block; margin-top: 8px; font-style: normal; font-size: 22px; font-weight: 800; color: #e9b77c; padding: 3px 14px; border-radius: 999px; border: 2px solid rgba(233,183,124,.55); }
-.tr-mk-pr { font-size: 52px; font-weight: 800; color: #f3ead8; white-space: nowrap; }
-/* viele Angebote (z. B. mit Varianten): alles etwas kleiner, damit die Tafel auf den Bildschirm passt */
-.tr-mk-list.dicht { margin-top: 8px; gap: 0; }
-.tr-mk-list.dicht .tr-mk-row { grid-template-columns: 64px minmax(0, 1fr) auto; gap: 4px 16px; padding: 6px 4px; }
-.tr-mk-list.dicht .tr-mk-ico svg { width: 60px; height: 60px; }
-.tr-mk-list.dicht .tr-mk-nm b { font-size: 28px; }
-.tr-mk-list.dicht .tr-mk-nm small { font-size: 17px; margin-top: 2px; }
-.tr-mk-list.dicht .tr-mk-nm em { font-size: 17px; margin-top: 4px; padding: 1px 10px; }
-.tr-mk-list.dicht .tr-mk-pr { font-size: 36px; }
-.tr-mk-list.dicht .mk-var { gap: 2px; margin-top: -4px; }
-.tr-mk-list.dicht .mk-var > span, .tr-mk-list.dicht .mk-var b { font-size: 19px; }
-.tr-mk-list.dicht .mk-var > span::before { width: 7px; height: 7px; transform: translateY(-3px); }
-.tr-mk-foot { margin-top: auto; padding-top: 14px; font-size: 26px; font-weight: 800; color: #e9b77c; }
-.tr-mk-foot b { font-variant-numeric: tabular-nums; color: #fff; }
-/* ================= Markt-Tresen (eigene Ansicht über den Teambereich) =================
-   Links groß das erste Angebot (Glühwein) im Bogenfenster, rechts die übrigen Angebote als Preisliste,
-   unten die Specials als Anhänger und eine Schneelandschaft mit Birken. Bühne 1920×1080, wird skaliert. */
-#tresen.mkv .tr-stage,#tresen.mkv .tr-scene,#tresen.mkv .tr-shade{display:none}
-#tresen.mkv{background:radial-gradient(1100px 700px at 30% 60%,rgba(178,58,58,.18),transparent 60%),linear-gradient(180deg,#14261d,#0b1511)}
-.mk-stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform:translate(-50%,-50%) scale(var(--trs,1));transform-origin:50% 50%;
-  color:#F4EAD5;font-family:"Bricolage Grotesque",system-ui,sans-serif}
-.mk-stage[hidden]{display:none}
-.mk-stage > *{position:absolute}
-.mt-snow{inset:0;opacity:.45;background-image:radial-gradient(3px 3px at 12% 18%,#fff 50%,transparent 51%),radial-gradient(2px 2px at 34% 72%,#fff 50%,transparent 51%),radial-gradient(3px 3px at 58% 40%,#fff 50%,transparent 51%),radial-gradient(2px 2px at 77% 88%,#fff 50%,transparent 51%),radial-gradient(3px 3px at 90% 26%,#fff 50%,transparent 51%),radial-gradient(2px 2px at 46% 9%,#fff 50%,transparent 51%),radial-gradient(2px 2px at 5% 55%,#fff 50%,transparent 51%),radial-gradient(3px 3px at 66% 63%,#fff 50%,transparent 51%);background-size:640px 540px}
-.mt-land{left:0;right:0;bottom:0;height:300px}.mt-land svg{width:100%;height:100%;display:block}
-.mt-arch{left:70px;top:46px;width:760px;height:956px;border-radius:380px 380px 34px 34px;overflow:hidden;background:#1d3a28;
-  box-shadow:0 0 0 7px #E9C46A,0 0 0 16px rgba(233,196,106,.15),0 40px 80px rgba(0,0,0,.6)}
-.mt-arch img{width:100%;height:100%;object-fit:cover;display:block}
-.mt-arch .mt-svg{position:absolute;inset:18% 14% 40%}.mt-arch .mt-svg svg{width:100%;height:100%}
-.mt-arch::after{content:"";position:absolute;left:0;right:0;bottom:0;height:420px;background:linear-gradient(transparent,rgba(10,18,14,.92) 62%)}
-.mt-hero{left:120px;bottom:124px;width:660px}
-.mt-k{font-weight:800;font-size:24px;letter-spacing:.24em;text-transform:uppercase;color:#E9C46A}
-.mt-hero .mt-n{margin-top:8px;font:400 96px/.95 "Gloock",Georgia,serif;color:#F4EAD5}
-.mt-hero .mt-n em,.mt-pr em{font-family:"Instrument Serif",Georgia,serif;font-style:italic;font-weight:400}
-.mt-hero .mt-n em{font-size:.9em;color:#E9C46A}
-.mt-x{display:inline-block;margin-top:18px;padding:6px 20px;border-radius:999px;border:2px solid rgba(233,196,106,.7);font-weight:800;font-size:28px;color:#E9C46A}
-.mt-stamp{left:600px;top:130px;width:210px;height:210px;border-radius:50%;background:#B8302F;display:grid;place-items:center;transform:rotate(-10deg);
-  box-shadow:0 0 0 6px #F4EAD5,0 0 0 9px #B8302F,0 24px 40px rgba(0,0,0,.5)}
-.mt-pr{display:inline-flex;align-items:baseline;gap:.06em;font:400 1em/1 "Gloock",Georgia,serif;white-space:nowrap}
-.mt-pr em{font-size:.7em}
-.mt-stamp .mt-pr{font-size:128px;color:#FCF1E3;transform:translate(-4px,4px)}.mt-stamp .mt-pr em{color:#F6D58A}
-.mt-list{left:900px;right:70px;top:44px}
-.mt-it{display:flex;align-items:center;gap:32px;padding:19px 0;border-bottom:2px dashed rgba(233,196,106,.28)}
-.mt-it:last-child{border-bottom:0}.mt-it.var{align-items:flex-start}.mt-it.var > .mt-rd{align-self:center}
-.mt-rd{flex:none;width:142px;height:142px;border-radius:50%;overflow:hidden;background:#1d3a28;box-shadow:0 0 0 5px #E9C46A,0 16px 30px rgba(0,0,0,.45)}
-.mt-rd img{width:100%;height:100%;object-fit:cover;display:block}.mt-rd .mt-svg{display:block;padding:16%}.mt-rd .mt-svg svg{width:100%;height:100%;display:block}
-.mt-t{flex:1;min-width:0}
-.mt-it .mt-n{font:400 56px/1 "Gloock",Georgia,serif;color:#F4EAD5}
-.mt-it small{display:block;margin-top:6px;font-size:26px;line-height:1.25;color:rgba(244,234,213,.72)}
-.mt-it .mt-x{margin-top:8px;padding:3px 16px;font-size:23px;border-color:rgba(233,196,106,.6)}
-.mt-it > .mt-pr{flex:none;font-size:76px;color:#F4EAD5}.mt-it > .mt-pr em{color:#E9C46A}
-.mt-vars{margin-top:8px;display:grid;gap:4px}
-.mt-vars > span{display:flex;align-items:baseline;gap:16px;font-size:28px;line-height:1.25;color:rgba(244,234,213,.85)}
-.mt-vars i{flex:1;border-bottom:2px dotted rgba(244,234,213,.25);transform:translateY(-6px)}
-.mt-vars .mt-pr{font-size:50px;color:#F4EAD5}.mt-vars .mt-pr em{color:#E9C46A}
-.mt-tags{left:900px;right:70px;top:772px;display:flex;gap:30px;align-items:stretch}
-.mt-tag{position:relative;flex:1;min-width:0;display:flex;align-items:center;gap:24px;padding:16px 24px 16px 18px;border-radius:22px;background:#F4EAD5;color:#13241c;
-  transform:rotate(var(--r,0deg));box-shadow:0 22px 40px rgba(0,0,0,.45)}
-.mt-tag::before{content:"";position:absolute;right:22px;top:20px;width:16px;height:16px;border-radius:50%;background:#0f1d16;box-shadow:inset 0 0 0 3px #c9b48a}
-.mt-tag .mt-rd{width:116px;height:116px;box-shadow:0 0 0 4px #E9C46A}
-.mt-tag .mt-s{font-weight:800;font-size:18px;letter-spacing:.2em;text-transform:uppercase;color:#B8302F}
-.mt-tag .mt-n{margin-top:4px;font:400 36px/1.02 "Gloock",Georgia,serif;color:#13241c}
-.mt-tag .mt-pr{margin-top:6px;font-size:60px;color:#13241c}.mt-tag .mt-pr em{color:#B8302F}
-.mt-leer{inset:0;display:grid;place-items:center;text-align:center;font:400 64px/1.2 "Gloock",Georgia,serif}.mt-leer small{display:block;margin-top:14px;font:400 28px "Bricolage Grotesque",sans-serif;opacity:.7}
-
 /* ===== Pause bis Januar: kleines Banner + große Infotafel (Milchglas) ===== */
 .pz-klein, .pz-tafel { --pz-g: #E9C46A; color: #fff; position: relative; overflow: hidden;
   background: linear-gradient(160deg, rgba(255,255,255,.16), rgba(255,255,255,.06) 55%, rgba(255,255,255,.1));
@@ -3173,7 +2899,6 @@ s.abg { text-decoration-color: #ff3b3b; text-decoration-thickness: 2px; opacity:
   </main>
   <div id="tresen" hidden>
     <div class="tr-scene" id="trScene" aria-hidden="true"></div><div class="tr-shade"></div>
-    <div class="mk-stage" id="mkStage" hidden></div>
     <div class="tr-stage" id="trStage">
       <header class="tr-top"><img src="logo.png" alt=""><div class="tr-tt"><h2 id="trTitle"></h2><span id="trScript"></span></div><div class="tr-clock tr-frame" id="trClock">--:--</div></header>
       <main class="tr-main" id="trMain">
@@ -3243,7 +2968,7 @@ const CLUB = {
 };
 
 /* App-Version: bei jedem Update zusammen mit VERSION in sw.js hochzählen (lädt dann z. B. abzeichen.svg frisch) */
-const APP_V = "188";
+const APP_V = "189";
 
 const EVENTS = [
   {
@@ -3257,72 +2982,27 @@ const EVENTS = [
     fotos: "https://drive.google.com/drive/folders/1D9g5ArT9ux9BlCaDXq4ySc8PG8ejsanm"
   },
   {
-    id: "miami-vibes",
+    id: "miami-vibes",           /* vorbei: lebt nur noch als Polaroid auf der Fotowand weiter */
     abzeichen: "miami",
     thema: "miami",
     titel: ["Miami", "Vibes"],
     untertitel: "GTA VI Edition",
-    absage: {                    // rotes „Abgesagt“-Schild auf der Kachel und Hinweis auf der Abend-Seite
-      was: "Beerpong-Turnier",
-      text: "Das Beerpong-Turnier muss heute leider ausfallen. Der Clubabend ab 21 Uhr findet ganz normal statt."
-    },
     start: "2026-11-25T21:00:00+01:00",
     ende: "2026-11-26T03:00:00+01:00",
     ort: "ExMa-Bar",
-    ablauf: [
-      { zeit: "18:00", was: "Beerpong-Turnier", kurz: "Turnier", abgesagt: true },   // abgesagt: durchgestrichen
-      { zeit: "21:00", was: "Clubabend", kurz: "Club" }
-    ],
-    mitbringen: null,
-    fotos: "https://drive.google.com/drive/folders/1xnX-gQcck-n21wJFb1NjPmkehTHR7Sxb?usp=sharing",
-    specials: [
-      { name: "Sex on the Beach", info: "Fruchtiger Klassiker mit Vodka", preis: 2.0, bild: "beach" },
-      { name: "Sangria", info: "Rotwein mit frischem Obst", preis: 1.0, bild: "sangria" }
-    ],
-    happyHour: {
-      von: "22:00", bis: "23:00", platzhalter: false,
-      angebote: [
-        { name: "2 Bier zum Preis von einem", info: "nur während der Happy Hour", preis: 2.0, zusatz: "für 2 Bier", animation: "bier" }
-      ]
-    }
+    fotos: "https://drive.google.com/drive/folders/1xnX-gQcck-n21wJFb1NjPmkehTHR7Sxb?usp=sharing"
   },
   {
-    id: "exma-xmas",
+    id: "exma-xmas",             /* vorbei: lebt nur noch als Polaroid auf der Fotowand weiter */
     abzeichen: "xmas",
     thema: "xmas",
     titel: ["ExMa", "X-Mas"],
     untertitel: "Not So Silent Night",
     streich: "Silent",           // dieses Wort im Untertitel wird (als Gag) rot durchgestrichen
-    art: "Weihnachtsmarkt",
     start: "2026-12-02T18:00:00+01:00",
     ende: "2026-12-03T03:00:00+01:00",
     ort: "ExMa-Bar",
-    ablauf: [
-      { zeit: "18:00", was: "Weihnachtsmarkt", kurz: "Markt" },
-      { zeit: "21:00", was: "Clubabend", kurz: "Club" }
-    ],
-    kachelInfo: { zeit: "Weihnachtsmarkt", text: "Glühwein · Bratwurst · Langos · Waffeln" },  // Infokasten auf der großen Kachel
-    markt: {                     // foto: Bild für den Markt-Tresen (quadratisch, im Repo-Ordner) – ohne Foto erscheint das gezeichnete Symbol
-                                 // Weihnachtsmarkt: eigener Block im Menü, auf der Abend-Seite und auf dem Tresen-Bildschirm
-      titel: "Weihnachtsmarkt", von: "18:00", bis: "21:00",
-      angebote: [
-        { name: "Glühwein / Punsch", preis: 2.0, extra: "Schuss", extraPreis: 0.5, bild: "gluehwein", foto: "markt-gluehwein.jpg", fotoGross: "markt-gluehwein-gross.jpg" },
-        { name: "Bratwurst", info: "im Brötchen", preis: 2.5, bild: "wurst", foto: "markt-wurst.jpg" },
-        { name: "Langos", bild: "langos", foto: "markt-langos.jpg", varianten: [   // mehrere Preise: in der Liste steht „ab …“
-          { name: "Schmand/Knobi & Käse", preis: 3.0 },
-          { name: "Veggie mit Käse", preis: 3.5 },
-          { name: "Schmand/Knobi, Schinken & Käse", preis: 4.0 }
-        ] },
-        { name: "Waffeln", info: "mit Zimt & Zucker oder Puderzucker", preis: 2.0, extra: "Nutella oder Apfelmus", extraPreis: 0.5, bild: "waffel", foto: "markt-waffel.jpg" }
-      ]
-    },
-    mitbringen: null,
-    fotos: "https://drive.google.com/drive/folders/1C5orHPw4jBbj7t3EH7HZjYtHBYrCbyEd?usp=sharing",
-    specials: [
-      { name: "Christmas Spritz", info: "Glüh-Spritz: Prosecco verfeinert mit Aperol oder Zimtsirup, frischem Rosmarin oder Granatapfelkernen", preis: 2.0, bild: "spritz", foto: "special-spritz.jpg" },
-      { name: "Lebkuchen Espresso Martini", info: "Herber Espresso Martini mit einem Schuss Lebkuchen- oder Gewürzsirup", preis: 2.0, bild: "martini", foto: "special-martini.jpg" }
-    ],
-    happyHour: null              // noch offen
+    fotos: "https://drive.google.com/drive/folders/1C5orHPw4jBbj7t3EH7HZjYtHBYrCbyEd?usp=sharing"
   },
   {
     id: "volltanken",
@@ -3811,79 +3491,6 @@ function sceneXmas() {
   return [back, mid, main, front];
 }
 
-/* Special Drinks X-Mas: Christmas Spritz (Weinglas) und Lebkuchen Espresso Martini */
-function spritzArt() {
-  const p = "dk" + (++drinkUid) + "_";
-  const bowl = "M44 40 C42 92 56 124 80 128 C104 124 118 92 116 40 Z";
-  const seeds = [[66, 98], [92, 108], [78, 116], [100, 88], [60, 80], [86, 92]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="3" ry="3.8" fill="#b3122e"/><circle cx="${x - 1}" cy="${y - 1.4}" r="1" fill="#ff9aa8"/>`).join("");
-  let bubbles = "";
-  for (let i = 0; i < 10; i++) bubbles += `<circle class="bub" style="animation-delay:${(-(i * .45)).toFixed(2)}s;animation-duration:${(2.2 + (i % 4) * .5).toFixed(1)}s" cx="${56 + (i * 23) % 48}" cy="${112 + (i * 7) % 12}" r="${.8 + (i % 3) * .4}" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width=".7"/>`;
-  return `<svg viewBox="0 0 160 200" aria-hidden="true">
-    <defs>
-      <linearGradient id="${p}liq" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffab4a" stop-opacity=".9"/><stop offset=".5" stop-color="#ff6a2b" stop-opacity=".92"/><stop offset="1" stop-color="#d9361f" stop-opacity=".95"/></linearGradient>
-      <filter id="${p}blur" x="-50%" y="-200%" width="200%" height="500%"><feGaussianBlur stdDeviation="3.5"/></filter>
-      <clipPath id="${p}in"><path d="${bowl}"/></clipPath>
-    </defs>
-    <ellipse cx="80" cy="190" rx="44" ry="5" fill="#000" opacity=".5" filter="url(#${p}blur)"/>
-    <ellipse cx="80" cy="190" rx="30" ry="4" fill="#ff7a2e" opacity=".45" filter="url(#${p}blur)"/>
-    <path d="${bowl}" fill="#fff" fill-opacity=".07"/>
-    <g clip-path="url(#${p}in)">
-      <rect x="40" y="62" width="80" height="70" fill="url(#${p}liq)"/>
-      <ellipse cx="80" cy="62" rx="38" ry="3" fill="#ffd08a" opacity=".85"/>
-      ${seeds}${bubbles}
-      <g transform="translate(70 70) rotate(18)"><rect x="-9" y="-9" width="18" height="18" rx="4" fill="#fff" fill-opacity=".25" stroke="#fff" stroke-opacity=".7"/></g>
-      <g transform="translate(94 76) rotate(-14)"><rect x="-8" y="-8" width="16" height="16" rx="4" fill="#fff" fill-opacity=".22" stroke="#fff" stroke-opacity=".65"/></g>
-    </g>
-    <!-- Rosmarinzweig -->
-    <g transform="translate(98 22) rotate(16)">
-      <path d="M0 0 L-6 92" stroke="#3f6b3a" stroke-width="2" stroke-linecap="round"/>
-      ${Array.from({ length: 9 }, (_, i) => { const y = 6 + i * 8, x = -i * .55; return `<path d="M${x} ${y} l-9 -5" stroke="#5f8f4e" stroke-width="2.6" stroke-linecap="round"/><path d="M${x} ${y + 3} l8 -6" stroke="#6fa35a" stroke-width="2.6" stroke-linecap="round"/>`; }).join("")}
-    </g>
-    <!-- Zimtstange -->
-    <g transform="translate(52 30) rotate(-22)"><rect x="-4" y="0" width="8" height="58" rx="3" fill="#8a4b22"/><path d="M-2 4 V54" stroke="#b56b35" stroke-width="2"/><path d="M2 6 V52" stroke="#5e2f12" stroke-width="1.2"/></g>
-    <path d="${bowl}" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="1.6"/>
-    <ellipse cx="80" cy="40" rx="36" ry="3.4" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="1.4"/>
-    <path d="M52 50 C52 84 60 106 72 116" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2.6" stroke-linecap="round"/>
-    <path d="M78 128 L78 176 M82 128 L82 176" stroke="#fff" stroke-opacity=".55" stroke-width="1.4"/>
-    <ellipse cx="80" cy="178" rx="26" ry="4.5" fill="#fff" fill-opacity=".18" stroke="#fff" stroke-opacity=".6" stroke-width="1.4"/>
-    <!-- Granatapfel-Hälfte am Fuß -->
-    <g transform="translate(124 172)"><path d="M-14 0 A14 14 0 0 1 14 0 Z" fill="#b3122e"/><path d="M-11 0 A11 11 0 0 1 11 0 Z" fill="#f4d3c4"/>
-      ${[[-6, -4], [0, -7], [6, -4], [-3, -2], [3, -2]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2" fill="#d0203f"/>`).join("")}</g>
-  </svg>`;
-}
-function martiniArt() {
-  const p = "dk" + (++drinkUid) + "_";
-  const cone = "M26 44 L134 44 L80 112 Z";
-  const bean = (x, y, r) => `<g transform="translate(${x} ${y}) rotate(${r})"><ellipse rx="6" ry="4.2" fill="#3b1f10"/><path d="M-5 0 C-2 -1.6 2 1.6 5 0" stroke="#1e0e06" stroke-width="1.2" fill="none"/><ellipse cx="-1.5" cy="-1.6" rx="2" ry=".9" fill="#7a4a2a" opacity=".7"/></g>`;
-  return `<svg viewBox="0 0 160 200" aria-hidden="true">
-    <defs>
-      <linearGradient id="${p}liq" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a2814"/><stop offset="1" stop-color="#1c0d05"/></linearGradient>
-      <linearGradient id="${p}crema" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e7b77d"/><stop offset="1" stop-color="#b9783f"/></linearGradient>
-      <filter id="${p}blur" x="-50%" y="-200%" width="200%" height="500%"><feGaussianBlur stdDeviation="3.5"/></filter>
-      <clipPath id="${p}in"><path d="${cone}"/></clipPath>
-    </defs>
-    <ellipse cx="80" cy="190" rx="44" ry="5" fill="#000" opacity=".5" filter="url(#${p}blur)"/>
-    <ellipse cx="80" cy="190" rx="28" ry="4" fill="#c8925a" opacity=".4" filter="url(#${p}blur)"/>
-    <g clip-path="url(#${p}in)">
-      <rect x="20" y="52" width="120" height="70" fill="url(#${p}liq)"/>
-      <path d="M20 52 H140 V60 C120 63 100 58 80 61 C60 64 40 59 20 62 Z" fill="url(#${p}crema)"/>
-      <path d="M40 56 C50 54 60 57 70 55" stroke="#f6d3a2" stroke-width="1.4" fill="none" opacity=".8"/>
-    </g>
-    ${bean(70, 52, -14)}${bean(82, 50, 18)}${bean(94, 53, -4)}
-    <path d="${cone}" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="1.6" stroke-linejoin="round"/>
-    <path d="M36 50 L74 100" stroke="#fff" stroke-opacity=".45" stroke-width="2.4" stroke-linecap="round"/>
-    <path d="M78 112 V174 M82 112 V174" stroke="#fff" stroke-opacity=".55" stroke-width="1.4"/>
-    <ellipse cx="80" cy="176" rx="26" ry="4.5" fill="#fff" fill-opacity=".18" stroke="#fff" stroke-opacity=".6" stroke-width="1.4"/>
-    <!-- Lebkuchenherz am Rand -->
-    <g transform="translate(124 46) rotate(18)">
-      <path d="M0 14 C-18 2 -20 -10 -12 -15 C-6 -18 -2 -14 0 -10 C2 -14 6 -18 12 -15 C20 -10 18 2 0 14 Z" fill="#a8622c" stroke="#6e3a14" stroke-width="1.4"/>
-      <path d="M0 10 C-13 1 -14 -8 -9 -11 C-5 -13 -2 -10 0 -7 C2 -10 5 -13 9 -11 C14 -8 13 1 0 10 Z" fill="none" stroke="#fff6e8" stroke-width="1.6" stroke-dasharray="2.4 2"/>
-      <circle cx="-5" cy="-4" r="1.6" fill="#d0203f"/><circle cx="5" cy="-4" r="1.6" fill="#3f8a35"/><circle cx="0" cy="2" r="1.6" fill="#f6c344"/>
-    </g>
-    <!-- Sternanis -->
-    <g transform="translate(40 172)">${Array.from({ length: 8 }, (_, i) => `<ellipse rx="3" ry="7" fill="#7a3f1c" transform="rotate(${i * 45}) translate(0 -6)"/>`).join("")}<circle r="2.4" fill="#c8925a"/></g>
-  </svg>`;
-}
 
 /* ---------- Szene: Neujahr (Mitternachtsblau, Feuerwerk über den Dächern, Konfetti) ---------- */
 function sceneNeujahr() {
@@ -4032,93 +3639,11 @@ const DEPTHS = [6, 10, 0, -22];
 let drinkUid = 0;
 const DRINKS = {
   beach:  { stops: [["0", "#ffd166", .9], [".35", "#ff9f2e", .92], [".7", "#ff5a36", .94], ["1", "#c3102f", .96]], top: 60, bubbles: 0, glow: "#ff7a3d", garnish: "beach", straw: "#ff2e88" },
-  sangria: { glow: "#e8344f", custom: true },  /* eigenes Motiv: kleines Glas mit Obst vor einem Tetrapak */
-  spritz:  { glow: "#ff7a2e", custom: true },  /* Christmas Spritz: Weinglas, Rosmarin, Zimt, Granatapfel */
-  martini: { glow: "#c8925a", custom: true },  /* Lebkuchen Espresso Martini: Martiniglas, Bohnen, Lebkuchenherz */
   diesel:  { glow: "#d98a2b", custom: true },  /* Diesel: Bier mit Cola, dahinter Cola- und Bierflasche */
   skinny:  { glow: "#b6e24a", custom: true },  /* Skinny Bitch: Longdrinkglas mit Eis und Limette */
   limoncello: { glow: "#ffd23f", custom: true },  /* Limoncello Spritz: Weinglas, Zitrone, Minze */
   vorsatz: { glow: "#f2c46b", custom: true }   /* Vorsatzbrecher: Wodka-Mate mit Limette, goldener Halm */
 };
-/* Sangria: kleines bauchiges Glas mit Obststücken, dahinter ein klassisches Tetrapak (ohne echte Marke) */
-function sangriaArt() {
-  const p = "dk" + (++drinkUid) + "_";
-  /* Glas: oben 62–134, unten 68–128, Flüssigkeit ab y 110 */
-  const gT = 98, gB = 174, liq = 110;
-  const xl = (y) => 62 + (y - gT) / (gB - gT) * 6, xr = (y) => 134 - (y - gT) / (gB - gT) * 6;
-  const inner = `M${xl(gT)} ${gT} L${xr(gT)} ${gT} L${xr(gB)} ${gB} L${xl(gB)} ${gB} Z`;
-  const orange = (x, y, r, rot, half) => {
-    let seg = ""; const n = half ? 5 : 9, a0 = half ? Math.PI : 0, span = half ? Math.PI : Math.PI * 2;
-    for (let i = 0; i < n; i++) {
-      const a1 = a0 + (i / n) * span + .08, a2 = a0 + ((i + 1) / n) * span - .08, ri = r * .82;
-      seg += `<path d="M0 0 L${(Math.cos(a1) * ri).toFixed(1)} ${(Math.sin(a1) * ri).toFixed(1)} A${ri} ${ri} 0 0 1 ${(Math.cos(a2) * ri).toFixed(1)} ${(Math.sin(a2) * ri).toFixed(1)} Z" fill="url(#${p}org)"/>`;
-    }
-    const shape = half ? `M${-r} 0 A${r} ${r} 0 0 1 ${r} 0 Z` : null;
-    return `<g transform="translate(${x} ${y}) rotate(${rot})">${half ? `<path d="${shape}" fill="#e8700a"/><path d="M${-r * .9} 0 A${r * .9} ${r * .9} 0 0 1 ${r * .9} 0 Z" fill="#fff1d6"/>` : `<circle r="${r}" fill="#e8700a"/><circle r="${r * .9}" fill="#fff1d6"/>`}${seg}</g>`;
-  };
-  const cube = (x, y, sz, rot, c) => `<g transform="translate(${x} ${y}) rotate(${rot})"><rect x="${-sz / 2}" y="${-sz / 2}" width="${sz}" height="${sz}" rx="1.6" fill="${c}"/><rect x="${-sz / 2}" y="${-sz / 2}" width="${sz}" height="${sz * .35}" rx="1.4" fill="#fff" fill-opacity=".35"/></g>`;
-  return `<svg viewBox="0 0 160 200" aria-hidden="true">
-    <defs>
-      <linearGradient id="${p}box" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#a50f2b"/><stop offset=".6" stop-color="#d0203f"/><stop offset="1" stop-color="#b3142f"/></linearGradient>
-      <linearGradient id="${p}boxS" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7a0a1f"/><stop offset="1" stop-color="#5a0616"/></linearGradient>
-      <linearGradient id="${p}liq" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d8213f" stop-opacity=".88"/><stop offset=".55" stop-color="#9e0c2a" stop-opacity=".92"/><stop offset="1" stop-color="#5e0518" stop-opacity=".95"/></linearGradient>
-      <linearGradient id="${p}shade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".35"/><stop offset=".25" stop-color="#000" stop-opacity="0"/><stop offset=".7" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".4"/></linearGradient>
-      <radialGradient id="${p}org"><stop offset="0" stop-color="#ffd59a"/><stop offset="1" stop-color="#ff8a1f"/></radialGradient>
-      <radialGradient id="${p}sun"><stop offset="0" stop-color="#fff3c4" stop-opacity=".9"/><stop offset=".7" stop-color="#ffc35c" stop-opacity=".2"/><stop offset="1" stop-color="#ff9a3d" stop-opacity=".6"/></radialGradient>
-      <filter id="${p}blur" x="-50%" y="-200%" width="200%" height="500%"><feGaussianBlur stdDeviation="3.5"/></filter>
-      <clipPath id="${p}in"><path d="${inner}"/></clipPath>
-      <clipPath id="${p}liqc"><rect x="0" y="${liq}" width="160" height="${gB - liq}"/></clipPath>
-    </defs>
-    <ellipse cx="80" cy="190" rx="58" ry="6" fill="#000" opacity=".55" filter="url(#${p}blur)"/>
-    <ellipse cx="98" cy="190" rx="36" ry="5" fill="#e8344f" opacity=".5" filter="url(#${p}blur)"/>
-    <!-- Tetrapak hinten links -->
-    <g transform="rotate(-4 50 110)">
-      <path d="M14 34 L76 34 L76 178 L14 178 Z" fill="url(#${p}box)"/>
-      <path d="M76 34 L92 26 L92 170 L76 178 Z" fill="url(#${p}boxS)"/>
-      <path d="M14 34 L30 26 L92 26 L76 34 Z" fill="#c21a37"/>
-      <path d="M14 34 L30 26 L92 26 L76 34 Z" fill="#fff" opacity=".12"/>
-      <path d="M22 30 L84 30" stroke="#8c0c22" stroke-width="2.4" stroke-linecap="round"/>
-      <ellipse cx="34" cy="29" rx="7" ry="3" fill="#f2f2f2"/><rect x="27" y="22" width="14" height="7" fill="#f2f2f2"/><ellipse cx="34" cy="22" rx="7" ry="3" fill="#ffffff"/>
-      <rect x="14" y="50" width="62" height="34" fill="#fff6e8"/>
-      <rect x="14" y="50" width="62" height="3" fill="#f2b630"/><rect x="14" y="81" width="62" height="3" fill="#f2b630"/>
-      <text x="45" y="72" text-anchor="middle" textLength="54" lengthAdjust="spacingAndGlyphs" font-family="'Dela Gothic One','Arial Black',Impact,sans-serif" font-size="12.5" fill="#a50f2b">SANGRIA</text>
-      <circle cx="40" cy="130" r="25" fill="#ffd27a"/><circle cx="40" cy="130" r="25" fill="url(#${p}sun)"/>
-      <g class="dancer">
-        <path d="M37 116 C33 108 28 101 25 92" stroke="#1d0a0c" stroke-width="2.6" stroke-linecap="round" fill="none"/>
-        <path d="M42 116 C46 108 50 100 50 91" stroke="#1d0a0c" stroke-width="2.6" stroke-linecap="round" fill="none"/>
-        <circle cx="24.6" cy="91" r="1.8" fill="#1d0a0c"/><circle cx="50" cy="90" r="1.8" fill="#1d0a0c"/>
-        <circle cx="39.5" cy="106.5" r="5" fill="#1d0a0c"/><circle cx="35.6" cy="103.8" r="2.6" fill="#1d0a0c"/>
-        <circle cx="43.4" cy="103.5" r="1.9" fill="#ff2a3d"/><circle cx="44.6" cy="104.8" r="1.3" fill="#ff5a68"/>
-        <path d="M36 113 Q39.5 111 43 113 L41.8 127 Q39.5 128.5 37.6 127 Z" fill="#c4001f"/>
-        <path d="M37.4 126 Q30 140 18 160 Q22 166 30 163 Q38 168 46 163 Q54 168 63 160 Q52 146 42 126 Z" fill="#e3122d"/>
-        <path d="M22 156 Q28 162 34 158 Q40 164 46 159 Q53 164 60 157" stroke="#7a0016" stroke-width="2" fill="none" stroke-linecap="round"/>
-        <path d="M27 147 Q32 152 38 149 Q44 154 50 150 Q55 153 58 151" stroke="#7a0016" stroke-width="1.6" fill="none" stroke-linecap="round"/>
-        <path d="M30 163 Q38 168 46 163 Q54 168 63 160 L64 163 Q55 172 46 167 Q38 172 30 167 Q22 170 17 162 L18 160 Q22 166 30 163 Z" fill="#ffffff" opacity=".85"/>
-        <path d="M36 166 L35 174 M43 167 L45 174" stroke="#1d0a0c" stroke-width="1.8" stroke-linecap="round"/>
-      </g>
-      <path d="M16 44 L16 170" stroke="#fff" stroke-opacity=".22" stroke-width="3" stroke-linecap="round"/>
-      <rect x="14" y="34" width="62" height="144" fill="#000" opacity=".18"/>
-    </g>
-    <!-- Glas vorne rechts -->
-    <path d="${inner}" fill="#fff" fill-opacity=".07"/>
-    <g clip-path="url(#${p}in)">
-      <g clip-path="url(#${p}liqc)">
-        <rect x="56" y="${liq}" width="84" height="${gB - liq}" fill="url(#${p}liq)"/>
-        ${orange(80, 132, 11, 20, false)}${orange(112, 150, 10, -30, false)}
-        ${cube(98, 126, 9, 18, "#f6e7a1")}${cube(74, 156, 8, -12, "#f3dc86")}${cube(118, 122, 7, 30, "#f6e7a1")}${cube(92, 162, 7, 8, "#ffdf6e")}
-        <rect x="56" y="${liq}" width="84" height="${gB - liq}" fill="url(#${p}shade)"/>
-      </g>
-      ${cube(86, 107, 12, -10, "rgba(255,255,255,.35)")}${cube(108, 105, 11, 14, "rgba(255,255,255,.32)")}
-      <ellipse cx="98" cy="${liq}" rx="${(xr(liq) - xl(liq)) / 2}" ry="2.6" fill="#ff5a73" opacity=".75"/>
-    </g>
-    <path d="${inner}" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.6" stroke-linejoin="round"/>
-    <path d="M${xl(gB) - 1} ${gB} L${xr(gB) + 1} ${gB} L${xr(gB) + 1} ${gB + 5} Q98 ${gB + 8} ${xl(gB) - 1} ${gB + 5} Z" fill="#fff" fill-opacity=".35"/>
-    <ellipse cx="98" cy="${gT}" rx="36" ry="3.2" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="1.4"/>
-    <path d="M${xl(gT) + 5} ${gT + 8} L${xl(gB) + 4} ${gB - 6}" stroke="#fff" stroke-opacity=".55" stroke-width="2.6" stroke-linecap="round"/>
-    <path d="M${xr(gT) - 7} ${gT + 10} L${xr(gB) - 6} ${gB - 14}" stroke="#fff" stroke-opacity=".22" stroke-width="1.6" stroke-linecap="round"/>
-    ${orange(128, 98, 14, -24, true)}
-  </svg>`;
-}
 /* Volltanken-Specials: Whiskey Sour (Bier mit Cola, dahinter Cola- und Bierflasche) und Skinny Bitch */
 function whiskeySourArt() {
   const p = "dk" + (++drinkUid) + "_";
@@ -4300,9 +3825,6 @@ function drinkArt(kind) {
   if (kind === "vorsatz") return vorsatzArt();
   if (kind === "diesel") return dieselArt();
   if (kind === "skinny") return skinnyArt();
-  if (kind === "sangria") return sangriaArt();
-  if (kind === "spritz") return spritzArt();
-  if (kind === "martini") return martiniArt();
   const d = DRINKS[kind] || DRINKS.beach;
   const p = "dk" + (++drinkUid) + "_";
   const T = d.top, L = 50, R = 110, BOT = 172;
@@ -4660,13 +4182,7 @@ function tkAutoSzene(folge, schild, led) {
 
 function drinkBlocks(ev, nextLabel = () => "") {
   const tanke = ev.tanke ? tankeBlock(ev, nextLabel) : "";
-  const markt = ev.markt ? `
-    <section class="block" id="s-markt" aria-labelledby="h-markt">
-      <h3 class="sec-title" id="h-markt">${esc(ev.markt.titel || "Weihnachtsmarkt")}</h3>
-      <p class="mk-when">${esc(ev.wd)} ${esc(ev.dm)} · ${esc(ev.markt.von)}–${esc(ev.markt.bis)} Uhr, danach Club</p>
-      <div class="mk-card">${ev.markt.angebote.map(marktRow).join("")}</div>
-      ${nextLabel("s-markt")}
-    </section>` : "";
+;
   const specials = ev.specials && ev.specials.length ? `
     <section class="block" id="s-specials" aria-labelledby="h-specials">
       <h3 class="sec-title" id="h-specials">Specials des Abends</h3>
@@ -4708,14 +4224,13 @@ function drinkBlocks(ev, nextLabel = () => "") {
       ${KARTE.jugendschutz ? `<p class="menu-legal">${esc(KARTE.jugendschutz)}</p>` : ""}
     </section>`;
 
-  return `${tanke}${markt}${specials}${hh}${karte}`;
+  return `${tanke}${specials}${hh}${karte}`;
 }
 function renderDetail(ev) {
   current = ev;
   const past = isPast(ev);
   const sections = [];
   if (ev.tanke) sections.push(["s-tank", "Preistafel"]);
-  if (ev.markt) sections.push(["s-markt", ev.markt.titel || "Weihnachtsmarkt"]);
   if (ev.specials && ev.specials.length) sections.push(["s-specials", "Specials"]);
   if (ev.happyHour) sections.push(["s-happy", "Happy Hour"]);
   sections.push(["s-karte", "Getränkekarte"]);
@@ -4759,7 +4274,6 @@ function renderDetail(ev) {
       <p class="script">${subHTML(ev)}</p>
       ${ev.absage && !isPast(ev) ? `<div class="absage" role="note"><span class="ab-x" aria-hidden="true">✕</span><span><b>Abgesagt: ${esc(ev.absage.was)}</b>${esc(ev.absage.text)}</span></div>` : ""}
       ${reg}${pastBox}
-      ${ev.turnier ? `<a class="tn-link" href="#turnier"><span>🏆</span><span><b>Beerpong-Turnier</b><small>Gruppen, Spielplan &amp; Turnierbaum – live</small></span><i>${ICON_ARROW}</i></a>` : ""}
       ${ev.spiel === "beerpong" ? `<a class="game-card" href="#beerpong">${gameDemo()}<span class="mini-tag">Minispiel</span><span class="gc-text"><b>Beerpong</b><small>Schon mal fürs Turnier üben</small></span><i>${ICON_ARROW}</i></a>` : ""}
       <dl class="facts">${facts}</dl>
       ${timeline}
@@ -4820,7 +4334,6 @@ function renderDetail(ev) {
   setupInstall();
   d.scrollTop = 0;
   fitTitle($("dTitle"), Math.min(76, Math.min(app.clientWidth, 480) * .2));
-  tnHideIfEnded($("detail"));
 }
 
 /* Sprungleiste */
@@ -5685,9 +5198,7 @@ function renderTeam() {
   a.innerHTML = `
     <div class="tm-launch" role="group" aria-label="Starten">
       <button type="button" class="tm-go" id="tTresen"><span aria-hidden="true">🖥️</span><b>Tresen</b><small>Vollbild am Laptop</small></button>
-      <button type="button" class="tm-go" id="tMarkt"><span aria-hidden="true">🍷</span><b>Markt-Tresen</b><small>Essen &amp; Specials</small></button>
       <a class="tm-go" href="#dj"><span aria-hidden="true">🎧</span><b>DJ-Pult</b><small>Musikwünsche</small></a>
-      <a class="tm-go" href="#turnier-team"><span aria-hidden="true">🏆</span><b>Turnier</b><small>Turnierleitung</small></a>
       <a class="tm-go" href="#advent-team"><span aria-hidden="true">🎄</span><b>Advent</b><small>Türchen &amp; Gewinne</small></a>
       <a class="tm-go" href="#nutzung"><span aria-hidden="true">📊</span><b>Nutzung</b><small>Wer die App nutzt</small></a>
     </div>
@@ -5732,7 +5243,6 @@ function renderTeam() {
   $("pGo").addEventListener("click", pinAendern);
   loadWishList();
      $("tTresen").addEventListener("click", () => openTresen());
-     $("tMarkt").addEventListener("click", () => openTresen("markt"));
   loadTeamList();
   if (teamSub) teamSub();
   teamSub = Live.subscribe((st) => {
@@ -9684,12 +9194,10 @@ function clubPhase(now = new Date()) {
   }
   return null;
 }
-/* Turnier-Kachel im Menü erst ab 1 Stunde vor Turnierbeginn (Miami: 17 Uhr) */
-const tnOpen = (ev, now = new Date()) => now >= ev.startDate.getTime() - 3600e3;
 const phaseKey = (ph, now = new Date()) => {
   if (!ph) return "none";
   const hh = trHH(ph.ev), h = !hh ? "-" : now < hh.from ? "soon" : now < hh.to ? "on" : "off";
-  return [ph.phase, ph.ev.id, h, ph.last ? "last" : "", ph.ev.turnier && tnOpen(ph.ev, now) ? "tn" : "", marktOn(ph.ev, now) ? "mk" : ""].join("|");
+  return [ph.phase, ph.ev.id, h, ph.last ? "last" : ""].join("|");
 };
 /* Farben des Abends für die Abend-Kacheln (wie in der Tresen-Ansicht) */
 const phaseStyle = (th) => {
@@ -9923,8 +9431,7 @@ function buildMenu() {
       <a href="mailto:${esc(CLUB.email)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7l8 6 8-6"/></svg><span>E-Mail</span></a>
     </div>`;
   /* ---- je nach Phase zusammensetzen ---- */
-  const tnTile = (ev) => ev && ev.turnier && tnOpen(ev) ? `<a class="tn-link" href="#turnier"><span>🏆</span><span><b>Beerpong-Turnier</b><small>Gruppen, Spielplan &amp; Turnierbaum – live</small></span><i>${ICON_ARROW}</i></a>` : "";
-  const hero = (label, cdTo) => evA ? `<div class="hm-hero">${evTile(evA, label, true, cdTo)}</div>${ph && ph.phase !== "rueck" ? "" : tnTile(evA)}` : pauseGross(tNow) || `<div class="tile-btn hm-nextsoon"><small>Nächster Abend</small><b>Folgt bald</b><span>Infos kommen hier und auf Instagram.</span></div>`;
+  const hero = (label, cdTo) => evA ? `<div class="hm-hero">${evTile(evA, label, true, cdTo)}</div>` : pauseGross(tNow) || `<div class="tile-btn hm-nextsoon"><small>Nächster Abend</small><b>Folgt bald</b><span>Infos kommen hier und auf Instagram.</span></div>`;
   const next = evB ? nextStrip(evB) : "";
   /* Semester-Zeitstrahl: der letzte Abend (Fotos), der aktuelle und alle kommenden */
   const semester = (() => {
@@ -9951,16 +9458,13 @@ function buildMenu() {
     const ev = ph.ev, i = EVENTS.indexOf(ev);
     html = `${hero("Heute Abend!", ph.open.getTime())}
       <div class="ph-block t-${ev.thema}" style="${phaseStyle(ev.th)}">
-        ${tnTile(ev)}
-        ${phMarkt(ev, tNow)}${phSpecials(ev)}${phHappy(ev, tNow)}
+        ${phSpecials(ev)}${phHappy(ev, tNow)}
         <div class="ph-row"><button type="button" class="ph-btn wa" data-share="${i}">${ICON_WA}Freunde einladen</button><a class="ph-btn" href="#${ev.id}">Drinks &amp; Preise</a></div>
       </div>
       ${advTile()}${pauseKlein(tNow)}${games}${bar}${next}${semester}${rest}`;
   } else if (ph && ph.phase === "live") {
     const ev = ph.ev;
     html = `<div class="ph-block t-${ev.thema}" style="${phaseStyle(ev.th)}">
-        ${tnTile(ev)}
-        ${phMarkt(ev, tNow)}
         <a class="ph-live-head${ph.last ? " last" : ""}" href="#${ev.id}"><span class="ph-dot"></span><b>${esc(ev.titel.join(" "))}</b><span>${ph.last ? "Letzte Runde! Schluss um" : "Live · Theke offen bis"} ${trClockFmt(ph.close)}</span></a>
         <div class="ph-count"><small>Heute über den Tresen</small><b id="phCount">–</b><span id="phThree"></span>
           <div class="ph-self" id="phSelf"></div>
@@ -9975,7 +9479,6 @@ function buildMenu() {
         <div class="ph-rueck"><small>${esc(ev.titel.join(" "))} · Endstand</small><h3>Danke fürs Kommen!</h3>
           <div class="ph-rn"><b id="phCount">–</b><span>Getränke über den Tresen</span></div>
           <p class="ph-lead" id="phLead"></p>
-          ${ev.turnier ? `<div id="phChamp"></div>` : ""}
           ${ev.fotos ? `<a class="ph-btn" href="#fotos-${ev.id}">${ICON_CAM}Fotos vom Abend</a>` : `<p class="ph-note">${ICON_CAM}Fotos vom Abend folgen in der Fotowand.</p>`}
         </div>
       </div>
@@ -9993,12 +9496,7 @@ function buildMenu() {
   if (ph && ph.phase !== "tag") phSub = Live.subscribe(phLive);
   Live.setMenu(ph && ph.phase === "live" ? 60000 : ph && ph.phase === "rueck" ? 30 * 60000 : 0);
   g.querySelectorAll("[data-share]").forEach((bt) => bt.addEventListener("click", () => shareWhatsApp(EVENTS[+bt.dataset.share])));
-  tnHideIfEnded(g);
-  if ($("phChamp")) {   /* ein einziger Lesezugriff */
-    const fill = () => TStore.once().then((d) => { const st = tnState(d), el = $("phChamp"); if (!el || !st.champ) return;
-      el.innerHTML = `<a class="ph-champ" href="#turnier"><span>🏆</span><span><small>Beerpong-Turniersieger</small><b>${esc(st.champ)}</b><em>Finale ${Math.max(...st.M.F.r.s)}:${Math.min(...st.M.F.r.s)} gegen ${esc(st.M.F.lose)}${st.M.P3.win ? ` · Platz 3: ${esc(st.M.P3.win)}` : ""}</em></span></a>`; }).catch(() => {});
-    if (Live.remote || FB.off) fill(); else setTimeout(fill, 2500);
-  }
+
   phSelfPick = false; renderPhSelf();
   updateTile();
   phaseTick();
@@ -10063,7 +9561,6 @@ function routeInner() {
   const id = location.hash.slice(1);
   /* alte Links auf das frühere Karussell landen im Menü */
   if (id === "abende") { navReplace = true; location.replace("#"); return; }
-  if (id !== "turnier" && id !== "turnier-team") tnStop();
   trackNav(id); Nutzung.seite(id);
   if (id === "beerpong" || id === "beerpong2") { Bus.close(); Zapf.close(); Pol.close(); Game.open(id === "beerpong2" ? 2 : 1); return; }
   if (id === "busfahrer") { Game.close(); Zapf.close(); Pol.close(); Bus.open(); return; }
@@ -10082,8 +9579,6 @@ function routeInner() {
   if (id === "advent") { setMenu(false); renderAdvent(); show(true); return; }
   if (id === "advent-team") { setMenu(false); renderAdventTeam(); show(true); return; }
   if (id === "nutzung") { setMenu(false); renderNutzungTeam(); show(true); return; }
-  if (id === "turnier") { renderTurnier(); show(true); return; }
-  if (id === "turnier-team") { renderTurnierAdmin(); show(true); return; }
   if (id === "fotowand") { setMenu(false); renderFotowand(); show(true); return; }
   if (id === "musik") { setMenu(false); renderMusikPage(); show(true); return; }
   if (id === "drinks") { setMenu(false); renderDrinksPage(); show(true); return; }
@@ -10121,13 +9616,13 @@ TAB_ICON.paypal = '<path d="M7 21l2.2-14h5.3c2.7 0 4.2 1.5 3.7 4-.5 2.8-2.6 4.2-
 function tabFor(id) {
   if (!id) return "start";
   if (["drinks", "paypal"].includes(id)) return "drinks";
-  if (["spiele", "beerpong", "beerpong2", "busfahrer", "zapfmeister", "turnier"].includes(id)) return "spiele";
+  if (["spiele", "beerpong", "beerpong2", "busfahrer", "zapfmeister"].includes(id)) return "spiele";
   if (["musik"].includes(id)) return "musik";
   if (["ich", "abzeichen"].includes(id)) return "ich";
   if (id === "advent") return "start";
   return null;
 }
-const TAB_HIDE = ["team", "turnier-team", "advent-team", "nutzung", "dj", "polnischen"];
+const TAB_HIDE = ["team", "advent-team", "nutzung", "dj", "polnischen"];
 let tabMode = "", tabAva = "";
 function tabbarRender() {
   const bar = $("tabbar"); if (!bar) return;
@@ -10217,11 +9712,7 @@ const GAME_TABS = [
 const GAME_VAL = { beerpong: (e) => e.cups, busfahrer: (e) => e.score, zapfmeister: (e) => e.score };
 const gameFmt = (key, v) => BEST_SRC[key].fmt(key === "beerpong" ? { cups: v } : { score: v });
 function renderSpielePage() {
-  const tev = EVENTS.find((e) => e.turnier && !isPast(e));
-  const tn = tev ? (tnOpen(tev) ? `<a class="tp-tn" href="#turnier"><span>🏆</span><span><b>Beerpong-Turnier</b><small>Gruppen, Spielplan &amp; Turnierbaum – live</small></span><i>${ICON_ARROW}</i></a>`
-    : `<a class="tp-tn" href="#${tev.id}"><span>🏆</span><span><b>Beerpong-Turnier</b><small>${esc(tev.wd)} ${esc(tev.dm)} ab ${esc(tev.time)} Uhr · ${esc(tev.titel.join(" "))}</small></span><i>${ICON_ARROW}</i></a>`) : "";
   pageShell("spiele-page", "Spiele", `
-    ${tn}
     ${GAME_TABS.map((g) => `<article class="tp-game">
       <a class="tile-btn ${g.cls} tp-art" href="#${g.key}" aria-label="${g.name} spielen">${g.key === "zapfmeister" && !isDezember() ? zapfSzene(true) : g.art()}<span class="tp-art-t"><b>${g.name}</b><small>${g.sub}</small></span></a>
       <div class="tp-lb">
@@ -10563,586 +10054,6 @@ const clearBestCache = () => { ["beerpong", "busfahrer", "zapfmeister"].forEach(
 try { Object.keys(localStorage).filter((k) => /^exmaBest_/.test(k)).forEach((k) => localStorage.removeItem(k)); } catch {}
 /* v112: Allzeit-Rekorde bei Gleichstand wurden falsch gewählt → gemerkte Allzeit-Werte einmal verwerfen */
 try { if (localStorage.getItem("exmaBestFix") !== "112") { ["beerpong", "busfahrer", "zapfmeister"].forEach((k) => localStorage.removeItem(`exmaBest2_${k}_alle`)); localStorage.setItem("exmaBestFix", "112"); } } catch {}
-
-/* ================= Beerpong-Turnier (Miami Vibes) =================
-   Alles liegt in EINEM Datenbank-Dokument turnier/<id>. Spieler hören live mit (onSnapshot),
-   nur das Team darf schreiben. Spielplan, Tabellen und K.-o.-Baum werden daraus berechnet. */
-const TURNIER = {
-  id: "miami",                 // Datenbank-Dokument turnier/miami
-  event: "miami-vibes",        // gehört zu diesem Abend (Farben, Datum)
-  csv: "",                     // optional: Link zur als CSV veröffentlichten Teamliste (nur Teamnamen, ein Name pro Zeile)
-  testTeams: ["Berlin","Paris","Rom","Madrid","Wien","Prag","Warschau","Lissabon","Athen","Dublin","Amsterdam","Brüssel","Kopenhagen","Oslo","Stockholm","Helsinki","Budapest","Bukarest","Sofia","Zagreb","Ljubljana","Bratislava","Vilnius","Riga","Tallinn","Bern","Luxemburg","Valletta","Reykjavík","Belgrad"]
-};
-const TN_GROUPS = "ABCDEF", TN_CUPS = 10;
-/* Fester Turnierbaum (wie bei der Fußball-EM): Spiel 1–8 des Achtelfinales von oben nach unten.
-   „3“ = einer der vier besten Gruppendritten. Erster und Zweiter einer Gruppe stehen immer in verschiedenen Hälften,
-   ein weitergekommener Dritter in einem anderen Viertel – geprüft für alle 15 Möglichkeiten. */
-const KO_PLAN = [["1E","2A"],["1D","3"],["2B","2C"],["1F","3"],["1C","2D"],["1B","3"],["2F","2E"],["1A","3"]];
-/* Aus welchen 4 Gruppen kommen die Dritten weiter → wer spielt in AF2, AF4, AF6, AF8 */
-const KO_DRITTE = {ABCD:"BDAC",ABCE:"BAEC",ABCF:"BAFC",ABDE:"BAED",ABDF:"BAFD",ABEF:"FAEB",ACDE:"CAED",ACDF:"CAFD",ACEF:"FAEC",ADEF:"FAED",BCDE:"BDEC",BCDF:"BDFC",BCEF:"BEFC",BDEF:"BEFD",CDEF:"CEFD"};
-const KO_THIRD_OPTS = [1, 3, 5, 7].map((_, k) => [...new Set(Object.values(KO_DRITTE).map((v) => v[k]))].sort().join("/"));
-const KO_ROUNDS = [
-  { rd: "Achtelfinale", keys: ["AF1","AF2","AF3","AF4","AF5","AF6","AF7","AF8"], timed: true },
-  { rd: "Viertelfinale", keys: ["VF1","VF2","VF3","VF4"], timed: true },
-  { rd: "Halbfinale", keys: ["HF1","HF2"], timed: false },
-  { rd: "Spiel um Platz 3", keys: ["P3"], timed: true },
-  { rd: "Finale", keys: ["F"], timed: false }
-];
-
-/* ---- Speicher: Firebase (live) oder lokal auf dem Gerät ---- */
-const TStore = (() => {
-  const LKEY = "exmaTurnier_" + TURNIER.id, DEL = { del: true }, subs = new Set();
-  let data = null, unsub = null, wanted = false, retry = null;
-  const ref = () => FB.db.doc("turnier/" + TURNIER.id);
-  const emit = () => subs.forEach((f) => f(data));
-  const local = () => { try { return JSON.parse(localStorage.getItem(LKEY) || "{}"); } catch { return {}; } };
-  function setPath(o, path, v) {
-    const ks = path.split("."); ks.slice(0, -1).forEach((k) => { if (!o[k] || typeof o[k] !== "object" || Array.isArray(o[k])) o[k] = {}; o = o[k]; });
-    if (v === DEL) delete o[ks[ks.length - 1]]; else o[ks[ks.length - 1]] = v;
-  }
-  function tryStart() {
-    clearTimeout(retry);
-    if (!wanted || unsub) return;
-    if (!Live.remote && !FB.off) { retry = setTimeout(tryStart, 400); return; }
-    if (Live.remote) unsub = ref().onSnapshot((s) => { data = s.exists ? s.data() : {}; emit(); }, (e) => console.warn("Turnier", e));
-    else { data = local(); emit(); unsub = () => {}; }
-  }
-  /* App im Hintergrund oder Handy gesperrt: nicht mithören (spart Lesezugriffe). Beim Zurückkommen wird neu verbunden. */
-  document.addEventListener("visibilitychange", () => {
-    if (document.hidden) { if (unsub) { unsub(); unsub = null; } }
-    else if (wanted) tryStart();
-  });
-  return {
-    DEL,
-    get data() { return data; },
-    start() { wanted = true; tryStart(); },
-    stop() { wanted = false; clearTimeout(retry); if (unsub) unsub(); unsub = null; },
-    on(fn) { subs.add(fn); if (data) fn(data); return () => subs.delete(fn); },
-    async once() {
-      if (data) return data;
-      if (!Live.remote) return local();
-      const s = await ref().get(); return s.exists ? s.data() : {};
-    },
-    /* patch: { "erg.A10": [7, 4] } – Punkte im Schlüssel = verschachtelte Felder */
-    async save(patch) {
-      if (!Live.remote) { data = data || local(); for (const [k, v] of Object.entries(patch)) setPath(data, k, v); localStorage.setItem(LKEY, JSON.stringify(data)); emit(); return; }
-      const out = {};
-      for (const [k, v] of Object.entries(patch)) out[k] = v === DEL ? FB.fv.delete() : v;
-      try { await ref().update(out); }
-      catch (e) {
-        if (e.code !== "not-found") throw e;
-        const full = {}; for (const [k, v] of Object.entries(patch)) if (v !== DEL) setPath(full, k, v);
-        await ref().set(full);
-      }
-    },
-    async replace(obj) {
-      if (!Live.remote) { data = obj; localStorage.setItem(LKEY, JSON.stringify(obj)); emit(); return; }
-      await ref().set(obj);
-    }
-  };
-})();
-
-/* ---- Rechnen ---- */
-function tnRounds(teams) {   /* jeder gegen jeden (Kreisverfahren); bei ungerader Zahl hat pro Runde ein Team Pause */
-  const t = teams.slice(); if (t.length % 2) t.push(null);
-  const n = t.length, out = [];
-  for (let r = 0; r < n - 1; r++) {
-    const games = []; let pause = null;
-    for (let i = 0; i < n / 2; i++) { const a = t[i], b = t[n - 1 - i]; if (a && b) games.push([a, b]); else pause = a || b; }
-    out.push({ games, pause });
-    t.splice(1, 0, t.pop());
-  }
-  return out;
-}
-function tnSched(d) {
-  const out = [], gr = d.gruppen || {};
-  Object.keys(gr).sort().forEach((g, gi) => tnRounds(gr[g]).forEach((rd, r) => rd.games.forEach(([a, b], k) => {
-    const key = `${g}${r + 1}${k}`;
-    out.push({ g, r: r + 1, k, key, a, b, tisch: gi * 2 + 1 + k, pause: rd.pause, s: (d.erg || {})[key] || null });
-  })));
-  return out;
-}
-const tnRoundsOf = (d, g) => tnRounds((d.gruppen || {})[g] || []);
-/* Aktuelle Runde – gilt für alle Gruppen gemeinsam: Runde 2 beginnt erst, wenn an allen Tischen Runde 1 eingetragen ist */
-function tnCurRound(sched) { const open = sched.filter((x) => !x.s).map((x) => x.r); return open.length ? Math.min(...open) : null; }
-function tnTable(d, g, sched) {
-  const rows = Object.fromEntries((d.gruppen[g] || []).map((t) => [t, { team: t, g, sp: 0, s: 0, u: 0, n: 0, bf: 0, bg: 0, pkt: 0 }]));
-  const games = sched.filter((m) => m.g === g && m.s);
-  games.forEach((m) => { const [x, y] = m.s; [[m.a, x, y], [m.b, y, x]].forEach(([t, f, ag]) => {
-    const r = rows[t]; r.sp++; r.bf += f; r.bg += ag;
-    if (f > ag) { r.s++; r.pkt += 3; } else if (f === ag) { r.u++; r.pkt += 1; } else r.n++;
-  }); });
-  const h2h = (a, b) => { const m = games.find((m) => (m.a === a && m.b === b) || (m.a === b && m.b === a)); if (!m) return 0; const diff = m.a === a ? m.s[0] - m.s[1] : m.s[1] - m.s[0]; return -Math.sign(diff); };
-  /* Punkte → Becher-Differenz → getroffene Becher → direkter Vergleich */
-  return Object.values(rows).sort((a, b) => b.pkt - a.pkt || (b.bf - b.bg) - (a.bf - a.bg) || b.bf - a.bf || h2h(a.team, b.team) || a.team.localeCompare(b.team, "de"));
-}
-function tnThirds(tables) {
-  const per = (r, v) => v / Math.max(1, r.sp);
-  return Object.values(tables).map((t) => t[2]).filter(Boolean)
-    .sort((a, b) => per(b, b.pkt) - per(a, a.pkt) || per(b, b.bf - b.bg) - per(a, a.bf - a.bg) || per(b, b.bf) - per(a, a.bf) || a.team.localeCompare(b.team, "de"));
-}
-function tnAF(tables) {   /* feste Achtelfinal-Paarungen aus den fertigen Tabellen */
-  const thirds = tnThirds(tables).slice(0, 4), order = KO_DRITTE[thirds.map((t) => t.g).sort().join("")];
-  if (!order) return null;
-  let k = 0;
-  return KO_PLAN.map((m) => m.map((s) => {
-    if (s === "3") { const g = order[k++]; return { team: tables[g][2].team, lbl: "3" + g }; }
-    return { team: tables[s[1]][+s[0] - 1].team, lbl: s };
-  }));
-}
-const tnSlotLbl = (s, i) => s === "3" ? `3. aus ${KO_THIRD_OPTS[(i - 1) / 2 | 0]}` : `${s[0]}. Gruppe ${s[1]}`;
-function tnKO(d) {
-  const ko = d.ko || {}, er = d.koErg || {}, M = {};
-  const res = (key, a, b) => { const r = er[key]; return r && r.t && r.t[0] === a && r.t[1] === b ? r : null; };
-  const win = (m) => (m && m.r ? (m.r.s[0] > m.r.s[1] || (m.r.s[0] === m.r.s[1] && m.r.gg === 0) ? m.a : m.b) : null);
-  const lose = (m) => (m && m.r ? (win(m) === m.a ? m.b : m.a) : null);
-  const mk = (key, rd, tisch, timed, a, b, la, lb) => { const m = { key, rd, tisch, timed, a, b, la, lb }; m.r = a && b ? res(key, a, b) : null; m.win = win(m); m.lose = lose(m); M[key] = m; };
-  for (let i = 1; i <= 8; i++) { const p = ko["AF" + i], pl = KO_PLAN[i - 1]; mk("AF" + i, "Achtelfinale", i, true, p ? p.a : null, p ? p.b : null, p ? p.la : tnSlotLbl(pl[0], i), p ? p.lb : tnSlotLbl(pl[1], i)); }
-  for (let k = 1; k <= 4; k++) mk("VF" + k, "Viertelfinale", k, true, M["AF" + (2 * k - 1)].win, M["AF" + 2 * k].win, "Sieger AF " + (2 * k - 1), "Sieger AF " + 2 * k);
-  for (let k = 1; k <= 2; k++) mk("HF" + k, "Halbfinale", k, false, M["VF" + (2 * k - 1)].win, M["VF" + 2 * k].win, "Sieger VF " + (2 * k - 1), "Sieger VF " + 2 * k);
-  mk("P3", "Spiel um Platz 3", 2, true, M.HF1.lose, M.HF2.lose, "Verlierer HF 1", "Verlierer HF 2");
-  mk("F", "Finale", 1, false, M.HF1.win, M.HF2.win, "Sieger HF 1", "Sieger HF 2");
-  return M;
-}
-/* Alles auf einmal berechnen */
-function tnState(d) {
-  d = d || {};
-  const sched = tnSched(d), groups = Object.keys(d.gruppen || {}).sort();
-  const tables = Object.fromEntries(groups.map((g) => [g, tnTable(d, g, sched)]));
-  const done = sched.filter((m) => m.s).length, groupsDone = sched.length > 0 && done === sched.length;
-  const M = tnKO(d), champ = M.F.win;
-  const koOpen = Object.values(M).filter((m) => m.a && m.b && !m.r);
-  return { d, phase: d.phase || "", sched, groups, tables, done, total: sched.length, groupsDone, thirds: tnThirds(tables), M, champ, koOpen };
-}
-/* Ergebnis prüfen: gibt Fehlermeldung oder null zurück */
-function tnCheck(s, ko, timed, gg) {
-  const [x, y] = s;
-  if (![x, y].every((v) => Number.isInteger(v) && v >= 0 && v <= TN_CUPS)) return `Bitte 0 bis ${TN_CUPS} Becher eintragen.`;
-  if (x === TN_CUPS && y === TN_CUPS) return "Es können nicht beide alle Becher getroffen haben.";
-  if (!timed && x !== TN_CUPS && y !== TN_CUPS) return `Ohne Zeitlimit endet das Spiel erst, wenn ein Team alle ${TN_CUPS} Becher getroffen hat.`;
-  if (ko && x === y && gg !== 0 && gg !== 1) return "Gleichstand: Bitte den Golden-Goal-Sieger antippen.";
-  return null;
-}
-
-/* ================= Turnier-Seiten ================= */
-const tnEvent = () => EVENTS.find((e) => e.id === TURNIER.event) || EVENTS[0];
-let tnSubOff = null, tnPage = null;
-function tnShell(cls, kicker, title, back) {
-  current = null;
-  const ev = tnEvent(), d = $("detail");
-  d.className = "view view-detail tn-page " + cls;
-  d.style.cssText = phaseStyle(ev.th);
-  d.innerHTML = `
-    <header class="d-head">
-      <button class="back" id="backBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>Zurück</button>
-      <img class="logo" src="logo.png" alt="">
-    </header>
-    <div class="tn-wrap">
-      <div class="tn-ttl"><small>${kicker}</small><h2>${title}</h2></div>
-      <div id="tnBody"><p class="tn-muted">Lädt …</p></div>
-    </div>
-    <div class="tn-sheet" id="tnSheet" hidden></div>
-    <div class="tn-toast" id="tnToast" hidden></div>`;
-  $("backBtn").addEventListener("click", back || closeDetail);
-  d.onscroll = null; d.scrollTop = 0;
-}
-function tnToast(t) { const el = $("tnToast"); if (!el) return; el.textContent = t; el.hidden = false; clearTimeout(tnToast.t); tnToast.t = setTimeout(() => { el.hidden = true; }, 2600); }
-function tnListen(render) {
-  if (tnSubOff) tnSubOff();
-  TStore.start();
-  tnSubOff = TStore.on((d) => {
-    const body = $("tnBody"); if (!body) return;
-    const br = body.querySelector(".tn-bracket"), sl = br ? br.scrollLeft : 0;
-    render(tnState(d));
-    const br2 = body.querySelector(".tn-bracket"); if (br2) br2.scrollLeft = sl;
-  });
-}
-function tnStop() { if (tnSubOff) { tnSubOff(); tnSubOff = null; } TStore.stop(); tnPage = null; }
-
-/* ---- Turnier-Kacheln ausblenden, sobald ein Sieger feststeht ----
-   Vor Beginn des Abends wird gar nicht nachgesehen (0 Lesezugriffe). Danach 1 Lesezugriff pro App-Start,
-   bis der Sieger einmal bekannt ist – das wird auf dem Handy gemerkt. Merker von Testläufen vor dem Abend gelten nicht. */
-const tnEndKey = () => "exmaTurnierEnde_" + TURNIER.id;
-function tnMarkEnded(champ) {
-  if (new Date() < tnEvent().startDate) return;
-  try { localStorage.setItem(tnEndKey(), JSON.stringify({ at: Date.now(), champ })); } catch {}
-  document.querySelectorAll(".tn-link").forEach((l) => l.remove());
-}
-function tnHideIfEnded(root) {
-  if (!root.querySelector(".tn-link")) return;
-  const ev = tnEvent(); if (new Date() < ev.startDate) return;
-  try { const c = JSON.parse(localStorage.getItem(tnEndKey()) || "null"); if (c && c.at >= ev.startDate.getTime()) { root.querySelectorAll(".tn-link").forEach((l) => l.remove()); return; } } catch {}
-  const run = () => TStore.once().then((d) => { const st = tnState(d); if (st.champ) tnMarkEnded(st.champ); }).catch(() => {});
-  if (Live.remote || FB.off) run(); else setTimeout(run, 2500);
-}
-
-/* ---- Bausteine ---- */
-const tnMyTeam = () => store.get("exmaTurnierTeam") || "";
-function tnPill(st) {
-  const ev = tnEvent();
-  if (!st.groups.length) return `<div class="tn-pill"><span class="tn-dot"></span>Turnier am ${esc(ev.wdLong || ev.wd)} ${esc(ev.dm)} · ab ${esc((ev.ablauf && ev.ablauf[0].zeit) || ev.time)} Uhr</div>`;
-  if (st.champ) return `<div class="tn-pill gold">🏆 Turnier beendet · Sieger: ${esc(st.champ)}</div>`;
-  if (st.phase === "setup") return `<div class="tn-pill"><span class="tn-dot"></span>Gruppen ausgelost · gleich geht's los</div>`;
-  if (st.phase === "ko") { const m = st.koOpen[0]; return `<div class="tn-pill"><span class="tn-dot"></span>K.-o.-Phase · ${esc(m ? m.rd : "")}</div>`; }
-  if (st.groupsDone) return `<div class="tn-pill"><span class="tn-dot"></span>Gruppenphase fertig · Achtelfinale gleich</div>`;
-  return `<div class="tn-pill"><span class="tn-dot"></span>Gruppenphase · ${st.done} von ${st.total} Spielen</div>`;
-}
-function tnMatchFor(st, team) {   /* nächstes offenes Spiel oder Endstatus des Teams */
-  const koKeys = KO_ROUNDS.flatMap((r) => r.keys);
-  if (st.phase === "ko") {
-    const open = koKeys.map((k) => st.M[k]).find((m) => !m.r && (m.a === team || m.b === team));
-    if (open) return { ko: true, m: open, opp: open.a === team ? open.b : open.a };
-    const played = koKeys.map((k) => st.M[k]).filter((m) => m.r && (m.a === team || m.b === team));
-    const last = played[played.length - 1];
-    if (!last) { const g = st.groups.find((x) => st.d.gruppen[x].includes(team)), pl = g ? st.tables[g].findIndex((r) => r.team === team) + 1 : 0; return { out: `In der Gruppenphase ausgeschieden${pl ? ` (Platz ${pl} in Gruppe ${g})` : ""}` }; }
-    if (last.key === "F") return { out: last.win === team ? "🏆 Turniersieger!" : "2. Platz – Glückwunsch!" };
-    if (last.key === "P3") return { out: last.win === team ? "🥉 3. Platz!" : "4. Platz" };
-    if (last.key.startsWith("HF") && last.lose === team) return { wait: "Ihr spielt um Platz 3" };
-    if (last.win === team) return { wait: "Weiter! Gegner steht noch nicht fest" };
-    return { out: "Ausgeschieden im " + last.rd };
-  }
-  const g = st.groups.find((x) => st.d.gruppen[x].includes(team));
-  const next = st.sched.find((m) => m.g === g && !m.s && (m.a === team || m.b === team));
-  if (next) {
-    const cr = tnCurRound(st.sched), live = st.phase === "gruppen";
-    const pause = live && next.r !== cr && tnRoundsOf(st.d, g)[cr - 1] && tnRoundsOf(st.d, g)[cr - 1].pause === team;
-    return { m: next, opp: next.a === team ? next.b : next.a, now: live && next.r === cr, cr: live && next.r !== cr ? cr : null, pause };
-  }
-  if (!st.groupsDone) return { wait: "Alle Gruppenspiele gespielt – warten auf die anderen Gruppen" };
-  const pl = st.tables[g].findIndex((r) => r.team === team) + 1, q = pl <= 2 || (pl === 3 && st.thirds.slice(0, 4).some((t) => t.team === team));
-  return q ? { wait: `Als ${pl}. weiter ins Achtelfinale – gleich geht's los` } : { out: `Ausgeschieden (Platz ${pl} in Gruppe ${g})` };
-}
-function tnMine(st) {
-  const team = tnMyTeam(), all = st.groups.flatMap((g) => st.d.gruppen[g]);
-  if (!all.length) return `<div class="tn-card tn-empty"><b>Die Gruppen werden kurz vor Turnierbeginn ausgelost.</b><span>Danach wählst du hier dein Team und siehst deinen Spielplan.</span></div>`;
-  if (!all.includes(team)) return `<button type="button" class="tn-pick" data-pick><span>🍺</span><b>Dein Team wählen</b><small>Dann siehst du Gruppe, Gegner und Tisch</small></button>`;
-  const g = st.groups.find((x) => st.d.gruppen[x].includes(team)), row = st.tables[g].find((r) => r.team === team), pl = st.tables[g].indexOf(row) + 1;
-  const nx = tnMatchFor(st, team);
-  let next = "";
-  if (nx.m) {
-    const lbl = nx.ko ? `${nx.m.rd}${nx.m.timed ? " · 10 min" : ""}` : nx.now ? `Jetzt dran · Runde ${nx.m.r}` : `Als Nächstes · Runde ${nx.m.r}`;
-    const note = !nx.ko && nx.cr ? `<span class="tn-wait">${nx.pause ? `Ihr habt in Runde ${nx.cr} Pause. ` : ""}Runde ${nx.m.r} startet, sobald Runde ${nx.cr} an allen Tischen fertig ist.</span>` : "";
-    next = `<div class="tn-next${nx.now || nx.ko ? " hot" : ""}"><small>${lbl}</small><div class="tn-nv"><b>${esc(team)}</b><span>vs</span><b>${esc(nx.opp)}</b></div>
-      <div class="tn-tisch"><span>Tisch</span><b>${nx.m.tisch}</b></div>${note}<button type="button" class="tn-plan-go" data-plan="${nx.m.tisch}">📍 Auf dem Lageplan zeigen</button></div>`;
-  } else next = `<div class="tn-next ${nx.out ? "out" : ""}"><b class="tn-status">${esc(nx.out || nx.wait)}</b></div>`;
-  const plan = tnRoundsOf(st.d, g).map((rd, i) => {
-    if (rd.pause === team) return `<div class="tn-pr pause"><span>R${i + 1}</span><span>Pause</span><span></span><span></span></div>`;
-    const m = st.sched.find((x) => x.g === g && x.r === i + 1 && (x.a === team || x.b === team));
-    const opp = m.a === team ? m.b : m.a, res = m.s ? (m.a === team ? m.s : [m.s[1], m.s[0]]) : null;
-    const cls = res ? (res[0] > res[1] ? "w" : res[0] < res[1] ? "l" : "d") : nx.m && nx.m.key === m.key && nx.now ? "now" : "";
-    return `<div class="tn-pr ${cls}"><span>R${i + 1}</span><span>gegen <b>${esc(opp)}</b></span><span>Tisch ${m.tisch}</span><span>${res ? res.join(":") : cls === "now" ? "läuft" : "offen"}</span></div>`;
-  }).join("");
-  return `<div class="tn-card tn-mine">
-      <div class="tn-mh"><span>Mein Team</span><b>${esc(team)}</b><button type="button" data-pick>ändern</button></div>
-      <div class="tn-ms"><div><small>Gruppe</small><b>${g}</b></div><div><small>Platz</small><b>${pl}.</b></div><div><small>Punkte</small><b>${row.pkt}</b></div><div><small>Becher</small><b>${row.bf}:${row.bg}</b></div></div>
-      ${next}
-      <div class="tn-plan"><small>Gruppenspiele</small>${plan}</div>
-    </div>`;
-}
-function tnTablesHTML(st) {
-  const team = tnMyTeam(), mg = st.groups.find((g) => st.d.gruppen[g].includes(team));
-  const order = mg ? [mg, ...st.groups.filter((g) => g !== mg)] : st.groups;
-  const best = new Set(st.thirds.slice(0, 4).map((t) => t.team));
-  return order.map((g) => {
-    const cr = tnCurRound(st.sched), gi = st.groups.indexOf(g);
-    const rows = st.tables[g].map((r, i) => `<tr class="${i < 2 ? "q1" : i === 2 ? (best.has(r.team) ? "q3" : "q3x") : ""}${r.team === team ? " me" : ""}"><td class="pl">${i + 1}</td><td class="tm">${esc(r.team)}</td><td>${r.sp}</td><td>${r.s}-${r.u}-${r.n}</td><td>${r.bf - r.bg > 0 ? "+" : ""}${r.bf - r.bg}</td><td class="pk">${r.pkt}</td></tr>`).join("");
-    const live = st.sched.filter((m) => m.g === g && m.r === cr).map((m) => `<span class="${m.s ? "done" : ""}">T${m.tisch}: ${esc(m.a)} – ${esc(m.b)}${m.s ? ` <b>${m.s.join(":")}</b>` : ""}</span>`).join("");
-    return `<div class="tn-grp"><div class="tn-gh"><b>Gruppe ${g}</b><span>${cr ? `Runde ${cr} von ${tnRoundsOf(st.d, g).length}` : "fertig"} · Tisch ${gi * 2 + 1} & ${gi * 2 + 2}</span></div>
-      <table><tr class="th"><td></td><td>Team</td><td>Sp</td><td>S-U-N</td><td>Diff</td><td>Pkt</td></tr>${rows}</table>${cr ? `<div class="tn-live">${live}</div>` : ""}</div>`;
-  }).join("");
-}
-function tnThirdsHTML(st) {
-  if (!st.groups.length) return "";
-  return `<div class="tn-card tn-best"><small>Beste Gruppendritte · die ersten 4 kommen weiter</small>${st.thirds.map((t, i) => `<div class="${i < 4 ? "in" : "out"}"><span>${i + 1}.</span><b>${esc(t.team)}</b><i>Gr. ${t.g}</i><em>${t.pkt} Pkt · ${t.bf - t.bg > 0 ? "+" : ""}${t.bf - t.bg}</em></div>`).join("")}</div>`;
-}
-function tnBracketHTML(st) {
-  const team = tnMyTeam();
-  const box = (m) => {
-    const sa = m.r ? m.r.s[0] : "", sb = m.r ? m.r.s[1] : "";
-    const row = (t, l, s, w) => `<div class="${w ? "w" : ""}${t && t === team ? " me" : ""}${t ? "" : " ph"}"><span>${esc(t || l)}</span><b>${s}</b></div>`;
-    return `<div class="tn-m${m.key === "F" ? " fin" : ""}"><small>${m.key === "F" || m.key === "P3" ? m.rd : m.key.replace(/(\D+)(\d)/, "$1 $2")} · T${m.tisch}${m.timed ? "" : " · ohne Zeit"}</small>${row(m.a, m.la, sa, m.win && m.win === m.a)}${row(m.b, m.lb, sb, m.win && m.win === m.b)}${m.r && m.r.s[0] === m.r.s[1] ? `<em>GG</em>` : ""}</div>`;
-  };
-  const col = (keys, title) => `<div class="tn-col"><h4>${title}</h4><div class="tn-cb">${keys.map((k) => box(st.M[k])).join("")}</div></div>`;
-  return `<div class="tn-bracket">${col(KO_ROUNDS[0].keys, "Achtelfinale")}${col(KO_ROUNDS[1].keys, "Viertelfinale")}${col(KO_ROUNDS[2].keys, "Halbfinale")}<div class="tn-col"><h4>Finale &amp; Platz 3</h4><div class="tn-cb last">${box(st.M.F)}${box(st.M.P3)}</div></div></div>`;
-}
-/* Lageplan nach dem Flucht- und Rettungsplan (Räume 007–010, Flur 032), hochkant gedreht:
-   oben = linkes Ende des Flurs, links = Flur, rechts = Clubräume 008 und 009.
-   Tische: x/y = linke obere Ecke (Tisch 30 × 70 = 2 m). Tisch 1–2 Gruppe A, 3–4 Gruppe B usw.; ab dem Achtelfinale Tisch 1–8. */
-const LAGEPLAN = {
-  tische: [
-    { n: 1, x: 287, y: 305 }, { n: 2, x: 154, y: 305 },           // Raum 008, rechts und links der Säule
-    { n: 3, x: 235, y: 392 }, { n: 4, x: 172, y: 392 },           // Durchgang 008 → 009, nach oben gerückt
-    { n: 5, x: 206, y: 214 },                                     // Durchgang 007/008, ragt etwas in 007
-    { n: 6, x: 190, y: 466, quer: true },                         // quer direkt unter 3 und 4, vor der Säule in 009
-    { n: 7, x: 92, y: 74.4 },
-    { n: 8, x: 92, y: 184.7 },
-    { n: 9, x: 92, y: 295.1 },
-    { n: 10, x: -48, y: 441, quer: true },                        // Raum links vom Flur, quer
-    { n: 11, x: 92, y: 515.8 },
-    { n: 12, x: 92, y: 626.2 }  // Flur, von oben nach unten
-  ]
-};
-function tnPlanHTML(hi, gruppen) {
-  const W = "rgba(255,255,255,.62)";
-  const wall = (x1, y1, x2, y2) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
-  const tisch = (t) => {
-    const me = t.n === hi, w = t.quer ? 70 : 30, h = t.quer ? 30 : 70, cx = t.x + w / 2, g = TN_GROUPS[(t.n - 1) >> 1] || "";
-    const nr = t.quer ? `<text x="${cx - (gruppen ? 8 : 0)}" y="${t.y + 21}" class="lp-n">${t.n}</text>${gruppen ? `<text x="${cx + 14}" y="${t.y + 20}" class="lp-g">${g}</text>` : ""}`
-      : `<text x="${cx}" y="${t.y + 36}" class="lp-n">${t.n}</text>${gruppen ? `<text x="${cx}" y="${t.y + 54}" class="lp-g">${g}</text>` : ""}`;
-    const py = t.quer ? t.y + h + 8 : t.y - 25;   /* „Euer Tisch“ über dem Tisch, bei Quertischen darunter */
-    return `<g class="lp-t${me ? " me" : ""}" data-t="${t.n}">
-      ${me ? `<rect class="lp-ring" x="${t.x - 5}" y="${t.y - 5}" width="${w + 10}" height="${h + 10}" rx="9"/>` : ""}
-      <rect x="${t.x}" y="${t.y}" width="${w}" height="${h}" rx="6"/>${nr}
-      ${me ? `<g class="lp-pill"><rect x="${cx - 30}" y="${py}" width="60" height="17" rx="8.5"/><text x="${cx}" y="${py + 12}">Euer Tisch</text></g>` : ""}
-    </g>`;
-  };
-  const tische = LAGEPLAN.tische.filter((t) => t.n !== hi).map(tisch).join("") + LAGEPLAN.tische.filter((t) => t.n === hi).map(tisch).join("");
-  return `<div class="lp-wrap"><svg class="lp" viewBox="-70 0 442 770" role="img" aria-label="Lageplan mit ${LAGEPLAN.tische.length} Tischen${hi ? `, euer Tisch: ${hi}` : ""}">
-    <rect class="lp-off" x="0" y="34" width="33" height="515"/>
-    <rect class="lp-off" x="132" y="34" width="230" height="202.5"/>
-    <rect class="lp-off" x="132" y="640" width="230" height="96.5"/>
-    <rect class="lp-room" x="132" y="236.5" width="230" height="403.5"/>
-    <rect class="lp-flur" x="35" y="34" width="95" height="702.5"/>
-    <rect class="lp-wc" x="0" y="549" width="33" height="85"/><rect class="lp-wc" x="0" y="644" width="33" height="92.5"/>
-    <defs><linearGradient id="lpFade" x1="0" x2="1"><stop offset="0" stop-color="#12051f"/><stop offset="1" stop-color="#12051f" stop-opacity="0"/></linearGradient></defs>
-    <rect class="lp-room" x="-70" y="393.5" width="103" height="125.5"/><rect x="-70" y="391" width="34" height="131" fill="url(#lpFade)"/>
-    <g class="lp-wall" stroke="${W}">
-      ${wall(362, 34, 362, 736.5)}${wall(33, 34, 33, 420)}${wall(33, 492, 33, 736.5)}
-      <g opacity=".9">${wall(-36, 393.5, 33, 393.5)}${wall(-36, 519, 33, 519)}</g><line x1="-70" y1="393.5" x2="-36" y2="393.5" stroke-dasharray="3 5" opacity=".5"/><line x1="-70" y1="519" x2="-36" y2="519" stroke-dasharray="3 5" opacity=".5"/>
-      ${wall(131, 34, 131, 246.5)}${wall(131, 319, 131, 359)}${wall(131, 411.5, 131, 471.5)}${wall(131, 521.5, 131, 736.5)}
-      ${wall(362, 236.5, 278.7, 236.5)}${wall(162, 236.5, 131, 236.5)}
-      ${wall(362, 440, 275.4, 440)}${wall(162, 440, 131, 440)}
-      ${wall(362, 640, 131, 640)}${wall(0, 639, 33, 639)}
-    </g>
-    <g class="lp-pf"><rect x="220" y="118" width="28.7" height="37.5"/><rect x="220" y="321.5" width="27.4" height="37.5"/><rect x="217.4" y="523" width="28" height="36"/></g>
-    <g class="lp-lbl">
-      <text x="352" y="56" text-anchor="end">007</text>
-      <text x="352" y="260" text-anchor="end" class="hi">Raum 008</text>
-      <text x="352" y="464" text-anchor="end" class="hi">Raum 009</text>
-      <text x="352" y="662" text-anchor="end">010 Werkstatt</text>
-      <text x="16.5" y="595" class="wc">WC D</text><text x="16.5" y="694" class="wc">WC H</text>
-      <text class="flur" transform="translate(56 385) rotate(-90)">FLUR</text>
-    </g>
-    <g class="lp-exit"><rect x="47" y="6" width="70" height="20" rx="10"/><text x="82" y="20">↑ Notausgang</text>
-      <rect x="47" y="744" width="70" height="20" rx="10"/><text x="82" y="758">↓ Notausgang</text></g>
-    ${tische}
-  </svg></div>`;
-}
-function tnTeamSheet(st) {
-  const sh = $("tnSheet"); if (!sh) return;
-  const all = st.groups.flatMap((g) => st.d.gruppen[g].map((t) => [t, g])).sort((a, b) => a[0].localeCompare(b[0], "de"));
-  sh.hidden = false;
-  sh.innerHTML = `<div class="tn-sh"><div class="tn-grab"></div><h3>Welches Team seid ihr?</h3><p>Einmal auswählen – die App merkt es sich.</p>
-    <input id="tnSearch" type="search" placeholder="Team suchen …" autocomplete="off"><div class="tn-list" id="tnList"></div>
-    <button type="button" class="tn-x" id="tnClose">Schließen</button></div>`;
-  const draw = (q) => { $("tnList").innerHTML = all.filter(([t]) => t.toLowerCase().includes(q.toLowerCase())).map(([t, g]) => `<button type="button" class="${t === tnMyTeam() ? "sel" : ""}" data-team="${esc(t)}"><span>${esc(t)}</span><small>Gruppe ${g}</small></button>`).join("") || `<p class="tn-muted">Kein Team gefunden.</p>`; };
-  draw("");
-  $("tnSearch").addEventListener("input", (e) => draw(e.target.value));
-  $("tnList").addEventListener("click", (e) => { const b = e.target.closest("[data-team]"); if (!b) return; store.set("exmaTurnierTeam", b.dataset.team); sh.hidden = true; renderTurnierBody(tnState(TStore.data)); $("detail").scrollTop = 0; });
-  $("tnClose").addEventListener("click", () => { sh.hidden = true; });
-  sh.onclick = (e) => { if (e.target === sh) sh.hidden = true; };
-}
-function renderTurnierBody(st) {
-  const body = $("tnBody"); if (!body) return;
-  const ev = tnEvent(), mine = tnMyTeam(), nx = mine && st.groups.length ? tnMatchFor(st, mine) : null;
-  if (st.champ) tnMarkEnded(st.champ);
-  Badges.turnier(st, mine);
-  body.innerHTML = `${tnPill(st)}
-    ${st.champ ? `<div class="tn-card tn-champ"><div>🏆</div><small>Turniersieger</small><b>${esc(st.champ)}</b><span>Finale ${Math.max(...st.M.F.r.s)}:${Math.min(...st.M.F.r.s)} gegen ${esc(st.M.F.lose)} · Platz 3: ${esc(st.M.P3.win || "–")}</span></div>` : ""}
-    ${tnMine(st)}
-    ${!st.groups.length && ev.anmeldung ? `<a class="tn-reg" href="${esc(ev.anmeldung.link)}" target="_blank" rel="noopener">${esc(ev.anmeldung.text || "Zum Turnier anmelden")} ${ICON_EXT}</a>` : ""}
-    ${st.groups.length ? `<h3 class="tn-h">Gruppen <small>live</small></h3>
-    <div class="tn-legend"><span><i class="q1"></i>Platz 1–2: Achtelfinale</span><span><i class="q3"></i>Platz 3: die 4 besten kommen weiter</span></div>
-    ${tnTablesHTML(st)}${tnThirdsHTML(st)}` : ""}
-    <h3 class="tn-h">Turnierbaum <small>${st.phase === "ko" ? "live" : "steht fest"}</small></h3>
-    ${tnBracketHTML(st)}
-    <p class="tn-muted">Gruppenspiele, Achtel-, Viertelfinale und Spiel um Platz 3: 10 Minuten. Halbfinale und Finale ohne Zeitlimit. Gleichstand im K.-o.: Golden Goal.</p>
-    <h3 class="tn-h" id="tnPlan">Lageplan</h3>
-    ${tnPlanHTML(nx && nx.m ? nx.m.tisch : 0, st.phase !== "ko")}`;
-  body.querySelectorAll("[data-pick]").forEach((b) => b.addEventListener("click", () => tnTeamSheet(st)));
-  body.querySelectorAll("[data-plan]").forEach((b) => b.addEventListener("click", () => {
-    const t = body.querySelector(`.lp-t[data-t="${b.dataset.plan}"]`), det = $("detail");
-    if (!t || !det) { $("tnPlan").scrollIntoView({ behavior: "smooth", block: "start" }); return; }
-    const r = t.getBoundingClientRect();
-    det.scrollBy({ top: r.top + r.height / 2 - innerHeight / 2, behavior: "smooth" });
-  }));
-}
-function renderTurnier() {
-  if (tnPage !== "spieler") { tnShell("tn-spieler", `${esc(tnEvent().titel.join(" "))} · ${esc(tnEvent().dm)}`, "Beerpong-Turnier"); tnPage = "spieler"; tnListen(renderTurnierBody); }
-}
-
-/* ================= Turnierleitung (nur Team) ================= */
-let tnDraft = null;   /* Teamliste, die gerade bearbeitet wird (überlebt Live-Updates) */
-const tnParse = (txt) => [...new Set(txt.split(/\r?\n/).map((l) => l.split(/[;,\t]/)[0].replace(/^"|"$/g, "").trim()).filter((l) => l && !/^(team|teamname|name|zeitstempel|timestamp)$/i.test(l)))];
-function tnDraw(teams) {
-  const t = teams.slice();
-  for (let i = t.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [t[i], t[j]] = [t[j], t[i]]; }
-  const gr = {}; [...TN_GROUPS].forEach((g) => (gr[g] = []));
-  t.forEach((x, i) => gr[TN_GROUPS[i % 6]].push(x));
-  return gr;
-}
-function tnArm(btn, label, fn) {
-  btn.addEventListener("click", () => {
-    if (btn.dataset.armed) { delete btn.dataset.armed; btn.textContent = label; fn(); return; }
-    btn.dataset.armed = "1"; btn.textContent = "Sicher? Nochmal tippen";
-    setTimeout(() => { if (btn.isConnected && btn.dataset.armed) { delete btn.dataset.armed; btn.textContent = label; } }, 3000);
-  });
-}
-const tnFail = (e) => { console.warn(e); tnToast("Speichern hat nicht geklappt – Internet da?"); };
-function tnSteps(st) {
-  const s = !st.groups.length ? 1 : st.phase === "setup" ? 2 : st.phase === "gruppen" ? 3 : 4;
-  return `<div class="tn-steps">${["Teams", "Gruppen", "Gruppenphase", "K.-o."].map((t, i) => `<span class="${i + 1 < s ? "done" : i + 1 === s ? "on" : ""}">${i + 1} ${t}</span>`).join("")}</div>`;
-}
-function renderAdminBody(st) {
-  const body = $("tnBody"); if (!body) return;
-  if (!teamAuthed) { body.innerHTML = `<div class="tn-card tn-empty"><b>Nur für das Team.</b><span>Bitte zuerst im Team-Bereich anmelden.</span><a class="tn-btn" href="#team">Zum Team-Login</a></div>`; return; }
-  if (body.contains(document.activeElement) && document.activeElement.tagName === "TEXTAREA") return;   /* nicht beim Tippen stören */
-  let html = tnSteps(st);
-  if (!st.groups.length || st.phase === "setup") {
-    if (tnDraft === null) tnDraft = (st.d.teams || []).join("\n");
-    const n = tnParse(tnDraft).length;
-    html += `<div class="tn-card"><div class="tn-ah"><b>Teams</b><small id="tnCount">${n} Teams${n && (n < 18 || n > 30) ? " · 18 bis 30 möglich" : ""}</small></div>
-      <textarea id="tnTeams" rows="8" placeholder="Ein Teamname pro Zeile – z. B. aus der Anmeldung kopieren">${esc(tnDraft)}</textarea>
-      <div class="tn-r2">${TURNIER.csv ? `<button type="button" class="tn-btn ghost" id="tnCsv">Aus Anmeldung laden</button>` : ""}<button type="button" class="tn-btn ghost" id="tnTest">Testdaten (30 Hauptstädte)</button></div>
-      <button type="button" class="tn-btn" id="tnDrawBtn">${st.groups.length ? "Neu auslosen" : "Gruppen auslosen"}</button></div>`;
-    if (st.groups.length) html += `<div class="tn-card"><div class="tn-ah"><b>Gruppen</b><small>6 Gruppen · ausgelost</small></div>
-      ${st.groups.map((g, i) => `<div class="tn-gp"><b>${g}</b><span>${st.d.gruppen[g].map(esc).join(" · ")}</span><small>Tisch ${i * 2 + 1} + ${i * 2 + 2}</small></div>`).join("")}
-      <button type="button" class="tn-btn" id="tnStart">Turnier starten</button><p class="tn-muted">Nach dem Start sind die Gruppen fest und jeder sieht seinen Spielplan.</p></div>`;
-  } else if (st.phase === "gruppen") {
-    html += `<div class="tn-livebar"><span class="tn-dot g"></span>Live bei allen · ${st.done} von ${st.total} Spielen</div>`;
-    if (st.groupsDone) {
-      const af = tnAF(st.tables);
-      html += `<div class="tn-card"><div class="tn-ah"><b>Gruppenphase fertig</b><small>${st.total} / ${st.total}</small></div>
-        <div class="tn-best in-card">${st.thirds.map((t, i) => `<div class="${i < 4 ? "in" : "out"}"><span>${i + 1}.</span><b>${esc(t.team)}</b><i>Gr. ${t.g}</i><em>${t.pkt} Pkt · ${t.bf - t.bg > 0 ? "+" : ""}${t.bf - t.bg}</em></div>`).join("")}</div>
-        <div class="tn-afprev">${af ? af.map((p, i) => `<span><i>AF ${i + 1}</i>${esc(p[0].team)} <small>${p[0].lbl}</small> – ${esc(p[1].team)} <small>${p[1].lbl}</small></span>`).join("") : "Paarungen konnten nicht berechnet werden."}</div>
-        <button type="button" class="tn-btn" id="tnKoStart">Achtelfinale starten</button><p class="tn-muted">Danach sind die Achtelfinal-Paarungen fest.</p></div>`;
-    }
-    const rows = [], cr = tnCurRound(st.sched), nRounds = Math.max(0, ...st.sched.map((m) => m.r));
-    const inRound = st.sched.filter((m) => m.r === cr), doneInRound = inRound.filter((m) => m.s).length;
-    if (!st.groupsDone) for (let t = 1; t <= 12; t++) {
-      const g = TN_GROUPS[(t - 1) >> 1]; if (!st.d.gruppen[g]) continue;
-      const m = inRound.find((x) => x.tisch === t);
-      if (!m) { rows.push(`<div class="tn-tr off"><span class="tn-tn">${t}</span><span class="tn-tm"><i>frei in dieser Runde</i></span><span class="tn-st">Gr. ${g}</span></div>`); continue; }
-      rows.push(`<button type="button" class="tn-tr${m.s ? " done" : ""}" data-edit="${m.key}"><span class="tn-tn">${t}</span><span class="tn-tm"><b>${esc(m.a)}</b><i>${m.s ? m.s.join(":") : "–"}</i><b>${esc(m.b)}</b></span><span class="tn-st">${m.s ? "✓ fertig" : `Gruppe ${g}`}</span></button>`);
-    }
-    if (rows.length) html += `<div class="tn-card tight"><div class="tn-round"><b>Runde ${cr}</b><span>von ${nRounds}</span><em>${doneInRound} / ${inRound.length} fertig</em></div>
-      <div class="tn-rbar"><i style="width:${(100 * doneInRound / Math.max(1, inRound.length)).toFixed(0)}%"></i></div>${rows.join("")}
-      <p class="tn-muted">Runde ${cr + 1 <= nRounds ? cr + 1 : ""} erscheint erst, wenn alle Spiele von Runde ${cr} eingetragen sind – so kann nichts versehentlich zu weit eingetragen werden.</p></div>`;
-    html += `<details class="tn-card tn-all"><summary><b>Alle Gruppenspiele</b><small>zum Korrigieren antippen</small></summary>
-      ${st.groups.map((g) => `<h4>Gruppe ${g}</h4>${st.sched.filter((m) => m.g === g).map((m) => m.r > cr && !m.s
-        ? `<div class="tn-row locked"><span>R${m.r} · T${m.tisch}</span><span>${esc(m.a)} – ${esc(m.b)}</span><b>noch nicht dran</b></div>`
-        : `<button type="button" class="tn-row${m.s ? "" : " open"}" data-edit="${m.key}"><span>R${m.r} · T${m.tisch}</span><span>${esc(m.a)} – ${esc(m.b)}</span><b>${m.s ? m.s.join(":") : "offen"}</b></button>`).join("")}`).join("")}</details>`;
-  } else {
-    const champ = st.champ;
-    if (champ) html += `<div class="tn-card tn-champ"><div>🏆</div><small>Turnier beendet</small><b>${esc(champ)}</b><span>Platz 2: ${esc(st.M.F.lose)} · Platz 3: ${esc(st.M.P3.win)}</span></div>`;
-    else html += `<div class="tn-livebar"><span class="tn-dot g"></span>Live bei allen · ${esc(st.koOpen[0] ? st.koOpen[0].rd : "")}</div>`;
-    if (st.koOpen.length) html += `<div class="tn-card tight"><div class="tn-ah"><b>Offene Spiele</b><small>antippen zum Eintragen</small></div>${st.koOpen.map((m) => `<button type="button" class="tn-tr" data-edit="${m.key}"><span class="tn-tn">${m.tisch}</span><span class="tn-tm"><b>${esc(m.a)}</b><i>–</i><b>${esc(m.b)}</b></span><span class="tn-st">${m.rd.replace("Spiel um ", "")}${m.timed ? " · 10′" : ""}</span></button>`).join("")}</div>`;
-    const played = KO_ROUNDS.flatMap((r) => r.keys).map((k) => st.M[k]).filter((m) => m.r);
-    if (played.length) html += `<details class="tn-card tn-all"${champ ? " open" : ""}><summary><b>Gespielte K.-o.-Spiele</b><small>zum Korrigieren antippen</small></summary>${played.map((m) => `<button type="button" class="tn-row" data-edit="${m.key}"><span>${m.key}</span><span>${esc(m.a)} – ${esc(m.b)}</span><b>${m.r.s.join(":")}${m.r.s[0] === m.r.s[1] ? " GG" : ""}</b></button>`).join("")}</details>`;
-    html += `<details class="tn-card tn-all"><summary><b>Gruppenspiele</b><small>Paarungen bleiben fest</small></summary><p class="tn-muted">Die Achtelfinal-Paarungen sind schon fest. Korrekturen in der Gruppenphase ändern nur noch die Tabellen.</p>
-      ${st.sched.map((m) => `<button type="button" class="tn-row" data-edit="${m.key}"><span>${m.g} · R${m.r}</span><span>${esc(m.a)} – ${esc(m.b)}</span><b>${m.s ? m.s.join(":") : "offen"}</b></button>`).join("")}</details>`;
-  }
-  const isTest = st.groups.length && (st.d.teams || []).every((t) => TURNIER.testTeams.includes(t));
-  if (isTest && st.phase !== "setup") html += `<div class="tn-card"><div class="tn-ah"><b>Testmodus</b><small>nur bei Testdaten</small></div>
-    <div class="tn-r2">${st.phase === "gruppen" && !st.groupsDone ? `<button type="button" class="tn-btn ghost" id="tnFillR">Aktuelle Runde zufällig</button><button type="button" class="tn-btn ghost" id="tnFillG">Ganze Gruppenphase zufällig</button>` : ""}${st.phase === "ko" && st.koOpen.length ? `<button type="button" class="tn-btn ghost" id="tnFillK">Nächste K.-o.-Runde zufällig</button>` : ""}</div>
-    <p class="tn-muted">Füllt offene Spiele mit Zufallsergebnissen – nur zum Ausprobieren.</p></div>`;
-  if (st.groups.length) html += `<div class="tn-card"><div class="tn-ah"><b>Als Spieler ansehen</b></div><a class="tn-btn ghost" href="#turnier">Spieleransicht öffnen</a></div>`;
-  if (st.groups.length) html += `<div class="tn-card danger"><div class="tn-ah"><b>Gefahrenzone</b></div><button type="button" class="tn-btn red" id="tnReset">Turnier komplett zurücksetzen</button></div>`;
-  body.innerHTML = html;
-
-  const ta = $("tnTeams");
-  if (ta) ta.addEventListener("input", () => { tnDraft = ta.value; const n = tnParse(ta.value).length; $("tnCount").textContent = `${n} Teams${n && (n < 18 || n > 30) ? " · 18 bis 30 möglich" : ""}`; });
-  const on = (id, fn) => { const b = $(id); if (b) b.addEventListener("click", fn); };
-  on("tnTest", () => { tnDraft = TURNIER.testTeams.join("\n"); renderAdminBody(tnState(TStore.data)); });
-  on("tnCsv", async () => {
-    try { const r = await fetch(TURNIER.csv, { cache: "no-store" }); if (!r.ok) throw 0; tnDraft = tnParse(await r.text()).join("\n"); renderAdminBody(tnState(TStore.data)); tnToast(`${tnParse(tnDraft).length} Teams aus der Anmeldung geladen`); }
-    catch { tnToast("Anmeldung konnte nicht geladen werden – bitte Namen einfügen"); }
-  });
-  on("tnDrawBtn", () => {
-    const teams = tnParse(tnDraft || "");
-    if (teams.length < 18 || teams.length > 30) { tnToast("Für 6 Gruppen braucht es 18 bis 30 Teams."); return; }
-    TStore.replace({ phase: "setup", teams, gruppen: tnDraw(teams), erg: {}, ko: {}, koErg: {} }).then(() => tnToast("Gruppen ausgelost")).catch(tnFail);
-  });
-  if ($("tnStart")) tnArm($("tnStart"), "Turnier starten", () => TStore.save({ phase: "gruppen" }).then(() => { tnDraft = null; tnToast("Turnier läuft – live bei allen"); }).catch(tnFail));
-  if ($("tnKoStart")) tnArm($("tnKoStart"), "Achtelfinale starten", () => {
-    const af = tnAF(st.tables); if (!af) return;
-    const ko = {}; af.forEach((p, i) => { ko["AF" + (i + 1)] = { a: p[0].team, b: p[1].team, la: p[0].lbl, lb: p[1].lbl }; });
-    TStore.save({ phase: "ko", ko }).then(() => tnToast("Achtelfinale läuft")).catch(tnFail);
-  });
-  const rnd = (n) => Math.floor(Math.random() * n);
-  on("tnFillR", () => {
-    const cr = tnCurRound(st.sched), p = {};
-    st.sched.filter((m) => !m.s && m.r === cr).forEach((m) => { let a = rnd(11), b = rnd(11); if (a === 10 && b === 10) b = rnd(10); p["erg." + m.key] = [a, b]; });
-    TStore.save(p).then(() => tnToast(`Runde ${cr} gefüllt`)).catch(tnFail);
-  });
-  on("tnFillG", () => {
-    const p = {}; st.sched.filter((m) => !m.s).forEach((m) => { let a = rnd(11), b = rnd(11); if (a === 10 && b === 10) b = rnd(10); p["erg." + m.key] = [a, b]; });
-    TStore.save(p).then(() => tnToast("Gruppenphase gefüllt")).catch(tnFail);
-  });
-  on("tnFillK", () => {
-    const rd = st.koOpen[0].rd, p = {};
-    st.koOpen.filter((m) => m.rd === rd).forEach((m) => {
-      let s = m.timed ? [rnd(11), rnd(11)] : rnd(2) ? [10, rnd(10)] : [rnd(10), 10]; if (s[0] === 10 && s[1] === 10) s[1] = 9;
-      p["koErg." + m.key] = { t: [m.a, m.b], s, gg: s[0] === s[1] ? rnd(2) : null };
-    });
-    TStore.save(p).then(() => tnToast(rd + " gefüllt")).catch(tnFail);
-  });
-  if ($("tnReset")) tnArm($("tnReset"), "Turnier komplett zurücksetzen", () => { tnDraft = null; TStore.replace({}).then(() => tnToast("Turnier zurückgesetzt")).catch(tnFail); });
-  body.querySelectorAll("[data-edit]").forEach((b) => b.addEventListener("click", () => tnEditor(b.dataset.edit)));
-}
-/* Ergebnis-Eingabe */
-function tnEditor(key) {
-  const st = tnState(TStore.data), ko = !/^[A-F]\d\d$/.test(key);
-  const m = ko ? st.M[key] : st.sched.find((x) => x.key === key);
-  if (!m || !m.a || !m.b) return;
-  if (!ko && !m.s && m.r > tnCurRound(st.sched)) { tnToast(`Runde ${m.r} ist noch nicht dran`); return; }
-  const timed = ko ? m.timed : true, old = ko ? m.r : m.s ? { s: m.s } : null;
-  const S = { s: old ? old.s.slice() : [0, 0], gg: old && old.gg != null ? old.gg : null, f: 0 };
-  const sh = $("tnSheet"); sh.hidden = false;
-  const title = ko ? `${m.rd} · Tisch ${m.tisch}${timed ? " · 10 min" : " · ohne Zeitlimit"}` : `Gruppe ${m.g} · Runde ${m.r} · Tisch ${m.tisch}`;
-  const draw = () => {
-    const [x, y] = S.s, err = tnCheck(S.s, ko, timed, S.gg);
-    let res = "";
-    if (!err || /Golden/.test(err)) {
-      if (x === y && !ko) res = "Unentschieden · je 1 Punkt";
-      else if (x === y) res = S.gg === null ? "Gleichstand → Golden Goal" : `${S.gg === 0 ? m.a : m.b} gewinnt per Golden Goal`;
-      else res = `${x > y ? m.a : m.b} gewinnt${ko ? "" : " · 3 Punkte"}`;
-    }
-    sh.innerHTML = `<div class="tn-sh"><div class="tn-grab"></div><small class="tn-k">${title}</small><h3>Getroffene Becher</h3>
-      <div class="tn-sc">${[0, 1].map((i) => `<div class="tn-side${S.f === i ? " f" : ""}" data-f="${i}"><b>${esc(i ? m.b : m.a)}</b>
-        <div class="tn-stp"><button type="button" data-d="${i}:-1">−</button><span>${S.s[i]}</span><button type="button" data-d="${i}:1">+</button></div>
-        <small>${S.s[i] === TN_CUPS ? "alle getroffen" : "&nbsp;"}</small></div>`).join(`<div class="tn-vs">:</div>`)}</div>
-      <div class="tn-quick"><small>Schnellwahl für ${esc(S.f ? m.b : m.a)}</small><div>${Array.from({ length: TN_CUPS + 1 }, (_, k) => `<button type="button" data-q="${k}" class="${S.s[S.f] === k ? "on" : ""}">${k}</button>`).join("")}</div></div>
-      ${ko && x === y && !(err && !/Golden/.test(err)) ? `<div class="tn-gg"><small>Gleichstand → Golden Goal: Wer hat den nächsten Becher getroffen?</small><div><button type="button" data-gg="0" class="${S.gg === 0 ? "on" : ""}">${esc(m.a)}</button><button type="button" data-gg="1" class="${S.gg === 1 ? "on" : ""}">${esc(m.b)}</button></div></div>` : ""}
-      ${res ? `<div class="tn-res">${esc(res)}</div>` : ""}${err && !/Golden/.test(err) ? `<div class="tn-err">${esc(err)}</div>` : ""}
-      <button type="button" class="tn-btn big" id="tnSave"${err ? " disabled" : ""}>Speichern &amp; live stellen</button>
-      <div class="tn-r2">${old ? `<button type="button" class="tn-btn ghost" id="tnDel">Ergebnis löschen</button>` : ""}<button type="button" class="tn-btn ghost" id="tnCancel">Abbrechen</button></div></div>`;
-  };
-  draw();
-  sh.onclick = (e) => {
-    if (e.target === sh) { sh.hidden = true; return; }
-    const d = e.target.closest("[data-d]"), q = e.target.closest("[data-q]"), f = e.target.closest("[data-f]"), g = e.target.closest("[data-gg]");
-    if (d) { const [i, v] = d.dataset.d.split(":").map(Number); S.f = i; S.s[i] = Math.max(0, Math.min(TN_CUPS, S.s[i] + v)); }
-    else if (q) S.s[S.f] = +q.dataset.q;
-    else if (g) S.gg = +g.dataset.gg;
-    else if (f && !e.target.closest("button")) S.f = +f.dataset.f;
-    else if (e.target.id === "tnCancel") { sh.hidden = true; return; }
-    else if (e.target.id === "tnDel") {
-      sh.hidden = true;
-      TStore.save({ [(ko ? "koErg." : "erg.") + key]: TStore.DEL }).then(() => tnToast("Ergebnis gelöscht")).catch(tnFail); return;
-    } else if (e.target.id === "tnSave") {
-      if (tnCheck(S.s, ko, timed, S.gg)) return;
-      sh.hidden = true;
-      const val = ko ? { t: [m.a, m.b], s: S.s, gg: S.s[0] === S.s[1] ? S.gg : null } : S.s;
-      TStore.save({ [(ko ? "koErg." : "erg.") + key]: val }).then(() => tnToast("✓ Gespeichert – ist bei allen in 1–2 Sekunden da")).catch(tnFail); return;
-    } else return;
-    if (S.s[0] !== S.s[1]) S.gg = null;
-    draw();
-  };
-}
-function renderTurnierAdmin() {
-  if (tnPage !== "admin") { tnShell("tn-admin", "Team-Bereich", "Turnierleitung", () => goBack("team")); tnPage = "admin"; tnDraft = null; tnListen(renderAdminBody); }
-}
 
 /* ================= Eigene Seiten: Wünsche und Team ================= */
 /* ================= Awareness ================= */
@@ -12073,7 +10984,7 @@ const Nutzung = (() => {
   const jget = () => { try { return JSON.parse(localStorage.getItem(K)) || {}; } catch { return {}; } };
   const jset = (v) => { try { localStorage.setItem(K, JSON.stringify(v)); } catch {} };
   const SEITE = (id) => !id ? "start" : id.startsWith("fotos-") || id === "fotowand" ? "fotowand"
-    : ["beerpong", "beerpong2", "busfahrer", "zapfmeister", "polnischen", "spiele", "turnier"].includes(id) ? "spiele"
+    : ["beerpong", "beerpong2", "busfahrer", "zapfmeister", "polnischen", "spiele"].includes(id) ? "spiele"
     : ["ich", "abzeichen"].includes(id) ? "ich" : ["drinks", "paypal"].includes(id) ? "drinks"
     : ["musik", "ranking", "wuensche", "advent", "awareness"].includes(id) ? id
     : EVENTS.some((e) => e.id === id) ? "abend" : "";
@@ -12454,67 +11365,6 @@ function trRender(ev) {
   TR.state = null;
 }
 const trClockFmt = (d) => berlin({ hour: "2-digit", minute: "2-digit" }).format(d);
-/* ================= Weihnachtsmarkt (ev.markt): Zeitfenster, Symbole, Bausteine ================= */
-function marktWindow(ev) {
-  if (!ev || !ev.markt) return null;
-  const day = isoDay(ev.startDate), off = ev.start.slice(-6);
-  const from = new Date(`${day}T${ev.markt.von}:00${off}`), to = new Date(`${day}T${ev.markt.bis}:00${off}`);
-  return [from, to];
-}
-const marktOn = (ev, now = new Date()) => { const w = marktWindow(ev); return !!w && now >= w[0] && now < w[1]; };
-const marktSoon = (ev, now = new Date()) => { const w = marktWindow(ev); return !!w && now < w[0]; };
-const mEuro = (n) => trEuro(n);
-/* flache Symbole: Glühweintasse, Bratwurst im Brötchen, Waffelherz */
-function marktArt(kind) {
-  if (kind === "langos") return `<svg viewBox="0 0 64 64" aria-hidden="true">
-    <path d="M8 34 C6 22 16 12 30 11 C44 10 57 17 58 30 C59 43 49 53 34 54 C19 55 9 46 8 34 Z" fill="#c98a3c"/>
-    <path d="M11 33 C10 23 18 15 30 14 C43 13 54 19 55 30 C56 41 47 50 34 51 C21 52 12 44 11 33 Z" fill="#e8b062"/>
-    <path d="M17 31 C17 24 23 20 31 20 C40 19 48 23 48 31 C48 39 41 44 32 44 C23 44 17 39 17 31 Z" fill="#f6efe0"/>
-    <g fill="none" stroke="#f2c230" stroke-width="2.4" stroke-linecap="round"><path d="M22 27 q3 -3 6 0"/><path d="M33 24 q3 2 6 -1"/><path d="M24 36 q3 2 6 -1"/><path d="M36 33 q2 -3 6 -1"/><path d="M29 30 q2 2 4 0"/><path d="M38 39 q2 1 4 -2"/></g>
-    <g fill="#4f8a3c"><circle cx="27" cy="23" r="1.2"/><circle cx="42" cy="29" r="1.2"/><circle cx="30" cy="40" r="1.1"/><circle cx="21" cy="32" r="1"/><circle cx="35" cy="28" r="1"/></g>
-    <g fill="#f3d79a" opacity=".8"><circle cx="15" cy="22" r="1.6"/><circle cx="51" cy="44" r="1.8"/><circle cx="47" cy="17" r="1.4"/><circle cx="14" cy="43" r="1.3"/></g></svg>`;
-  if (kind === "gluehwein") return `<svg viewBox="0 0 64 64" aria-hidden="true">
-    <path class="xm-steam" d="M24 16 C20 11 28 8 24 2" fill="none" stroke="#ead9b8" stroke-width="2.6" stroke-linecap="round"/><path class="xm-steam s2" d="M34 16 C30 11 38 8 34 2" fill="none" stroke="#ead9b8" stroke-width="2.6" stroke-linecap="round"/>
-    <path d="M12 20 H46 V42 C46 52 39 58 29 58 C19 58 12 52 12 42 Z" fill="#c4362f"/><path d="M46 26 C58 26 58 44 46 44" fill="none" stroke="#c4362f" stroke-width="5"/>
-    <rect x="12" y="20" width="34" height="5" fill="#8e2420"/><path d="M18 34 h22" stroke="#ead9b8" stroke-width="2" stroke-dasharray="3 3"/>
-    <g transform="translate(40 14) rotate(28)"><rect x="-2.6" y="0" width="5.2" height="20" rx="2" fill="#8a4b22"/><path d="M-1 2 V18" stroke="#b56b35" stroke-width="1.4"/></g></svg>`;
-  if (kind === "wurst") return `<svg viewBox="0 0 64 64" aria-hidden="true">
-    <path d="M6 36 C6 28 14 26 32 26 C50 26 58 28 58 36 C58 44 50 48 32 48 C14 48 6 44 6 36 Z" fill="#e2b06a"/>
-    <path d="M10 33 C10 29 16 28 32 28 C48 28 54 29 54 33 C54 37 48 38 32 38 C16 38 10 37 10 33 Z" fill="#a8502a"/>
-    <path d="M14 31 C24 29 40 29 50 31" stroke="#d07a46" stroke-width="2" stroke-linecap="round" fill="none"/>
-    <path d="M14 34 q4 -3 8 0 t8 0 t8 0 t8 0 t6 0" fill="none" stroke="#f6c344" stroke-width="2.6" stroke-linecap="round"/>
-    <path d="M6 38 C10 46 20 50 32 50 C44 50 54 46 58 38" fill="none" stroke="#c98d4a" stroke-width="2"/></svg>`;
-  return `<svg viewBox="0 0 64 64" aria-hidden="true">
-    <path d="M32 56 C10 42 4 28 10 18 C16 9 27 11 32 19 C37 11 48 9 54 18 C60 28 54 42 32 56 Z" fill="#e2a85a"/>
-    <path d="M32 50 C15 39 10 28 14 21 C19 14 27 16 32 23 C37 16 45 14 50 21 C54 28 49 39 32 50 Z" fill="none" stroke="#b97a32" stroke-width="1.6"/>
-    <path d="M20 22 L44 46 M28 18 L50 40 M14 30 L36 52 M38 16 L54 32 M44 18 L18 44 M50 26 L26 50 M36 16 L14 38" stroke="#b97a32" stroke-width="1.6" opacity=".8"/>
-    <g fill="#f3ead8" opacity=".95"><circle cx="24" cy="24" r="1.4"/><circle cx="38" cy="22" r="1.2"/><circle cx="30" cy="34" r="1.4"/><circle cx="42" cy="34" r="1.3"/><circle cx="22" cy="36" r="1.1"/><circle cx="34" cy="44" r="1.2"/></g>
-    <circle cx="46" cy="14" r="5" fill="#b3122e"/><circle cx="54" cy="20" r="4.4" fill="#c4362f"/><circle cx="44.6" cy="12.6" r="1.4" fill="#ff9aa8"/>
-    <path d="M46 9 C47 5 50 3 53 3" stroke="#3f6b3a" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>`;
-}
-const mkAb = (a) => a.varianten ? Math.min(...a.varianten.map((v) => v.preis)) : a.preis;
-const mkVar = (a) => a.varianten ? `<span class="mk-var">${a.varianten.map((v) => `<span><i>${esc(v.name)}</i><b>${mEuro(v.preis)}</b></span>`).join("")}</span>` : "";
-const marktRow = (a) => `<div class="mk-row${a.varianten ? " var" : ""}"><span class="mk-ico">${marktArt(a.bild)}</span><span class="mk-nm"><b>${esc(a.name)}</b>${a.info ? `<small>${esc(a.info)}</small>` : ""}${a.extra ? `<em>+ ${esc(a.extra)} ${mEuro(a.extraPreis)}</em>` : ""}</span><span class="mk-pr">${a.varianten ? `<small>ab</small> ` : ""}${mEuro(mkAb(a))}</span>${mkVar(a)}</div>`;
-/* Menü: während des Markts oben im Live-Block, vorher als Vorschau am Abendtag */
-function phMarkt(ev, now) {
-  const w = marktWindow(ev); if (!w || now >= w[1]) return "";
-  const on = now >= w[0];
-  return `<a class="ph-markt${on ? " on" : ""}" href="#${ev.id}">
-      <span class="mk-head"><span class="mk-tag">${on ? `<i class="ph-dot"></i>Jetzt offen` : `Ab ${esc(ev.markt.von)} Uhr`}</span><b>${esc(ev.markt.titel || "Weihnachtsmarkt")}</b>
-        <small>${on ? `Club ab ${esc(ev.markt.bis)} Uhr · noch <span data-cd="${w[1].getTime()}"></span>` : `${esc(ev.markt.von)}–${esc(ev.markt.bis)} Uhr, danach Club`}</small></span>
-      <span class="mk-list">${ev.markt.angebote.map(marktRow).join("")}</span></a>`;
-}
-/* Tresen: große Markttafel in der Mitte */
-function trMarktBoard(ev, now) {
-  const w = marktWindow(ev);
-  return `<div class="tr-mk-snow"></div><div class="tr-tag"><span class="tr-live"></span>Jetzt offen</div>
-    <div class="tr-mk-title">${esc(ev.markt.titel || "Weihnachtsmarkt")}</div>
-    <div class="tr-mk-list${ev.markt.angebote.reduce((n, a) => n + 1 + (a.varianten ? a.varianten.length * .6 : 0), 0) > 4 ? " dicht" : ""}">${ev.markt.angebote.map((a) => `<div class="tr-mk-row${a.varianten ? " var" : ""}"><span class="tr-mk-ico">${marktArt(a.bild)}</span>
-      <span class="tr-mk-nm"><b>${esc(a.name)}</b>${a.info ? `<small>${esc(a.info)}</small>` : ""}${a.extra ? `<em>+ ${esc(a.extra)} ${mEuro(a.extraPreis)}</em>` : ""}</span>
-      <span class="tr-mk-pr">${a.varianten ? `<small>ab</small> ` : ""}${mEuro(mkAb(a))}</span>${mkVar(a)}</div>`).join("")}</div>
-    <div class="tr-mk-foot">Club ab ${esc(ev.markt.bis)} Uhr · noch <b id="trCd"></b></div>`;
-}
-
 function trCountdown(ms) {
   const s = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, x = s % 60;
   return (h ? h + ":" + String(m).padStart(2, "0") : String(m).padStart(2, "0")) + ":" + String(x).padStart(2, "0");
@@ -12539,7 +11389,7 @@ function trCenter(ev, now) {
     if (tk.hh) { $("tkTrLeft").textContent = tkDauer(tk.rb - now).slice(2); $("tkTrBar").style.width = (100 * (now - tk.rv) / (tk.rb - tk.rv)).toFixed(1) + "%"; }
     return;
   }
-  const state = last ? "last" : ev && marktOn(ev, now) ? "markt" : hh && now >= hh.from && now < hh.to ? "on" : hh && now < hh.from ? "soon" : "clock";
+  const state = last ? "last" : hh && now >= hh.from && now < hh.to ? "on" : hh && now < hh.from ? "soon" : "clock";
   const box = $("trHH");
   if (state !== TR.state) {
     TR.state = state;
@@ -12550,8 +11400,7 @@ function trCenter(ev, now) {
     const offerTxt = o ? `${esc(o.name)}${price && !longName ? " " + price : ""}` : "";
     const offerSmall = [longName && price ? `${price}${o.zusatz ? " " + esc(o.zusatz) : ""}` : o && o.zusatz ? esc(o.zusatz) : "",
       statt != null ? `statt ${trEuro(statt)}` : ""].filter(Boolean).map((x) => x + " · ").join("");
-    if (state === "markt") box.innerHTML = trMarktBoard(ev, now);
-    else if (state === "soon") box.innerHTML = `<div class="tr-tag dim">${now < open ? "Heute Abend" : "Gleich geht's los"}</div>
+    if (state === "soon") box.innerHTML = `<div class="tr-tag dim">${now < open ? "Heute Abend" : "Gleich geht's los"}</div>
         <div class="tr-small">Happy Hour in</div><div class="tr-cd" id="trCd"></div>
         <div class="tr-next"><span>ab ${esc(ev.happyHour.von)} Uhr</span>${offerTxt ? `<b>${offerTxt}</b>` : ""}<small>${offerSmall}bis ${esc(ev.happyHour.bis)} Uhr</small></div>`;
     else if (state === "on") box.innerHTML = `<div class="tr-stripes"></div><div class="tr-tag"><span class="tr-live"></span>Jetzt läuft</div>
@@ -12563,12 +11412,11 @@ function trCenter(ev, now) {
         <div class="tr-sub">Die Theke schließt um ${trClockFmt(close)} Uhr</div><div class="tr-sub2">Danke, dass ihr da wart!</div>`;
     else box.innerHTML = `<div class="tr-tag dim">${ev && now < open ? "Heute Abend" : "Schön, dass ihr da seid"}</div>
         <div class="tr-cd" id="trCd"></div>
-        <div class="tr-sub">${ev && ev.markt && marktSoon(ev, now) ? `${esc(ev.markt.titel || "Weihnachtsmarkt")} ab ${esc(ev.markt.von)} Uhr` : ev && now < open ? `Theke öffnet um ${trClockFmt(open)} Uhr` : close && now <= close ? `Theke offen bis ${trClockFmt(close)} Uhr` : "Bis zum nächsten Clubabend!"}</div>`;
+        <div class="tr-sub">${ev && now < open ? `Theke öffnet um ${trClockFmt(open)} Uhr` : close && now <= close ? `Theke offen bis ${trClockFmt(close)} Uhr` : "Bis zum nächsten Clubabend!"}</div>`;
     trMenu(ev, state === "on");
     box.querySelectorAll(".tr-big").forEach((h) => fitLine(h, 40));
   }
-  if (state === "markt") $("trCd").textContent = trCountdown(marktWindow(ev)[1] - now);
-  else if (state === "soon") $("trCd").textContent = trCountdown(hh.from - now);
+  if (state === "soon") $("trCd").textContent = trCountdown(hh.from - now);
   else if (state === "on") {
     $("trBar").style.width = (100 * (hh.to - now) / (hh.to - hh.from)).toFixed(2) + "%";
     $("trLeft").textContent = `noch ${Math.ceil((hh.to - now) / 6e4)} Min.`;
@@ -12582,52 +11430,11 @@ function trLive(st) {
   const order = [...MATRIKEL].sort((a, b) => st.matrikel[b] - st.matrikel[a]);
   $("trDuel").innerHTML = order.map((m, i) => `<div class="${i === 0 && st.matrikel[m] > 0 ? "lead" : ""}"><b>M${esc(m)}</b><span><i style="width:${(100 * st.matrikel[m] / max).toFixed(1)}%"></i></span><em>${st.matrikel[m]}</em></div>`).join("");
 }
-function trScale() { const k = Math.min(innerWidth / 1920, innerHeight / 1080); $("trStage").style.setProperty("--trs", k); $("mkStage").style.setProperty("--trs", k); }
+function trScale() { const k = Math.min(innerWidth / 1920, innerHeight / 1080); $("trStage").style.setProperty("--trs", k); }
 /* Markt-Tresen: Abend mit Weihnachtsmarkt (heute bzw. als Nächstes), Essen oben, Specials unten */
-const mkPick = () => {
-  const now = new Date(), mit = EVENTS.filter((e) => e.markt);
-  return mit.find((e) => now >= new Date(e.startDate.getTime() - 12 * 3600e3) && now <= e.endDate) || mit.find((e) => e.startDate > now) || mit[mit.length - 1] || null;
-};
 /* Preis im Markt-Stil: Zahl in Gloock, €-Zeichen kursiv */
-const mtPreis = (n) => `<span class="mt-pr">${esc(trEuro(n).replace(/\s*€$/, ""))}<em>€</em></span>`;
-const mtBild = (item, gross) => (gross && item.fotoGross) || item.foto ? `<img src="${esc((gross && item.fotoGross) || item.foto)}" alt="" decoding="async">` : `<span class="mt-svg">${marktArt(item.bild)}</span>`;
 /* Schneelandschaft im Stil der X-Mas-Szene: drei Hügelebenen und Birken (Breite 960, Höhe 150, gestreckt auf 1920×300) */
-function mtLand() {
-  const birch = (x, base, s, flip) => `<g transform="translate(${x} ${base}) scale(${flip ? -s : s} ${s}) translate(-42 -800)">
-    <path d="M37 800 L38.6 560 C39 530 40.6 512 42 498 C43.4 512 45 530 45.4 560 L47 800 Z" fill="#efe6d6"/>
-    <path d="M38 590 h6 v2 h-6z M41 650 h6 v2 h-6z M38 710 h6 v2.4 h-6z M41 760 h6 v2 h-6z" fill="#1a1a17"/>
-    <g fill="none" stroke="#efe6d6" stroke-linecap="round"><path d="M42 500 C41 492 43 486 41 478" stroke-width="1.3"/><path d="M42.6 514 C51 504 55 496 60 486" stroke-width="1.7"/><path d="M55 496 C60 492 64 491 68 491" stroke-width="1.1"/>
-      <path d="M41.5 524 C33 516 29 508 26 498" stroke-width="1.7"/><path d="M30 510 C25 508 21 504 19 500" stroke-width="1.1"/><path d="M43 550 C54 542 60 534 64 524" stroke-width="2"/><path d="M14 562 C26 556 32 550 37 542" stroke-width="2.2"/></g></g>`;
-  return `<svg viewBox="0 0 960 150" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
-    <path d="M0 70 C70 34 170 92 280 60 C380 32 470 96 590 66 C700 38 820 92 960 46 V150 H0 Z" fill="#2c3b2f"/>
-    <path d="M0 104 C70 70 160 118 270 96 C380 74 460 124 580 102 C700 80 800 122 960 84 V150 H0 Z" fill="#5f7556"/>
-    <path d="M0 130 C60 104 150 140 260 122 C370 104 450 144 570 128 C680 112 790 142 960 112 V150 H0 Z" fill="#ead9b8"/>
-    ${birch(26, 136, .34)}${birch(424, 134, .36, 1)}${birch(688, 138, .2)}${birch(934, 118, .36, 1)}${birch(954, 114, .22)}</svg>`;
-}
-function mkRender(ev) {
-  const st = $("mkStage");
-  if (!ev) { st.innerHTML = `<div class="mt-snow"></div><div class="mt-leer"><div>Kein Weihnachtsmarkt geplant<small>Trag in EVENTS bei einem Abend „markt“ ein.</small></div></div>`; return; }
-  const [held, ...rest] = ev.markt.angebote || [], sp = (ev.specials || []).slice(0, 2);
-  const heldName = held ? esc(held.name).split(" / ").join(` <em>&amp;</em><br>`) : "";
-  const row = (a) => `<div class="mt-it${a.varianten ? " var" : ""}"><span class="mt-rd">${mtBild(a)}</span><div class="mt-t"><div class="mt-n">${esc(a.name)}</div>
-      ${a.info ? `<small>${esc(a.info)}</small>` : ""}${a.extra ? `<span class="mt-x">+ ${esc(a.extra)} ${esc(trEuro(a.extraPreis))}</span>` : ""}
-      ${a.varianten ? `<div class="mt-vars">${a.varianten.map((v) => `<span>${esc(v.name)}<i></i>${mtPreis(v.preis)}</span>`).join("")}</div>` : ""}</div>
-      ${a.varianten ? "" : mtPreis(a.preis)}</div>`;
-  const tag = (s, i) => `<div class="mt-tag" style="--r:${i ? 1.5 : -1.5}deg"><span class="mt-rd">${s.foto ? `<img src="${esc(s.foto)}" alt="" decoding="async">` : `<span class="mt-svg">${drinkArt(s.bild)}</span>`}</span>
-      <div><div class="mt-s">★ Special</div><div class="mt-n">${esc(s.name)}</div>${mtPreis(s.preis)}</div></div>`;
-  st.innerHTML = `<div class="mt-snow"></div><div class="mt-land">${mtLand()}</div>
-    ${held ? `<div class="mt-arch">${mtBild(held, true)}</div>
-    <div class="mt-hero"><div class="mt-k">Der Klassiker vom Stand</div><div class="mt-n">${heldName}</div>${held.extra ? `<span class="mt-x">+ ${esc(held.extra)} ${esc(trEuro(held.extraPreis))}</span>` : ""}</div>
-    <div class="mt-stamp">${held.varianten ? mtPreis(mkAb(held)) : mtPreis(held.preis)}</div>` : ""}
-    <div class="mt-list"><div class="mt-k">Dazu aus der Bude</div>${rest.map(row).join("")}</div>
-    ${sp.length ? `<div class="mt-tags">${sp.map(tag).join("")}</div>` : ""}`;
-}
 function trTick() {
-  if (TR.mode === "markt") {   /* Markt-Tresen: nur neu zeichnen, wenn sich der Abend ändert */
-    const ev = mkPick(), id = ev ? ev.id : null;
-    if (id !== TR.mkId) { TR.mkId = id; mkRender(ev); }
-    return;
-  }
   const now = new Date(), ev = trPick(), id = ev ? ev.id : null;
   if (id !== TR.evId) { TR.evId = id; trRender(ev); }
   $("trClock").textContent = trClockFmt(now);
@@ -12642,15 +11449,12 @@ async function trWake() {
   try { if (navigator.wakeLock && !$("tresen").hidden) TR.wake = await navigator.wakeLock.request("screen"); } catch {}
 }
 
-function openTresen(mode) {
-  TR.evId = undefined; TR.mkId = undefined;
-  TR.mode = mode === "markt" ? "markt" : "";
+function openTresen() {
+  TR.evId = undefined;
   $("tresen").hidden = false;
-  $("mkStage").hidden = !TR.mode;
-  $("tresen").classList.toggle("mkv", !!TR.mode);
   trScale();
   if (TR.unsub) { TR.unsub(); TR.unsub = null; }
-  if (!TR.mode) { TR.unsub = Live.subscribe(trLive); Live.setTresen(true); }
+  TR.unsub = Live.subscribe(trLive); Live.setTresen(true);
   try { document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(() => {}); } catch {}
   trWake();
   trTick();
