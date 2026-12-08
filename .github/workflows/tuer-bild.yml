@@ -1,0 +1,24 @@
+# Bild bei einem Adventstürchen hinterlegen (Actions › Türchen-Bild › Run workflow)
+name: Türchen-Bild
+on:
+  workflow_dispatch:
+    inputs:
+      tuer: { description: "Türchen (1–24)", required: true, type: string }
+      bild: { description: "Bild, z. B. bilder/advent8.jpg oder https://…", required: true, type: string }
+permissions:
+  contents: read
+jobs:
+  setzen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install --no-save --no-package-lock --silent firebase-admin@12
+      - run: node scripts/tuer-bild.mjs
+        env:
+          FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
+          TUER: ${{ inputs.tuer }}
+          BILD: ${{ inputs.bild }}
