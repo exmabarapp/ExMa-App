@@ -164,14 +164,15 @@ function trTankeAlarm(st) {
   const t = $("tresen"); t.classList.remove("tk-flash"); void t.offsetWidth; t.classList.add("tk-flash");
   clearTimeout(TR.tkFlash); TR.tkFlash = setTimeout(() => t.classList.remove("tk-flash"), 12000);
 }
-/* Unten links: Getränkekarte im Wechsel mit dem Countdown zur Happy Hour (davor) bzw. der Zapfsäule mit Auto (ab der Happy Hour) */
+/* Unten links bei Volltanken: Countdown zur Happy Hour (davor), danach die Zapfsäule mit Auto; sonst Getränkekarte */
 const TK_KARTE = 20, TK_EXTRA = 12;   /* Sekunden Karte, Sekunden Countdown/Auto */
 const TK_FOLGE = ["tanken", "brennt", "tanken", "rollt", "tanken", "polizei"];
 function trTankeBox(ev, now) {
   const box = $("tkTrBox"); if (!box) return;
   const st = ev && ev.tanke ? TANKE.stand(ev, now) : null;
   const vorher = st && now < st.rv && st.rv - now < 12 * 3600e3, auto = st && st.live && now >= st.rv;
-  const s = Math.floor(now / 1000), runde = Math.floor(s / (TK_KARTE + TK_EXTRA)), an = (vorher || auto) && s % (TK_KARTE + TK_EXTRA) >= TK_KARTE;
+  /* durchgehend: vor dem Tankrabatt nur der Countdown, ab dann nur noch die Auto-Folgen (je 12 s) – die Karte steht ja in der Mitte */
+  const s = Math.floor(now / 1000), runde = Math.floor(s / TK_EXTRA), an = vorher || auto;
   const was = !an ? "" : auto ? "auto" + runde : "cd";
   if (was !== box.dataset.was) {
     box.dataset.was = was;
