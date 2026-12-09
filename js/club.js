@@ -90,7 +90,7 @@ function tankeLive(ev, now = new Date()) {
     const b = TANKE.basis[k], cur = TANKE.zeile(k, st);
     const note = st.hh ? `<em class="tk-stamp">Tankrabatt · −50&nbsp;%</em>`
       : cur < b ? `<em class="tk-stamp">Gesenkt · −${tkFmt(b - cur)} €</em>` : `<small>${st.live ? "noch Normalpreis" : "Normalpreis"}</small>`;
-    return `<div class="tk-row"><span class="n">${n}<small>${sub}</small>${note}</span><span class="tk-sten">${tkFmt(cur)}</span></div>`;
+    return `<div class="tk-row"><span class="n">${n}<small>${sub}</small>${note}</span><span class="tk-sten${cur < TANKE.basis[k] ? " dn" : ""}">${tkFmt(cur)}</span></div>`;
   }).join("");
   const star = Array.from({ length: 32 }, (_, i) => { const r = i % 2 ? 40 : 50, a = i * Math.PI / 16 - Math.PI / 2; return `${i ? "L" : "M"}${(56 + r * Math.cos(a)).toFixed(1)} ${(56 + r * Math.sin(a)).toFixed(1)}`; }).join(" ") + " Z";
   const hh = st.hh ? `<div class="tk-hh">
@@ -152,7 +152,7 @@ function trTankeBoard(ev, now, st) {
   }
   return `<div class="tk-tr-board"><div class="tk-tr-logo">ExMa<small>Tankstelle · Preise live</small></div>
     ${TANKE.tafel.map(([n, , k]) => { const b = TANKE.basis[k], cur = st.p[k];
-      return `<div class="tk-tr-row"><span>${n}${cur < b ? `<em class="tk-stamp">Gesenkt · −${tkFmt(b - cur)} €</em>` : `<small>Normalpreis</small>`}</span><b>${tkFmt(cur)}</b></div>`; }).join("")}
+      return `<div class="tk-tr-row"><span>${n}${cur < b ? `<em class="tk-stamp">Gesenkt · −${tkFmt(b - cur)} €</em>` : `<small>Normalpreis</small>`}</span><b${cur < b ? ' class="dn"' : ""}>${tkFmt(cur)}</b></div>`; }).join("")}
     </div><div class="tk-tr-foot">Preise fallen ohne Ansage · nur nach unten</div>`;
 }
 /* Preisalarm: der ganze Bildschirm blinkt 6 Sekunden rot-gelb, unten steht, was jetzt billiger ist */
