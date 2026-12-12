@@ -68,6 +68,20 @@ service cloud.firestore {
              || int(d.monat[0:4]) * 100 + int(d.monat[5:7]) == monatVon(request.time + duration.value(2, 'h'))));
     }
 
+    // Casino „ExMa Royale“: ein Eintrag pro Gerät (Dokument-ID = eigene uid), Chips nur über die App.
+    // casinoTest = Testphase vor dem Start, casino = echte Rangliste.
+    match /{c}/{uid} {
+      allow read: if c in ['casino', 'casinoTest'];
+      allow create, update: if c in ['casino', 'casinoTest'] && signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name', 'mat', 'chips', 'at'])
+        && request.resource.data.name is string && request.resource.data.name.size() >= 2 && request.resource.data.name.size() <= 16
+        && request.resource.data.mat in ['', '24', '25', '26']
+        && request.resource.data.chips is int && request.resource.data.chips >= 0 && request.resource.data.chips <= 1000000
+        && request.resource.data.at == request.time
+        && (resource == null || request.time > resource.data.at + duration.value(5, 's'));
+      allow delete: if c in ['casino', 'casinoTest'] && isTeam();
+    }
+
     match /beerpong/{id} {
       allow read: if true;
       allow create: if signedIn()
@@ -204,7 +218,7 @@ service cloud.firestore {
     function advChOk(c, k) {
       let ch = get(/databases/$(database)/documents/advent/$('t' + k)).data.ch;
       return c[k].keys().hasOnly(['at', 'ref']) && c[k].at == request.time && c[k].ref is string
-        && (ch.spiel in ['frei', 'wunsch', 'foto', 'teilen', 'abzeichen', 'geheim', 'quiz', 'bingo'] || advSpielOk(ch, c[k].ref));
+        && (ch.spiel in ['frei', 'wunsch', 'foto', 'teilen', 'abzeichen', 'geheim', 'quiz', 'bingo', 'drive'] || advSpielOk(ch, c[k].ref));
     }
     function advAngemeldet() { return exists(/databases/$(database)/documents/adventName/$(request.auth.uid)); }
     match /advent/{tag} {

@@ -358,3 +358,10 @@ Aufbau (seit v190, Dezember 2026): Die App ist in Teile aufgeteilt.
   js/turnier.js   Beerpong-Turnier (Spielerseite und Turnierleitung im Team-Bereich)
 Benachrichtigungen: scripts/push.mjs (automatisch, max. 3 pro Tag, am Clubabend 4).
 Eigene Nachrichten mit Datum: scripts/nachrichten.mjs.
+
+=== Version 198 – Casino „ExMa Royale“ (nur Team-Bereich) ===
+- Casino aus der Beta übernommen (js/casino.js, CSS in app.css). Keine Kachel im Menü, Zugang über Team › Casino (#casino).
+- Live-Rangliste über Firebase: casino/{uid} = { name, mat, chips, at }. Vor dem 4.1.2027 wird in „casinoTest“ geschrieben.
+  Ab Start ist das Clubteam (Team-Login) außer Konkurrenz. Schreiben höchstens alle 20 s, Lesen höchstens 1×/Min (Top 10 + 2 Zählabfragen).
+- firestore.rules: neuer Block für casino/casinoTest – in der Firebase-Konsole veröffentlichen.
+- Keine Bonus-Codes. Für den Start freischalten = Kachel im Menü einbauen.

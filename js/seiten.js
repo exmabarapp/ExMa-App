@@ -1637,6 +1637,7 @@ function routeInner() {
   if (id.startsWith("fotos-")) { const ev = EVENTS.find((e) => "fotos-" + e.id === id); if (ev) { setMenu(false); renderFotoPage(ev); show(true); return; } }
   if (id === "team") { renderTeamPage(); show(true); return; }
   if (id === "advent") { setMenu(false); renderAdvent(); show(true); return; }
+  if (id === "casino") { setMenu(false); Casino.open(); show(true); return; }
   if (id === "advent-team") { setMenu(false); renderAdventTeam(); show(true); return; }
   if (id === "nutzung") { setMenu(false); renderNutzungTeam(); show(true); return; }
   if (id === "turnier") { renderTurnier(); show(true); return; }
@@ -1681,7 +1682,7 @@ function tabFor(id) {
   if (["spiele", "beerpong", "beerpong2", "busfahrer", "zapfmeister", "turnier"].includes(id)) return "spiele";
   if (["musik"].includes(id)) return "musik";
   if (["ich", "abzeichen"].includes(id)) return "ich";
-  if (id === "advent") return "start";
+  if (id === "advent" || id === "casino") return "start";
   return null;
 }
 const TAB_HIDE = ["team", "turnier-team", "advent-team", "nutzung", "dj", "polnischen"];
