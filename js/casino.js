@@ -480,8 +480,10 @@ const Casino = (() => {
         <div class="cs-code"><input id="csName" placeholder="Dein Name" maxlength="16" autocomplete="name" value="${esc(vorname())}">
           <select id="csMat" style="flex:0 0 84px"><option value="24">24er</option><option value="25">25er</option><option value="26">26er</option></select></div>
         <button type="button" class="cs-go" id="csAnm" style="margin-top:10px">Eintragen</button></div>`;
+    /* Nur fürs Clubteam (Team-Login): Chips zum Testen. Team steht ab dem Start ohnehin nicht in der Rangliste. */
+    const teamKnopf = istTeam() && !vorbei() ? `<button type="button" class="cs-btn gd" id="csTeam1000">Team: +1.000 Chips</button>` : "";
     shell("ExMa Royale", `
-      ${anm}${ende}
+      ${anm}${ende}${teamKnopf}
       <div class="cs-hero">
         <span><span class="cs-kick">DEIN GUTHABEN</span><b class="cs-num">${fmt(S.chips)}</b>
           <span class="cs-dim" style="display:block;margin-top:4px;font-size:11px">Platz ${platz()} von ${anzahl()} \u00b7 ${vorbei() ? "Spielschluss" : "noch " + Math.max(0, Math.ceil((ENDE - now()) / 864e5)) + " Tage"}</span></span>
@@ -493,6 +495,7 @@ const Casino = (() => {
       <div class="cs-glass"><p class="cs-dim">Start: Abzeichen zählen grün 10, blau 25, rot 50, lila 100, gold 250 – mindestens 100 Chips. Neue Abzeichen bringen ihren Wert dazu. Wer unter 100 fällt, bekommt am nächsten Tag wieder 100. Du kannst alles setzen – und alles verlieren. Bei Gleichstand liegt vorn, wer den Stand zuerst hatte. Das Clubteam spielt außer Konkurrenz.</p></div>
       ${BETA ? testLeiste() : ""}`);
     document.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => { view = b.dataset.go; say(""); reset(); render(); }));
+    if ($("csTeam1000")) $("csTeam1000").addEventListener("click", () => { if (!istTeam()) return; chips(1000); toast("+1.000 Chips"); render(); });
     if ($("csAnm")) $("csAnm").addEventListener("click", () => {
       const n = $("csName").value.trim().slice(0, 16);
       if (n.length < 2) return toast("Bitte deinen Namen eintragen.");
