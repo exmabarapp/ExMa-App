@@ -1615,7 +1615,7 @@ function show(detailOpen) {
   $("detail").setAttribute("aria-hidden", detailOpen ? "false" : "true");
   if (detailOpen) setTimeout(() => { const b = $("backBtn"); if (b) b.focus({ preventScroll: true }); }, 560);
 }
-function route() { routeInner(); afterRoute(); tabSync(); Fotos.strips(); fwCovers(); }
+function route() { if (location.hash !== "#casino") document.documentElement.classList.remove("cs-spiel"); routeInner(); afterRoute(); tabSync(); Fotos.strips(); fwCovers(); }
 function routeInner() {
   const id = location.hash.slice(1);
   /* alte Links auf das frühere Karussell landen im Menü */

@@ -222,6 +222,8 @@ const Casino = (() => {
   function shell(title, inner) {
     const d = $("detail");
     d.className = "view view-detail casino-page";
+    /* Während eines Spiels: Tab-Leiste ausblenden und alles kompakter, damit der Tisch ohne Scrollen aufs Handy passt */
+    document.documentElement.classList.toggle("cs-spiel", view !== "lobby" && view !== "rang");
     d.style.cssText = "";
     d.innerHTML = `${wheel("cs-bgw")}<div class="cs-wrap">
       <header class="cs-head"><button class="cs-back" id="backBtn" type="button" aria-label="Zurück"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><b>${title}</b><span class="cs-bal" id="csBal">${fmt(S.chips)}</span></header>

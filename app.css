@@ -3310,3 +3310,29 @@ s.abg { text-decoration-color: #ff3b3b; text-decoration-thickness: 2px; opacity:
 /* Casino: Anmelde-Fenster beim ersten Öffnen */
 .cs-pop { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 20px; background: rgba(5,8,14,.72); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); animation: bjSpaet .25s ease-out both; }
 .cs-pop .cs-anm { width: min(100%, 360px); margin: 0; background: #1b2232; box-shadow: 0 20px 50px rgba(0,0,0,.55); }
+
+/* Casino im Spiel: alles auf eine Handyseite (keine Tab-Leiste, kompakter) */
+.cs-spiel .tabbar, .cs-spiel .swipe-hint { display: none !important; }
+.cs-spiel .cs-wrap { padding-bottom: max(14px, var(--safe-b)); gap: 10px; }
+.cs-spiel .cs-glass { padding: 10px 12px; }
+.cs-spiel .cs-bet { gap: 8px; }
+.cs-spiel .cs-bet-top b { font-size: 20px; }
+.cs-spiel .cs-chip { width: 42px; height: 42px; font-size: 11px; }
+.cs-spiel .cs-btn { padding: 9px 0; }
+.cs-spiel .cs-go { padding-top: 12px; padding-bottom: 12px; }
+.cs-spiel .cs-msg { margin: 0; min-height: 0; }
+.cs-spiel .bj-tisch { max-width: min(400px, calc((100svh - 330px) * 360 / 430)); }
+.cs-spiel .pk-buehne { height: 160px; }
+.cs-spiel .pk-tab { padding: 8px 12px; gap: 2px 14px; font-size: 12px; }
+.cs-spiel .cs-wheel { width: 140px; height: 140px; }
+.cs-spiel .cs-rl { grid-template-columns: repeat(6, 1fr); gap: 3px; }
+.cs-spiel .cs-rl .z { grid-column: span 6; }
+.cs-spiel .cs-rl button { height: 28px; font-size: 12px; }
+.cs-spiel .cs-out { grid-template-columns: repeat(5, 1fr); gap: 3px; }
+.cs-spiel .cs-out button { padding: 7px 0; font-size: 11px; }
+@media (max-height: 720px) {
+  .cs-spiel .cs-wheel { width: 112px; height: 112px; }
+  .cs-spiel .cs-rl button { height: 24px; }
+  .cs-spiel .cs-out button { padding: 5px 0; }
+  .cs-spiel .cs-head { margin-bottom: -4px; }
+}
