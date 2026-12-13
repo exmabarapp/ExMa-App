@@ -3306,3 +3306,7 @@ s.abg { text-decoration-color: #ff3b3b; text-decoration-thickness: 2px; opacity:
 .bj-hand { display: flex; }
 .bj-reihe.split .bj-k { width: 13cqw; height: 18.8cqw; }
 .bj-hand.aktiv { filter: drop-shadow(0 0 6px #C8A951); }
+
+/* Casino: Anmelde-Fenster beim ersten Öffnen */
+.cs-pop { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 20px; background: rgba(5,8,14,.72); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); animation: bjSpaet .25s ease-out both; }
+.cs-pop .cs-anm { width: min(100%, 360px); margin: 0; background: #1b2232; box-shadow: 0 20px 50px rgba(0,0,0,.55); }

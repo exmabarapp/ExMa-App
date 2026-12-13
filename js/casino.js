@@ -468,11 +468,14 @@ const Casino = (() => {
       ["rang", "Rangliste", "Wer liegt vorn?", `Platz ${platz()} von ${anzahl()}`]];
     const ende = vorbei() ? endeKarte(r, me) : "";
     ladeRang();
-    const anm = S.name ? "" : `<div class="cs-glass"><p class="cs-h2" style="margin:0 0 6px">Mitmachen</p>
-        <p class="cs-dim" style="margin:0 0 10px">Für die Rangliste brauchen wir Name und Matrikel.</p>
-        <div class="cs-code"><input id="csName" placeholder="Dein Name" maxlength="16" autocomplete="name" value="${esc(vorname())}">
-          <select id="csMat" style="flex:0 0 84px"><option value="24">24er</option><option value="25">25er</option><option value="26">26er</option></select></div>
-        <button type="button" class="cs-go" id="csAnm" style="margin-top:10px">Eintragen</button></div>`;
+    /* Neu im Casino: Fenster mit Name und Matrikel (Felder im Stil der Adventskalender-Anmeldung) */
+    const anm = S.name ? "" : `<div class="cs-pop" id="csPop"><form class="adv-form cs-anm" id="csAnmForm">
+        <b>Willkommen im ExMa Royale 🎰</b>
+        <small style="margin-top:-4px">Für die Live-Rangliste brauchen wir deinen Namen und deine Matrikel.</small>
+        <input id="csName" maxlength="16" autocomplete="name" placeholder="Dein Name" value="${esc(vorname())}">
+        <div class="adv-mats">${["24", "25", "26"].map((m) => `<button type="button" data-mat="${m}" aria-pressed="${(S.mat || store.get("exmaMatrikel")) === m}">${m}er</button>`).join("")}</div>
+        <button type="submit" class="adv-btn">Los geht’s</button>
+        <small>Name und Matrikel sehen andere in der Rangliste.</small></form></div>`;
     /* Nur fürs Clubteam (Team-Login): Chips zum Testen. Team steht ab dem Start ohnehin nicht in der Rangliste. */
     const teamKnopf = istTeam() && !vorbei() ? `<button type="button" class="cs-btn gd" id="csTeam1000">Team: +1.000 Chips</button>` : "";
     shell("ExMa Royale", `
@@ -489,11 +492,17 @@ const Casino = (() => {
       ${BETA ? testLeiste() : ""}`);
     document.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => { view = b.dataset.go; say(""); reset(); render(); }));
     if ($("csTeam1000")) $("csTeam1000").addEventListener("click", () => { if (!istTeam()) return; chips(1000); toast("+1.000 Chips"); render(); });
-    if ($("csAnm")) $("csAnm").addEventListener("click", () => {
-      const n = $("csName").value.trim().slice(0, 16);
-      if (n.length < 2) return toast("Bitte deinen Namen eintragen.");
-      S.name = n; S.mat = $("csMat").value; save(); gemeldet = -1; melden(true).then(() => { live.t = 0; ladeRang(); }); render();
-    });
+    if ($("csAnmForm")) {
+      let mat = S.mat || store.get("exmaMatrikel") || "";
+      $("csAnmForm").querySelectorAll("[data-mat]").forEach((b) => b.addEventListener("click", () => { mat = b.dataset.mat; $("csAnmForm").querySelectorAll("[data-mat]").forEach((x) => x.setAttribute("aria-pressed", x === b)); }));
+      $("csAnmForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const n = $("csName").value.trim().slice(0, 16);
+        if (n.length < 2) return toast("Bitte deinen Namen eintragen.");
+        if (!["24", "25", "26"].includes(mat)) return toast("Bitte deine Matrikel wählen.");
+        S.name = n; S.mat = mat; save(); gemeldet = -1; melden(true).then(() => { live.t = 0; ladeRang(); }); render();
+      });
+    }
     if (BETA) wireTest();
   }
   function endeKarte(r, me) {
