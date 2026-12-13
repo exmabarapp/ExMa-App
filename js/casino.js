@@ -671,7 +671,7 @@ const Casino = (() => {
   }
 
   /* Draw-Poker: Gewinn als Vielfaches vom Einsatz (Einsatz kommt dazu zurück) */
-  const PK = [["Fünfling", 6], ["Vierling", 4], ["Full House", 3], ["Drilling", 2.5], ["Zwei Paare", 2.25], ["Paar", 2]];   /* v201: steigend, Paar ×2 */
+  const PK = [["Fünfling", 6], ["Vierling", 5], ["Full House", 4], ["Drilling", 3], ["Zwei Paare", 2.5], ["Paar", 2]];   /* v202 */
   const PKKAT = [6, 5, 4, 3, 2, 1];
   function pkEval(h) {
     const z = {}; h.forEach((x) => (z[x] = (z[x] || 0) + 1));
