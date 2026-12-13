@@ -790,8 +790,8 @@ const Casino = (() => {
   const SPRUCH = { start: "Setz was – ich gebe.", draw: "Welche behältst du?",
     gewinnt: "Respekt. Das Haus zahlt.", verliert: "Mein Blatt. Danke sehr." };
 
-  /* ---------- Dealer beim Bilderpoker: Croupier mit Schnauzbart und grünem Augenschirm (Standard; ?dealer=kater für den Kater) ---------- */
-  const HAUTF = "#e8b98f", HAAR = "#3b2a1c", MUETZE = "#2f7a46";   /* grüner Croupier-Augenschirm */
+  /* ---------- Dealer beim Bilderpoker: Croupier mit Schnauzbart, grüner Mütze, schwarzer Weste und grüner Fliege (Standard; ?dealer=kater für den Kater) ---------- */
+  const HAUTF = "#e8b98f", HAAR = "#3b2a1c", MUETZE = "#2f7a46";   /* grüne Mütze */
   function croupier(stimmung) {
     const aug = stimmung === "win"
       ? `<path d="M-13 -4 q4.5 -5 9 0" stroke="${HAAR}" stroke-width="2.6" fill="none" stroke-linecap="round"/>
@@ -806,22 +806,23 @@ const Casino = (() => {
       : `<path d="M-6 15 q6 5 12 0" stroke="${HAAR}" stroke-width="2" fill="none" stroke-linecap="round"/>`;
     return `<svg viewBox="0 0 200 150" class="pk-kater" aria-hidden="true">
       <g transform="translate(100 98)">
-        <path d="M-54 52 L-42 4 Q-21 -8 0 -8 Q21 -8 42 4 L54 52Z" fill="${aNV}" stroke="${aOL}" stroke-width="2.6" stroke-linejoin="round"/>
-        <path d="M-25 0 Q0 22 25 0 L31 52 L-31 52Z" fill="${aCR}" stroke="${aOL}" stroke-width="2.2" stroke-linejoin="round"/>
-        <path d="M-18 2 Q0 18 18 2 L13 20 L-13 20Z" fill="${aRD}" stroke="${aOL}" stroke-width="2"/>
-        <path d="M-13 2 L0 14 L13 2 L7 -3 L-7 -3Z" fill="${aGD}" stroke="${aOL}" stroke-width="2" stroke-linejoin="round"/>
-        <circle cx="0" cy="32" r="3" fill="${aGD}" stroke="${aOL}" stroke-width="1.4"/>
-        <circle cx="0" cy="44" r="3" fill="${aGD}" stroke="${aOL}" stroke-width="1.4"/>
+        <path d="M-54 52 L-42 4 Q-21 -8 0 -8 Q21 -8 42 4 L54 52Z" fill="#fbfaf6" stroke="${aOL}" stroke-width="2.6" stroke-linejoin="round"/>
+        <path d="M-46 52 L-38 6 L-12 2 L0 30 L12 2 L38 6 L46 52Z" fill="#15171c" stroke="${aOL}" stroke-width="2.2" stroke-linejoin="round"/>
+        
+        <path d="M-12 -2 L-1 3 L-12 8Z M12 -2 L1 3 L12 8Z" fill="#2f7a46" stroke="${aOL}" stroke-width="1.8" stroke-linejoin="round"/><circle cy="3" r="2.6" fill="#2f7a46" stroke="${aOL}" stroke-width="1.6"/>
+        <circle cx="0" cy="38" r="2.4" fill="${aGD}" stroke="${aOL}" stroke-width="1.4"/>
+        <circle cx="0" cy="46" r="2.4" fill="${aGD}" stroke="${aOL}" stroke-width="1.4"/>
       </g>
       <g transform="translate(100 56)">
         <ellipse cx="-27" cy="2" rx="5" ry="7" fill="${HAUTF}" stroke="${aOL}" stroke-width="2"/>
         <ellipse cx="27" cy="2" rx="5" ry="7" fill="${HAUTF}" stroke="${aOL}" stroke-width="2"/>
         <ellipse rx="26" ry="29" fill="${HAUTF}" stroke="${aOL}" stroke-width="2.4"/>
         <path d="M-26 -4 q6 -12 26 -12 q20 0 26 12 q-10 -4 -26 -4 q-16 0 -26 4Z" fill="${HAAR}"/>
-        <path d="M-26 -12 q26 -26 52 0" fill="${HAAR}"/>
-        <path d="M-27 -15 q27 -7 54 0 l0 6 q-27 -7 -54 0Z" fill="${MUETZE}" stroke="${aOL}" stroke-width="2" stroke-linejoin="round"/>
-        <path d="M-30 -10 q30 -8 60 0 l6 9 q-36 -9 -72 0Z" fill="${MUETZE}" fill-opacity=".82" stroke="${aOL}" stroke-width="2" stroke-linejoin="round"/>
-        <path d="M-26 -5 q26 -7 52 0" fill="none" stroke="#bfe3c4" stroke-opacity=".5" stroke-width="1.4"/>
+        <g transform="translate(0 -6)">
+        <path d="M-26 -8 q0-22 26-22 q26 0 26 22Z" fill="${MUETZE}" stroke="${aOL}" stroke-width="2.2" stroke-linejoin="round"/>
+        <path d="M-27 -8 q27 -6 54 0 v4 q-27 -6 -54 0Z" fill="#256338" stroke="${aOL}" stroke-width="1.8" stroke-linejoin="round"/>
+        <path d="M-6 -6 q20 -4 34 4 q-14 4 -34 0Z" fill="#256338" stroke="${aOL}" stroke-width="1.8" stroke-linejoin="round"/>
+        </g>
         ${aug}
         <ellipse cy="6" rx="4.6" ry="3.6" fill="${HAUTF}" stroke="${aOL}" stroke-width="1.6"/>
         <path d="M0 10 q-5 -3 -11 1 q-4 3 -2 5 q6 3 13 -3Z" fill="${HAAR}"/>
@@ -839,49 +840,25 @@ const Casino = (() => {
   const DNAME = DEALERWAHL === "mann" ? "Croupier" : "Kater";
 
   /* ---------- Bilderpoker: sechs Symbole statt Kartenwerte ---------- */
-  const PSYM = [{ n: "Chips" }, { n: "Cocktail" }, { n: "Prost" }, { n: "Diskokugel" }, { n: "Stern" }, { n: "ExMa" }];
+  const PSYM = [{ n: "Wolke" }, { n: "Fliegenpilz" }, { n: "Blume" }, { n: "Stern" }, { n: "Bierkrug" }, { n: "ExMa" }];
   function symBild(i, sz) {
     const o = "#1f2a44", c = "#EFE3C1", g = "#C8A951";
+    /* Rangfolge von unten nach oben: Wolke, Fliegenpilz, Blume, Stern, Bierkrug, ExMa */
     const inner = [
-      [[0, 13, "#2f6b4f", "#1f4a36"], [2.6, 5.8, "#B00020", "#7a0016"], [-2, -1.4, "#5b2a5e", "#3d1c40"], [1.4, -8.6, "#C8A951", "#8a6d22"]]
-        .map(([dx, y, f, d], n) => `<g transform="translate(${dx} ${y})">
-          <path d="M-13 0 v4.6 a13 5.2 0 0 0 26 0 V0Z" fill="${d}" stroke="${o}" stroke-width="1.6"/>
-          <ellipse rx="13" ry="5.2" fill="${f}" stroke="${o}" stroke-width="1.6"/>
-          <g stroke="${c}" stroke-width="1.8" stroke-linecap="round" opacity=".9">
-            <path d="M-13 0 h3 M13 0 h-3 M-1.5 -5 h3 M-1.5 5 h3"/></g>
-          <ellipse rx="5.2" ry="2" fill="${c}" opacity=".9"/></g>`).join(""),
-      `<path d="M-13 -13 L13 -13 L1.5 2 L1.5 13 L7 15.5 L-7 15.5 L-1.5 13 L-1.5 2Z" fill="#fffaf0" stroke="${o}" stroke-width="2" stroke-linejoin="round"/>
-        <path d="M-10.6 -10.4 L10.6 -10.4 L4.2 -2 L-4.2 -2Z" fill="#ff7a3c"/>
-        <path d="M-7.4 -4.6 L7.4 -4.6 L4.2 -0.4 L-4.2 -0.4Z" fill="#e0204f"/>
-        <path d="M-13 -13 L13 -13 L10.6 -10.4 L-10.6 -10.4Z" fill="#ffd166"/>
-        <path d="M6 -16 L13 -4" stroke="${g}" stroke-width="2.4" stroke-linecap="round"/>
-        <circle cx="-9.4" cy="-13" r="4.6" fill="#2fb36b" stroke="${o}" stroke-width="1.6"/>
-        <path d="M-9.4 -17.6 v9.2 M-14 -13 h9.2" stroke="${o}" stroke-width="1.1"/>
-        <circle cx="7.6" cy="-17.2" r="3" fill="#e0204f" stroke="${o}" stroke-width="1.4"/>`,
-      `<g transform="translate(-8 2) rotate(-16)">
-          <rect x="-7.5" y="-10" width="15" height="20" rx="2.6" fill="${c}" stroke="${o}" stroke-width="1.8"/>
-          <rect x="-7.5" y="-4" width="15" height="14" fill="#e0a33a" stroke="${o}" stroke-width="1.8"/>
-          <rect x="-7.5" y="-10" width="15" height="6" rx="2.6" fill="#fffaf0" stroke="${o}" stroke-width="1.8"/>
-          <path d="M7.5 -4 h3.6 a4.4 4.4 0 0 1 0 8.8 h-3.6" fill="none" stroke="${o}" stroke-width="1.8"/></g>
-        <g transform="translate(8 2) rotate(16)">
-          <rect x="-7.5" y="-10" width="15" height="20" rx="2.6" fill="${c}" stroke="${o}" stroke-width="1.8"/>
-          <rect x="-7.5" y="-4" width="15" height="14" fill="#e0a33a" stroke="${o}" stroke-width="1.8"/>
-          <rect x="-7.5" y="-10" width="15" height="6" rx="2.6" fill="#fffaf0" stroke="${o}" stroke-width="1.8"/>
-          <path d="M-7.5 -4 h-3.6 a4.4 4.4 0 0 0 0 8.8 h3.6" fill="none" stroke="${o}" stroke-width="1.8"/></g>
-        <g stroke="${g}" stroke-width="2" stroke-linecap="round">
-          <path d="M0 -14 v-4 M-6 -12 l-2.6 -3 M6 -12 l2.6 -3"/></g>`,
-      `<defs><clipPath id="dkk"><circle cy="1" r="13.4"/></clipPath></defs>
-        <path d="M0 -12.4 v-5.6 M-4 -17.6 h8" stroke="${o}" stroke-width="2" stroke-linecap="round"/>
-        <circle cy="1" r="13.4" fill="#7b93b8" stroke="${o}" stroke-width="1.8"/>
-        <g clip-path="url(#dkk)">
-          ${[-12, -6, 0, 6, 12].map((yy) => [-12, -6, 0, 6, 12].map((xx, k) =>
-            `<rect x="${xx - 2.6}" y="${yy - 1.4}" width="5.2" height="5.2" rx="1" fill="${(k + yy) % 3 === 0 ? "#cfe0f5" : (k + yy) % 3 === 1 ? "#5f7ba4" : "#a8bedd"}"/>`).join("")).join("")}
-          <path d="M-13 -9 q7 5 7 12" fill="none" stroke="#ffffff" stroke-width="2.6" opacity=".55"/>
-        </g>
-        <g stroke="${g}" stroke-width="1.8" stroke-linecap="round">
-          <path d="M-18 -8 l-2.5 -2.5 M18 -8 l2.5 -2.5 M-18 11 l-2.5 2.5 M18 11 l2.5 2.5"/></g>
-        <path d="M15 -12 l1.6 3.4 l3.4 1.6 l-3.4 1.6 l-1.6 3.4 l-1.6 -3.4 l-3.4 -1.6 l3.4 -1.6Z" fill="${c}" stroke="${o}" stroke-width="1"/>`,
+      `<path d="M-13 7 a6 6 0 0 1 1-11.6 a8 8 0 0 1 14.6-3.6 a7 7 0 0 1 11 6.4 a5.4 5.4 0 0 1-0.6 8.8Z" fill="#f4f6fb" stroke="${o}" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M-7 1 q3-3 6 0" fill="none" stroke="#b8c3d6" stroke-width="1.6" stroke-linecap="round"/>`,
+      `<path d="M-16 1 q0-15 16-15 q16 0 16 15Z" fill="#C01028" stroke="${o}" stroke-width="2" stroke-linejoin="round"/>
+        <circle cx="-8" cy="-5" r="2.6" fill="#fff"/><circle cx="1" cy="-9" r="2.2" fill="#fff"/><circle cx="8.6" cy="-3.6" r="2.4" fill="#fff"/><circle cx="-1.6" cy="-2" r="1.6" fill="#fff"/>
+        <path d="M-6 1 h12 l1.4 12 q-7.4 3 -14.8 0Z" fill="${c}" stroke="${o}" stroke-width="2" stroke-linejoin="round"/>`,
+      `<path d="M0 3 v13" stroke="#2f7a46" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M0 11 q7-6 10-2 q-4 5-10 2Z" fill="#3f9a5c" stroke="${o}" stroke-width="1.4" stroke-linejoin="round"/>
+        ${[0, 60, 120, 180, 240, 300].map((w) => `<ellipse cx="0" cy="-12" rx="4" ry="6.4" transform="rotate(${w} 0 -5)" fill="#f7f3ea" stroke="${o}" stroke-width="1.4"/>`).join("")}
+        <circle cy="-5" r="4.6" fill="#f2b632" stroke="${o}" stroke-width="1.6"/>`,
       `<path d="M0 -16 L4.6 -5.4 L16 -4.4 L7.4 3.2 L10 14 L0 8.2 L-10 14 L-7.4 3.2 L-16 -4.4 L-4.6 -5.4Z" fill="${g}" stroke="${o}" stroke-width="2" stroke-linejoin="round"/>`,
+      `<path d="M8 -6 h3.6 a4.6 4.6 0 0 1 4.6 4.6 v4.6 a4.6 4.6 0 0 1-4.6 4.6 h-3.6" fill="none" stroke="${o}" stroke-width="2.6"/>
+        <rect x="-12" y="-8" width="20" height="23" rx="3" fill="#f2b632" stroke="${o}" stroke-width="2"/>
+        <path d="M-7 -2 v13 M-2 -2 v13 M3 -2 v13" stroke="#d48f1c" stroke-width="1.6" stroke-linecap="round"/>
+        <path d="M-14 -8 q-1-8 6-7 q2-5 8-3 q5-3 8 2 q4 0 4 8Z" fill="#fffaf0" stroke="${o}" stroke-width="1.8" stroke-linejoin="round"/>`,
       `<text x="0" y="-3" text-anchor="middle" font-family="Gloock, Georgia, serif" font-size="16" fill="#12151A">EX</text>
         <text x="0" y="12" text-anchor="middle" font-family="Gloock, Georgia, serif" font-size="16" fill="#12151A">MA</text>
         <path d="M0.4 9.2 L12.4 5.4" fill="none" stroke="#B00020" stroke-width="2.2" stroke-linecap="round"/>`,
