@@ -213,7 +213,7 @@ service cloud.firestore {
       return ch.spiel in ['beerpong', 'busfahrer', 'zapfmeister', 'polnischen']
         && sp.uid == request.auth.uid && sp[ch.feld] >= ch.min && sp.at >= advStart(advTag());
     }
-    // Aufgaben ohne Spielstand (Wunsch, Foto/App teilen, Abzeichen, geheimes Spiel, Quiz, Bingo) prüft die App; Spiel-Challenges prüfen die Regeln am Spielstand.
+    // Aufgaben ohne Spielstand (Wunsch, Foto/App teilen, Abzeichen, geheimes Spiel, Quiz, Bingo, Google-Drive-Ordner öffnen) prüft die App; Spiel-Challenges prüfen die Regeln am Spielstand.
     // Quiz: genau eine Antwort pro Türchen, da vorhandene Einträge nicht geändert werden dürfen.
     function advChOk(c, k) {
       let ch = get(/databases/$(database)/documents/advent/$('t' + k)).data.ch;

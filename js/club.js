@@ -753,7 +753,44 @@ async function boardList(col, field, sort, local, scope, n) {
   boardMem.set(mk, { t: Date.now(), l });
   return sort([...l]);
 }
-   
+/* Monats-Top-n aus der Datenbank (Map id → Dokument).
+   Mit Index: where monat == … orderBy(feld) limit n → n Lesezugriffe, egal wie viele Einträge der Monat hat.
+   Ohne Index (Firestore meldet „failed-precondition“): ersatzweise die Allzeit-Liste seitenweise von oben lesen und den
+   Monat herausfiltern, bis n Einträge des Monats gefunden sind – höchstens BOARD_SCAN Lesezugriffe.
+   Der fehlende Index wird pro Sitzung nur einmal versucht. */
+const BOARD_SCAN = 60, boardOhneIndex = new Set();
+async function boardMonatDB(col, field, scope, n) {
+  const docs = new Map(), add = (qs) => qs.docs.forEach((d) => docs.set(d.id, d));
+  if (!boardOhneIndex.has(col)) {
+    try {
+      const top = await FB.db.collection(col).where("monat", "==", scope).orderBy(field, "desc").limit(n).get();
+      add(top);
+      if (top.docs.length >= n) {   /* Gleichstand an der Grenze: alle mit demselben Wert nachladen, die Zeit entscheidet */
+        const edge = top.docs[top.docs.length - 1].get(field);
+        try { add(await FB.db.collection(col).where("monat", "==", scope).where(field, "==", edge).limit(60).get()); }
+        catch (e) { console.warn("Gleichstand nachladen", e); }
+      }
+      return docs;
+    } catch (e) {
+      if (!e || e.code !== "failed-precondition") throw e;
+      boardOhneIndex.add(col);
+      console.warn(`Firestore-Index für ${col} fehlt (monat aufsteigend, ${field} absteigend) – Ersatzweg über die Allzeit-Liste.`, e.message || e);
+    }
+  }
+  const seite = Math.min(BOARD_SCAN, Math.max(20, n * 2));
+  let gelesen = 0, letzte = null;
+  while (docs.size < n && gelesen < BOARD_SCAN) {
+    let q = FB.db.collection(col).orderBy(field, "desc");
+    if (letzte) q = q.startAfter(letzte);
+    const qs = await q.limit(Math.min(seite, BOARD_SCAN - gelesen)).get();
+    qs.docs.forEach((d) => { if (entryMonat({ id: d.id, ...d.data() }) === scope) docs.set(d.id, d); });
+    gelesen += qs.docs.length;
+    if (qs.docs.length < seite) break;
+    letzte = qs.docs[qs.docs.length - 1];
+  }
+  return docs;
+}
+
 async function boardListDB(col, field, scope, n) {
   if (scope === "alle") {
     /* Allzeit: Top-Einträge laden und Gleichstände berücksichtigen */
@@ -773,16 +810,11 @@ async function boardListDB(col, field, scope, n) {
     return [...docs.values()].map((d) => ({ id: d.id, ...d.data() }));
   }
 
-  /* Monats-Bestenliste:
-     Alle Einträge des Monats laden und später lokal sortieren.
-     Dadurch ist kein zusammengesetzter Firestore-Index erforderlich. */
-  const monatDocs = await FB.db.collection(col)
-    .where("monat", "==", scope)
-    .get();
-
-  const docs = new Map(
-    monatDocs.docs.map((d) => [d.id, d])
-  );
+  /* Monats-Bestenliste: nur die besten n Einträge des Monats lesen (plus Gleichstand an der Grenze).
+     NICHT alle Einträge des Monats laden – das kostete bei jedem Öffnen und nach jedem Speichern
+     hunderte Lesezugriffe und hat im Dezember das Tageskontingent (50.000) gesprengt.
+     Braucht je Spiel einen zusammengesetzten Index (monat ↑, cups bzw. score ↓), siehe firestore.indexes.json. */
+  const docs = await boardMonatDB(col, field, scope, n);
 
   /* Alte Einträge aus dem Startmonat berücksichtigen,
      die noch kein Monatsfeld besitzen. */

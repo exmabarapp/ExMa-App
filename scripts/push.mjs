@@ -159,9 +159,16 @@ if (liste.some((m) => m.key && m.key.startsWith("advent_"))) {
   const tt = doc.exists && doc.get("titel") ? String(doc.get("titel")) : null;
   liste = faelligUm(now, { [d]: tt });
 }
+/* Nur lesen, was dieser Lauf braucht: die Protokolle von heute, die Einträge der fälligen Nachrichten und die schon
+   verschickten Vorfreude-Bausteine. (Früher wurde bei jedem Lauf das ganze pushlog gelesen – alle 10 Minuten,
+   und es wird jeden Tag länger. Das hat das Firestore-Tageskontingent mit aufgebraucht.) */
 const logs = await db.collection("pushlog").where("tag", "==", heute).get();
-const alle = (await db.collection("pushlog").get()).docs;
-const schon = new Set(alle.map((d) => d.id)), teile = new Set(alle.map((d) => d.get("teil")).filter(Boolean));
+const keys = [...new Set(liste.map((x) => x.key))];
+const schon = new Set((keys.length ? await db.getAll(...keys.map((k) => db.doc(`pushlog/${k}`))) : []).filter((d) => d.exists).map((d) => d.id));
+const moeglich = [...new Set(liste.filter((x) => x.vorfreude).flatMap((x) => x.vorfreude.map((t) => `${x.ev.id}_${t.teil}`)))];
+const teile = new Set();
+for (let i = 0; i < moeglich.length; i += 30)
+  (await db.collection("pushlog").where("teil", "in", moeglich.slice(i, i + 30)).get()).docs.forEach((d) => teile.add(d.get("teil")));
 const zaehlt = logs.docs.filter((d) => !d.get("immer")).length;
 let m = null;
 for (const m0 of liste) { const x = aufloesen(m0, schon, teile); if (!x) continue; if (!x.immer && zaehlt >= grenze(heute)) continue; m = x; break; }

@@ -1738,6 +1738,9 @@ body.fg-open { overflow: hidden; }
 .tp-lbh > span:first-child { font-size: 10px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: rgba(255,255,255,.55); white-space: nowrap; }
 .tp-at { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11.5px; font-weight: 600; color: rgba(255,207,74,.85); }
 .tp-at b { color: #ffcf4a; }
+.tp-at { display: flex; justify-content: flex-end; gap: .3em; }
+.tp-at-n { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tp-at-v { flex: none; white-space: nowrap; }
 .spiele-page .tp-rows { gap: 3px; }
 .spiele-page .tp-rows p { font-size: 13px; }
 .tp-you { display: flex; align-items: center; gap: 8px; margin-top: 1px; padding-top: 5px; border-top: 1px dashed rgba(255,255,255,.14); font-size: 13px; color: #7cf3e4; }

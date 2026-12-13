@@ -1806,7 +1806,8 @@ function fillTops(tries) {
     el.innerHTML = top3.length ? top3.map((e, i) => `<p><em>${i + 1}</em><span>${esc(e.name)}${xlMark(e)}</span><small>${esc(BEST_SRC[key].fmt(e))}</small></p>`).join("")
       : `<p class="tp-wait">Platz 1 ist diesen Monat noch frei – hol ihn dir!</p>`;
     const at = document.querySelector(`[data-at="${key}"]`);
-    if (at) at.innerHTML = best ? `👑 Allzeit <b>${esc(best.name)}${xlMark(best)}</b> · ${esc(BEST_SRC[key].fmt(best))}` : "";
+    /* Name kürzen, nie den Wert: sonst stand bei langen Namen und dreistelligen Rekorden (z. B. 129 Becher) nur „· …“ da */
+    if (at) at.innerHTML = best ? `<span class="tp-at-n">👑 Allzeit <b>${esc(best.name)}${xlMark(best)}</b></span><span class="tp-at-v">· ${esc(BEST_SRC[key].fmt(best))}</span>` : "";
     const you = document.querySelector(`[data-you="${key}"]`); if (!you) return;
     const v = myMonat(key);
     if (v == null) { you.className = "tp-you off"; you.innerHTML = `<em>–</em><span class="tp-yava">${avatarHTML()}</span><b>Du</b><span class="tp-yv">noch kein Spiel im ${esc(monatName())}</span>`; return; }
@@ -2116,6 +2117,8 @@ function fillBest(root) {
       const e = await loadBest(key); if (!el.isConnected) return;
       el.innerHTML = e ? `${CROWN_MINI}<span><b>${esc(e.name)}${xlMark(e)}</b><em>${esc(BEST_SRC[key].fmt(e))}</em></span>` : `${CROWN_MINI}<span><b>1. Platz</b><em>noch frei</em></span>`;
       el.classList.add("on");
+      /* lange Werte (z. B. „1.495,90 Pkt.“ oder „129 Becher“) etwas kleiner setzen statt mit „…“ abzuschneiden */
+      requestAnimationFrame(() => el.querySelectorAll("em").forEach((x) => fitLine(x, 8)));
     } catch (e) { console.warn("Platz 1", key, e); el.innerHTML = `${CROWN_MINI}<span><b>Bestenliste</b><em>gerade offline</em></span>`; el.classList.add("on"); }
   });
 }

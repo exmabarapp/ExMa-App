@@ -1,0 +1,29 @@
+{
+  "indexes": [
+    {
+      "collectionGroup": "beerpong",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "monat", "order": "ASCENDING" },
+        { "fieldPath": "cups", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "busfahrer",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "monat", "order": "ASCENDING" },
+        { "fieldPath": "score", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "zapfmeister",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "monat", "order": "ASCENDING" },
+        { "fieldPath": "score", "order": "DESCENDING" }
+      ]
+    }
+  ],
+  "fieldOverrides": []
+}

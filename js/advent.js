@@ -162,7 +162,12 @@ const Advent = (() => {
       const s = await FB.db.doc("advent/t" + n).get();
       const d = s.exists ? s.data() : advVorlage(n);   /* noch nichts eingespielt: Vorlage zeigen statt „Hier kommt gleich noch was rein“ */
       jset(K_T(n), { t: s.exists ? Date.now() : Date.now() - 105 * 60e3, d }); return d;
-    } catch (e) { if (e && e.code === "permission-denied") return { zu: true }; return c ? c.d : null; }
+    } catch (e) {
+      if (e && e.code === "permission-denied") return { zu: true };
+      console.warn("Türchen laden", e);
+      /* Ladefehler (offline, Datenbank überlastet …) ist etwas anderes als „noch kein Inhalt“ */
+      return c ? c.d : { fehler: (e && e.code) || "unbekannt" };
+    }
   }
   async function anmelden(name, stg, mat) {
     if (PV) { me.name = name; me.stg = stg; me.mat = mat; jset(K_ME, me); return; }
@@ -192,9 +197,23 @@ const Advent = (() => {
     if (PV) { if (!me.name || n !== advHeute() || me.c.includes(n)) return false; me.c.push(n); jset(K_ME, me); toastAdv(`Challenge geschafft – Extra-Los für Türchen ${n}! 🎟️ (Vorschau)`); const st = $("advChSt"); if (st) { st.textContent = "✓ geschafft"; st.className = "st ok"; } advProg(); return true; }
     if (!Live.remote || !uid() || !me.name || n !== advHeute() || me.c.includes(n)) return false;
     await losSchreiben("c", n, { at: FB.fv.serverTimestamp(), ref: refId || "" });
-    me.c.push(n); jset(K_ME, me); toastAdv(`Challenge geschafft – Extra-Los für Türchen ${n}! 🎟️`);
+    /* erst jetzt (Speichern hat geklappt) als vergeben anzeigen */
+    me.c.push(n); jset(K_ME, me); advMelden(`Challenge geschafft – Extra-Los für Türchen ${n} gesichert! 🎟️`);
     const st = $("advChSt"); if (st) { st.textContent = "✓ geschafft"; st.className = "st ok"; }
+    const rw = document.querySelector(`.adv-grid .dr[data-n="${n}"] .rw`); if (rw && typeof advIcon === "function") rw.innerHTML = advIcon("stern");
     if (typeof advProg === "function") advProg(); return true;
+  }
+  /* Extra-Los für das heutige Türchen n speichern und das Ergebnis immer sichtbar melden.
+     Gibt true nur zurück, wenn das Los wirklich in der Datenbank steht. Wirft nie. */
+  async function extraLos(n) {
+    if (PV) return challenge(n, "");
+    if (n !== advHeute() || me.c.includes(n)) return false;
+    await bereit(); await load();
+    if (me.c.includes(n)) return false;
+    if (!Live.remote || !uid()) { advMelden(`Keine Verbindung – dein Extra-Los für Türchen ${n} ist noch nicht gespeichert. Versuch es gleich nochmal.`, true); return false; }
+    if (!me.name) { advMelden(`Für das Extra-Los erst im Adventskalender anmelden (Türchen ${n} öffnen).`, true); return false; }
+    try { return await challenge(n, ""); }
+    catch (e) { console.warn("Extra-Los", e); advMelden(advFehler(e), true); return false; }
   }
   /* Nach jedem gespeicherten Spielstand: passt er zur heutigen Challenge? */
  async function spielstand(spiel, wert, refId) {
@@ -210,29 +229,20 @@ const Advent = (() => {
     await challenge(n, refId);
   } catch (e) {
     console.warn("Challenge", e);
+    advMelden(advFehler(e), true);   /* Spielstand ist gespeichert, das Extra-Los nicht: sichtbar machen */
   }
 }
 
+/* Aufgabe ohne Spielstand: „wunsch“, „foto“, „teilen“, „abzeichen“, „geheim“, „drive“ (oder „frei“ = Wunsch).
+   Zählt nur, wenn das heutige Türchen genau diese Aufgabe hat – sonst passiert still nichts
+   (z. B. ein neues Abzeichen an einem Tag ohne Abzeichen-Challenge). Fehler beim Speichern werden gemeldet. */
 async function aufgabe(kind) {
   const n = advHeute();
-  if (!n) return false;
-
-  await bereit();
-  await load();
-
-  if (!Live.remote || !uid() || !me.name) {
-    toastAdv("Bitte zuerst anmelden und Internetverbindung prüfen.");
-    return false;
-  }
-
+  if (!n || me.c.includes(n)) return false;
   const d = await inhalt(n);
   const ch = d && d.ch;
-
-  if (ch && (ch.spiel === kind || (kind === "wunsch" && ch.spiel === "frei"))) {
-    return await challenge(n, "");
-  }
-
-  return false;
+  if (!ch || !(ch.spiel === kind || (kind === "wunsch" && ch.spiel === "frei"))) return false;
+  return extraLos(n);
 }
 window.__advAufgabe = aufgabe;
   /* Quiz: eine Antwort pro Türchen (die Regeln verbieten Änderungen). Nur die richtige gibt ein Los. */
@@ -290,13 +300,28 @@ window.__advAufgabe = aufgabe;
       return z.exists ? { ich: false, ...z.data() } : { offen: true };
     } catch (e) { console.warn("Finale", e); return null; }
   }
-  return { me: () => me, load, inhalt, anmelden, oeffnen, challenge, spielstand, aufgabe, quiz, bingo, platz, glueck, eingeloest, finale, seen, lose, uid };
+  return { me: () => me, load, inhalt, anmelden, oeffnen, challenge, extraLos, spielstand, aufgabe, quiz, bingo, platz, glueck, eingeloest, finale, seen, lose, uid };
 })();
-function toastAdv(t) {
+function toastAdv(t, ms = 3200) {
   let el = $("advToast");
   if (!el) { el = document.createElement("div"); el.id = "advToast"; el.className = "adv-toast"; document.body.appendChild(el); }
   el.textContent = t; el.classList.remove("show"); void el.offsetWidth; el.classList.add("show");
-  clearTimeout(toastAdv.t); toastAdv.t = setTimeout(() => el.classList.remove("show"), 3200);
+  clearTimeout(toastAdv.t); toastAdv.t = setTimeout(() => el.classList.remove("show"), ms);
+}
+/* Hinweis, der auch ankommt, wenn man gerade in einer anderen App ist (z. B. Google Drive):
+   Ist die App im Hintergrund, erscheint er erst, wenn man zurückkommt. Fehler bleiben länger stehen. */
+function advMelden(t, fehler) {
+  const zeigen = () => toastAdv(t, fehler ? 6500 : 3600);
+  if (!document.hidden) { zeigen(); return; }
+  const f = () => { if (document.hidden) return; document.removeEventListener("visibilitychange", f); setTimeout(zeigen, 500); };
+  document.addEventListener("visibilitychange", f);
+}
+/* Verständliche Meldung zu einem Firebase-Fehler beim Speichern */
+function advFehler(e, was = "Extra-Los") {
+  const c = e && e.code;
+  if (c === "resource-exhausted") return `Die Datenbank ist gerade überlastet – dein ${was} ist noch nicht gespeichert. Versuch es später nochmal (bis morgen 8 Uhr).`;
+  if (c === "permission-denied") return `Dein ${was} wurde von der Datenbank nicht angenommen – sag dem Clubteam kurz Bescheid.`;
+  return `Dein ${was} ist noch nicht gespeichert – prüf dein Internet und versuch es nochmal.`;
 }
 
 /* ---------- Kachel im Hauptmenü (1.–26.12.): Lichterkette im Nachthimmel, Dorf in der Ferne ---------- */
@@ -407,6 +432,13 @@ async function advSheet(n) {
   $("advSheetBg").addEventListener("click", advClose);
   const d = await Advent.inhalt(n);
   const body = $("advBody"); if (!body) return;
+  if (d && d.fehler) {   /* Ladefehler – nicht mit „noch kein Inhalt“ verwechseln */
+    $("advTitel").textContent = "Konnte nicht laden";
+    body.innerHTML = `<p>${d.fehler === "resource-exhausted" ? "Die Datenbank ist gerade überlastet. Das Türchen ist da – versuch es in ein paar Minuten nochmal." : "Das Türchen konnte gerade nicht geladen werden. Prüf dein Internet und versuch es nochmal."}</p>
+      <button type="button" class="adv-btn" id="advRetry">Nochmal versuchen</button>`;
+    $("advRetry").addEventListener("click", () => { ["advSheet", "advSheetBg"].forEach((id) => { const el = $(id); if (el) el.remove(); }); advSheet(n); });
+    return;
+  }
   if (!d || d.zu) { $("advTitel").textContent = d && d.zu ? "Noch zu" : "Gleich da"; body.innerHTML = `<p>${d && d.zu ? "Dieses Türchen geht erst um 8 Uhr auf." : Live.remote ? "Hier kommt gleich noch was rein – schau später nochmal vorbei." : "Der Adventskalender braucht eine Internetverbindung."}</p>`; return; }
   $("advTitel").textContent = d.titel || "Türchen " + n;
   const me = Advent.me(), heute = n === advHeute();
@@ -446,20 +478,12 @@ async function advSheet(n) {
       return;
     }
 
-    /* Drive-Challenge im Hintergrund speichern – das Türchen bleibt offen */
-    if (heute && d.ch && d.ch.spiel === "drive" && !Advent.me().c.includes(n) && window.__advAufgabe) {
-      Promise.resolve()
-        .then(() => window.__advAufgabe("drive"))
-        .then((ok) => {
-          if (ok !== true) return;
-          const st = $("advChSt");
-          if (st) { st.textContent = "✓ geschafft"; st.className = "st ok"; }
-          toastAdv("⭐ Extra-Los gesichert!");
-        })
-        .catch((err) => {
-          console.warn("Drive-Challenge konnte nicht gespeichert werden:", err);
-          toastAdv("Extra-Los konnte nicht gespeichert werden – Internet?");
-        });
+    /* Drive-Challenge: Karte sofort schließen (Drive öffnet sich im neuen Tab), das Extra-Los im Hintergrund speichern.
+       Ob es geklappt hat, meldet extraLos – auch erst, wenn man aus Drive zurückkommt. Hat es nicht geklappt,
+       bleibt die Challenge „offen“ und ein erneuter Tipp auf den Knopf versucht es nochmal. */
+    if (d.ch && d.ch.spiel === "drive") {
+      advClose();
+      if (heute && !Advent.me().c.includes(n)) Advent.extraLos(n);
     }
   }));
   if (!me.name && (Live.remote || ADV_PV)) { advAnmeldung(n, d); return; }
@@ -492,7 +516,7 @@ async function advLos(n, d) {
   const st = $("advSt"), me = Advent.me();
   let neu = false;
   if (n === 24 && advOffen(24) && typeof Badges !== "undefined") Badges.unlock("regenbogen");
-  try { neu = d.nurAufgabe ? (advMarkSeen(n), false) : await Advent.oeffnen(n); } catch (e) { console.warn("Los", e); if (st) { st.textContent = "nicht gespeichert"; st.className = "st bad"; } }
+  try { neu = d.nurAufgabe ? (advMarkSeen(n), false) : await Advent.oeffnen(n); } catch (e) { console.warn("Los", e); if (st) { st.textContent = "nicht gespeichert"; st.className = "st bad"; } if (n === advHeute()) advMelden(advFehler(e, "Los"), true); }
   if (st && !st.classList.contains("bad")) {
     const has = me.o.includes(n);
     st.textContent = has ? "✓ im Topf" : n === advHeute() ? "offen" : "verpasst";
