@@ -852,7 +852,7 @@ const Casino = (() => {
         <path d="M-6 1 h12 l1.4 12 q-7.4 3 -14.8 0Z" fill="${c}" stroke="${o}" stroke-width="2" stroke-linejoin="round"/>`,
       `<path d="M0 3 v13" stroke="#2f7a46" stroke-width="2.4" stroke-linecap="round"/>
         <path d="M0 11 q7-6 10-2 q-4 5-10 2Z" fill="#3f9a5c" stroke="${o}" stroke-width="1.4" stroke-linejoin="round"/>
-        ${[0, 60, 120, 180, 240, 300].map((w) => `<ellipse cx="0" cy="-12" rx="4" ry="6.4" transform="rotate(${w} 0 -5)" fill="#f7f3ea" stroke="${o}" stroke-width="1.4"/>`).join("")}
+        ${[0, 60, 120, 180, 240, 300].map((w) => `<ellipse cx="0" cy="-12" rx="4" ry="6.4" transform="rotate(${w} 0 -5)" fill="#f28c28" stroke="${o}" stroke-width="1.4"/>`).join("")}
         <circle cy="-5" r="4.6" fill="#f2b632" stroke="${o}" stroke-width="1.6"/>`,
       `<path d="M0 -16 L4.6 -5.4 L16 -4.4 L7.4 3.2 L10 14 L0 8.2 L-10 14 L-7.4 3.2 L-16 -4.4 L-4.6 -5.4Z" fill="${g}" stroke="${o}" stroke-width="2" stroke-linejoin="round"/>`,
       `<path d="M8 -6 h3.6 a4.6 4.6 0 0 1 4.6 4.6 v4.6 a4.6 4.6 0 0 1-4.6 4.6 h-3.6" fill="none" stroke="${o}" stroke-width="2.6"/>
