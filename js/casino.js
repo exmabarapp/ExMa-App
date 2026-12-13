@@ -469,7 +469,7 @@ const Casino = (() => {
     const r = rangliste(), me = r.findIndex((x) => x.me), zeig = r.slice(0, 5);
     if (me >= 5) zeig.push(r[me]);
     const rows = zeig.map((x) => `<div class="${x.me ? "me" : ""}"><span class="n">${x.me ? platz() : r.indexOf(x) + 1}</span><span class="av" style="background:${AV[r.indexOf(x) % AV.length]}"></span><span class="nm">${esc(x.n)}</span><b>${fmt(x.v)}</b></div>`).join("");
-    const T = [["bj", "Blackjack", "Bank zieht bis 16", "2:1"], ["pk", "Bilderpoker", "Schlag den Kater", "bis ×6"],
+    const T = [["bj", "Blackjack", "Bank zieht bis 16", "2:1"], ["pk", "Bilderpoker", "Schlag den Kater", "bis ×3"],
       ["rl", "Roulette", "37 Fächer, Carré &amp; Cheval", "bis ×35"], ["kf", "Kater-Feld", "Deckel umdrehen, 1–5 Kater", "bis ×100"],
       ["dc", "LUCK↑7↓ DICE", "Drüber, drunter, Leiter", "bis ×3,5"],
       ["rang", "Rangliste", "Wer liegt vorn?", `Platz ${platz()} von ${anzahl()}`]];
@@ -671,7 +671,7 @@ const Casino = (() => {
   }
 
   /* Draw-Poker: Gewinn als Vielfaches vom Einsatz (Einsatz kommt dazu zurück) */
-  const PK = [["Fünfling", 6], ["Vierling", 4], ["Full House", 3], ["Drilling", 2], ["Zwei Paare", 1.75], ["Paar", 1.25]];   /* Ziel ~110 % Rückfluss (Simulation: ~111 %) */
+  const PK = [["Fünfling", 3], ["Vierling", 2.5], ["Full House", 2.3], ["Drilling", 2.2], ["Zwei Paare", 2.1], ["Paar", 2]];   /* Paar ×2, Ziel ~110 % (Simulation: 110 %) */
   const PKKAT = [6, 5, 4, 3, 2, 1];
   function pkEval(h) {
     const z = {}; h.forEach((x) => (z[x] = (z[x] || 0) + 1));
