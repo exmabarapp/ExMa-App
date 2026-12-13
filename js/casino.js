@@ -469,7 +469,7 @@ const Casino = (() => {
     const r = rangliste(), me = r.findIndex((x) => x.me), zeig = r.slice(0, 5);
     if (me >= 5) zeig.push(r[me]);
     const rows = zeig.map((x) => `<div class="${x.me ? "me" : ""}"><span class="n">${x.me ? platz() : r.indexOf(x) + 1}</span><span class="av" style="background:${AV[r.indexOf(x) % AV.length]}"></span><span class="nm">${esc(x.n)}</span><b>${fmt(x.v)}</b></div>`).join("");
-    const T = [["bj", "Blackjack", "Bank zieht bis 16", "3:2"], ["pk", "Bilderpoker", "Schlag den Kater", "bis ×6"],
+    const T = [["bj", "Blackjack", "Bank zieht bis 16", "2:1"], ["pk", "Bilderpoker", "Schlag den Kater", "bis ×6"],
       ["rl", "Roulette", "37 Fächer, Carré &amp; Cheval", "bis ×35"], ["kf", "Kater-Feld", "Deckel umdrehen, 1–5 Kater", "bis ×100"],
       ["dc", "LUCK↑7↓ DICE", "Drüber, drunter, Leiter", "bis ×3,5"],
       ["rang", "Rangliste", "Wer liegt vorn?", `Platz ${platz()} von ${anzahl()}`]];
@@ -529,7 +529,7 @@ const Casino = (() => {
   const cardHtml = (c, extra = "", attr = "") => c ? `<button type="button" class="cs-card${c.s === 1 || c.s === 2 ? " red" : ""} ${extra}" ${attr}><b>${RANKS[c.r]}</b><i>${SUITS[c.s]}</i></button>` : `<span class="cs-card back"></span>`;
   const neuesDeck = () => { const d = []; for (let s = 0; s < 4; s++) for (let r = 0; r < 13; r++) d.push({ r, s }); for (let i = d.length - 1; i > 0; i--) { const j = rnd(i + 1); [d[i], d[j]] = [d[j], d[i]]; } return d; };
 
-  /* Blackjack (klassisch): Bank zieht bis 16, steht ab 17. Blackjack zahlt 3:2, Doppeln mit den ersten zwei Karten.
+  /* Blackjack (klassisch): Bank zieht bis 16, steht ab 17. Blackjack zahlt 2:1 (damit ~100 % Rückfluss), Doppeln mit den ersten zwei Karten.
      Spielregeln unverändert – neu ist nur der Tisch: Filz mit roten und blauen Linien, Goldkante, eingezeichnete Felder
      für Karten und Einsatz. Karten fliegen aus dem Schlitten und werden sichtbar aufgedeckt, die Bank deckt Karte für Karte auf. */
   let bj = null, pk = null, rl = null, kf = null, dc = null;
@@ -570,7 +570,7 @@ const Casino = (() => {
       <rect x="110" y="6" width="140" height="24" rx="5" fill="#0b0f16" stroke="#C8A951" stroke-width="1.2"/>${rack}
       <rect x="96" y="38" width="168" height="92" rx="12" fill="none" stroke="#EFE3C1" stroke-width="1.2" stroke-dasharray="5 5" opacity=".4"/>
       <path d="M36 164 Q180 236 324 164" fill="none" stroke="#E0243F" stroke-width="2.4"/>
-      <text font-family="Dela Gothic One, Arial Black, sans-serif" font-size="13" fill="#C8A951" letter-spacing="1.2"><textPath href="#bjB1" startOffset="50%" text-anchor="middle">BLACKJACK ZAHLT 3 ZU 2</textPath></text>
+      <text font-family="Dela Gothic One, Arial Black, sans-serif" font-size="13" fill="#C8A951" letter-spacing="1.2"><textPath href="#bjB1" startOffset="50%" text-anchor="middle">BLACKJACK ZAHLT 2 ZU 1</textPath></text>
       <text font-family="Bricolage Grotesque, system-ui, sans-serif" font-weight="800" font-size="9.5" fill="#EFE3C1" letter-spacing="1.4" opacity=".85"><textPath href="#bjB2" startOffset="50%" text-anchor="middle">BANK ZIEHT BIS 16 · STEHT AB 17</textPath></text>
       <path d="M66 222 Q180 290 294 222" fill="none" stroke="#5b8bd0" stroke-width="2.4"/>
       <rect x="96" y="266" width="168" height="92" rx="12" fill="none" stroke="#EFE3C1" stroke-width="1.2" stroke-dasharray="5 5" opacity=".4"/>
@@ -648,7 +648,7 @@ const Casino = (() => {
         if (bjVal(bj.p) === 21) {
           bj.done = true; const bal = S.chips;
           if (bjVal(bj.d) === 21) { bj.erg = "push"; chips(bj.bet); say("Beide Blackjack – Einsatz zurück."); }
-          else { bj.erg = "win"; bj.plus = Math.floor(bj.bet * 1.5); chips(bj.bet * 2.5); say(`Blackjack! +${fmt(bj.bet * 1.5)}`, "win"); }
+          else { bj.erg = "win"; bj.plus = bj.bet * 2; chips(bj.bet * 3); say(`Blackjack! +${fmt(bj.bet * 2)}`, "win"); }
           Object.assign(bjPlan, { flip: 4 * T, wert: 4 * T + 500, ende: 4 * T + 500, bal });
         }
         rBj(); nachOben();
@@ -671,7 +671,7 @@ const Casino = (() => {
   }
 
   /* Draw-Poker: Gewinn als Vielfaches vom Einsatz (Einsatz kommt dazu zurück) */
-  const PK = [["Fünfling", 6], ["Vierling", 5], ["Full House", 4], ["Drilling", 3], ["Zwei Paare", 2.5], ["Paar", 2]];   /* v202 */
+  const PK = [["Fünfling", 6], ["Vierling", 3.5], ["Full House", 2.5], ["Drilling", 2], ["Zwei Paare", 1.5], ["Paar", 1.25]];   /* fair: Rückfluss ~100 % (Simulation) */
   const PKKAT = [6, 5, 4, 3, 2, 1];
   function pkEval(h) {
     const z = {}; h.forEach((x) => (z[x] = (z[x] || 0) + 1));
@@ -986,7 +986,11 @@ const Casino = (() => {
         busy = false;
         const win = rl.out != null ? (OUT[rl.out][1](z) ? OUT[rl.out][2] : 0) : (rl.sel.includes(z) ? ins[1] : 0);
         const farbe = z === 0 ? "Grün" : ROT.has(z) ? "Rot" : "Schwarz";
-        if (win) { chips(b * (win + 1)); say(`${z} · ${farbe} – gewonnen! +${fmt(b * win)}`, "win"); } else say(`${z} · ${farbe} – leider nicht.`, "lose");
+        /* fair: Die Null nimmt dem Spieler nichts weg – wer nicht auf 0 gesetzt hat, bekommt bei 0 den Einsatz zurück;
+           wer auf eine Gruppe mit 0 gesetzt hat und trifft, bekommt den fairen Aufschlag (37/36). */
+        if (win) { const g = Math.floor(b * (win + 1) * (z === 0 ? 37 / 36 : 1)); chips(g); say(`${z} · ${farbe} – gewonnen! +${fmt(g - b)}`, "win"); }
+        else if (z === 0) { chips(b); say("0 · Grün – Einsatz zurück."); }
+        else say(`${z} · ${farbe} – leider nicht.`, "lose");
         rRl();
       }, 2700);
     };
@@ -994,7 +998,7 @@ const Casino = (() => {
 
   /* Kater-Feld: 25 Bierdeckel, 1–5 Kater darunter. Faktor = 0,97 × faire Quote, bei ×100 wird automatisch ausgezahlt. */
   const binom = (n, k) => { let r = 1; for (let i = 0; i < k; i++) r = r * (n - i) / (i + 1); return r; };
-  const kfMult = (k, m) => (k ? Math.min(100, .97 * binom(25, k) / binom(25 - m, k)) : 0);
+  const kfMult = (k, m) => (k ? Math.min(100, binom(25, k) / binom(25 - m, k)) : 0);
   function rKf() {
     const n = kf ? kf.n : (rKf.n || 3), play = kf && !kf.done, k = kf ? kf.open.length : 0;
     const m = kf ? kfMult(k, n) : 0, next = kfMult(k + 1, n);
@@ -1032,7 +1036,7 @@ const Casino = (() => {
   function kfCash() { const m = kfMult(kf.open.length, kf.n); chips(kf.bet * m); kf.done = true; kf.cash = true; say(`Mitgenommen: +${fmt(kf.bet * m - kf.bet)}${m >= 100 ? " (×100 erreicht)" : ""}`, "win"); rKf(); }
 
   /* LUCK↑7↓ DICE: Felder mehrfach setzen (Einsatz je Feld). Mit genau einem Feld gibt es nach einem Treffer die Leiter. */
-  const DC = [["unter 7", (s) => s < 7, 2.3], ["über 7", (s) => s > 7, 2.3], ["2–5", (s) => s <= 5, 3.5], ["6–8", (s) => s >= 6 && s <= 8, 2.2], ["9–12", (s) => s >= 9, 3.5]];
+  const DC = [["unter 7", (s) => s < 7, 2.4], ["über 7", (s) => s > 7, 2.4], ["2–5", (s) => s <= 5, 3.6], ["6–8", (s) => s >= 6 && s <= 8, 2.25], ["9–12", (s) => s >= 9, 3.6]];   /* fair: Quote = 1 / Wahrscheinlichkeit */
   const PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
   const die = (v, roll) => `<span class="cs-die${roll ? " roll" : ""}" role="img" aria-label="${v}">${Array.from({ length: 9 }, (_, i) => `<i class="${PIPS[v].includes(i) ? "v" : ""}"></i>`).join("")}</span>`;
   function rDc(roll) {
