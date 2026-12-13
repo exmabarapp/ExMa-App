@@ -469,7 +469,7 @@ const Casino = (() => {
     const r = rangliste(), me = r.findIndex((x) => x.me), zeig = r.slice(0, 5);
     if (me >= 5) zeig.push(r[me]);
     const rows = zeig.map((x) => `<div class="${x.me ? "me" : ""}"><span class="n">${x.me ? platz() : r.indexOf(x) + 1}</span><span class="av" style="background:${AV[r.indexOf(x) % AV.length]}"></span><span class="nm">${esc(x.n)}</span><b>${fmt(x.v)}</b></div>`).join("");
-    const T = [["bj", "Blackjack", "Bank zieht bis 16", "2:1"], ["pk", "Bilderpoker", "Schlag den Kater", "bis ×5"],
+    const T = [["bj", "Blackjack", "Bank zieht bis 16", "3:2"], ["pk", "Bilderpoker", "Schlag den Kater", "bis ×5"],
       ["rl", "Roulette", "37 Fächer, Carré &amp; Cheval", "bis ×35"], ["kf", "Kater-Feld", "Deckel umdrehen, 1–5 Kater", "bis ×100"],
       ["dc", "LUCK↑7↓ DICE", "Drüber, drunter, Leiter", "bis ×3,5"],
       ["rang", "Rangliste", "Wer liegt vorn?", `Platz ${platz()} von ${anzahl()}`]];
@@ -529,7 +529,7 @@ const Casino = (() => {
   const cardHtml = (c, extra = "", attr = "") => c ? `<button type="button" class="cs-card${c.s === 1 || c.s === 2 ? " red" : ""} ${extra}" ${attr}><b>${RANKS[c.r]}</b><i>${SUITS[c.s]}</i></button>` : `<span class="cs-card back"></span>`;
   const neuesDeck = () => { const d = []; for (let s = 0; s < 4; s++) for (let r = 0; r < 13; r++) d.push({ r, s }); for (let i = d.length - 1; i > 0; i--) { const j = rnd(i + 1); [d[i], d[j]] = [d[j], d[i]]; } return d; };
 
-  /* Blackjack (klassisch): Bank zieht bis 16, steht ab 17. Blackjack zahlt 2:1 (damit ~100 % Rückfluss), Doppeln mit den ersten zwei Karten.
+  /* Blackjack (klassisch): Bank zieht bis 16, steht ab 17. Blackjack zahlt 3:2, Teilen (einmal) und Doppeln (auch nach dem Teilen), Doppeln mit den ersten zwei Karten.
      Spielregeln unverändert – neu ist nur der Tisch: Filz mit roten und blauen Linien, Goldkante, eingezeichnete Felder
      für Karten und Einsatz. Karten fliegen aus dem Schlitten und werden sichtbar aufgedeckt, die Bank deckt Karte für Karte auf. */
   let bj = null, pk = null, rl = null, kf = null, dc = null;
@@ -570,7 +570,7 @@ const Casino = (() => {
       <rect x="110" y="6" width="140" height="24" rx="5" fill="#0b0f16" stroke="#C8A951" stroke-width="1.2"/>${rack}
       <rect x="96" y="38" width="168" height="92" rx="12" fill="none" stroke="#EFE3C1" stroke-width="1.2" stroke-dasharray="5 5" opacity=".4"/>
       <path d="M36 164 Q180 236 324 164" fill="none" stroke="#E0243F" stroke-width="2.4"/>
-      <text font-family="Dela Gothic One, Arial Black, sans-serif" font-size="13" fill="#C8A951" letter-spacing="1.2"><textPath href="#bjB1" startOffset="50%" text-anchor="middle">BLACKJACK ZAHLT 2 ZU 1</textPath></text>
+      <text font-family="Dela Gothic One, Arial Black, sans-serif" font-size="13" fill="#C8A951" letter-spacing="1.2"><textPath href="#bjB1" startOffset="50%" text-anchor="middle">BLACKJACK ZAHLT 3 ZU 2</textPath></text>
       <text font-family="Bricolage Grotesque, system-ui, sans-serif" font-weight="800" font-size="9.5" fill="#EFE3C1" letter-spacing="1.4" opacity=".85"><textPath href="#bjB2" startOffset="50%" text-anchor="middle">BANK ZIEHT BIS 16 · STEHT AB 17</textPath></text>
       <path d="M66 222 Q180 290 294 222" fill="none" stroke="#5b8bd0" stroke-width="2.4"/>
       <rect x="96" y="266" width="168" height="92" rx="12" fill="none" stroke="#EFE3C1" stroke-width="1.2" stroke-dasharray="5 5" opacity=".4"/>
@@ -581,91 +581,126 @@ const Casino = (() => {
 
   function rBj() {
     const pl = bjPlan, play = bj && !bj.done, z = bj && bj.zeig;
-    /* Karten einer Hand; neue fliegen aus dem Schlitten (oben rechts) und drehen sich in der Luft um */
-    const reihe = (h, wer) => h.map((c, i) => {
-      const x = (i - (h.length - 1) / 2) * 34, d = pl && pl[wer][i] != null ? pl[wer][i] : null;
+    const H = bj ? bj.hs[bj.h] : null;
+    /* Karten; neue fliegen aus dem Schlitten (oben rechts) und drehen sich in der Luft um. key = Plan-Schlüssel */
+    const karte = (c, i, n, wer, key, quer) => {
+      const x = (i - (n - 1) / 2) * 34, d = pl && pl[wer][key] != null ? pl[wer][key] : null;
       const loch = wer === "d" && i === 1, zu = loch && !bj.done;
       const dreht = loch ? (bj.done && pl && pl.flip != null) : d != null;
       const f = loch ? (pl && pl.flip) : (d != null ? d + 200 : 0);
-      const cls = [d != null ? "neu" : "", zu ? "zu" : "", dreht ? "dreh" : "", wer === "p" && bj.dbl && i === 2 ? "quer" : ""].join(" ");
+      const cls = [d != null ? "neu" : "", zu ? "zu" : "", dreht ? "dreh" : "", quer ? "quer" : ""].join(" ");
       return bjKarte(zu ? null : c, cls, d, f, 146 - x, wer === "d" ? -44 : -272);
-    }).join("");
-    const dv = bj ? (bj.done ? bjVal(bj.d) : bjVal([bj.d[0]])) : null, pv = bj ? bjVal(bj.p) : null;
+    };
+    const bank = bj ? bj.d.map((c, i) => karte(c, i, bj.d.length, "d", i)).join("") : "";
+    const zwei = bj && bj.hs.length > 1;
+    const du = bj ? bj.hs.map((h, j) => `<span class="bj-hand${zwei && play && j === bj.h ? " aktiv" : ""}">${h.p.map((c, i) => karte(c, i, h.p.length, "p", j + ":" + i, h.dbl && i === 2)).join("")}</span>`).join("") : "";
+    const dv = bj ? (bj.done ? bjVal(bj.d) : bjVal([bj.d[0]])) : null, pv = bj ? bj.hs.map((h) => bjVal(h.p)).join(" · ") : null;
     const pill = (v, alt, cls) => v == null ? "" : `<span class="bj-wert ${cls}${pl && v !== alt ? " spaet" : ""}" style="--d:${pl ? pl.wert : 0}ms">${v}</span>`;
-    /* Einsatzkreis: laufender Einsatz, nach der Runde Gewinn dazu oder Einsatz weg */
-    let kreis = bjStapel(bj ? bj.bet : bet);
-    if (bj && bj.done && bj.erg === "win") kreis = bjStapel(bj.bet) + bjStapel(bj.plus, "gewinn" + (pl ? " spaet" : ""), pl ? pl.ende : 0);
-    if (bj && bj.done && bj.erg === "lose") kreis = pl ? bjStapel(bj.bet, "weg", pl.ende) : "";
+    const einsatz = bj ? bj.hs.reduce((a, h) => a + h.bet, 0) : bet;
+    let kreis = bjStapel(einsatz);
+    if (bj && bj.done && bj.erg === "win") kreis = bjStapel(einsatz) + bjStapel(bj.plus, "gewinn" + (pl ? " spaet" : ""), pl ? pl.ende : 0);
+    if (bj && bj.done && bj.erg === "lose") kreis = pl ? bjStapel(einsatz, "weg", pl.ende) : "";
     const sperr = !!pl;
+    const kannSplit = play && bj.hs.length === 1 && H.p.length === 2 && bjVal([H.p[0]]) === bjVal([H.p[1]]) && S.chips >= H.bet;
+    const kannDbl = play && H.p.length === 2 && S.chips >= H.bet;
     shell("Blackjack", `
       <div class="bj-tisch">
         ${bjFilz()}
         <span class="bj-schlitten" aria-hidden="true"><i></i></span>
-        <div class="bj-reihe bank">${bj ? reihe(bj.d, "d") : ""}</div>
+        <div class="bj-reihe bank">${bank}</div>
         ${pill(dv, z && z.dv, "bank")}
         ${bj && bj.done && tip ? `<p class="bj-banner ${tipCls}${pl ? " spaet" : ""}" style="--d:${pl ? pl.ende : 0}ms">${tip}</p>` : ""}
-        <div class="bj-reihe du">${bj ? reihe(bj.p, "p") : ""}</div>
+        <div class="bj-reihe du${zwei ? " split" : ""}">${du}</div>
         ${pill(pv, z && z.pv, "du")}
         <div class="bj-kreis" id="bjKreis">${kreis}</div>
       </div>
-      ${play ? `<div class="cs-row"><button type="button" class="cs-btn" id="bjHit" ${sperr ? "disabled" : ""}>Karte</button><button type="button" class="cs-btn gd" id="bjStand" ${sperr ? "disabled" : ""}>Halten</button><button type="button" class="cs-btn" id="bjDbl" ${!sperr && bj.p.length === 2 && S.chips >= bj.bet ? "" : "disabled"}>Doppeln</button></div>`
+      ${play ? `${zwei ? `<p class="cs-val">HAND ${bj.h + 1} VON 2</p>` : ""}<div class="cs-row"><button type="button" class="cs-btn" id="bjHit" ${sperr ? "disabled" : ""}>Karte</button><button type="button" class="cs-btn gd" id="bjStand" ${sperr ? "disabled" : ""}>Halten</button></div>
+        <div class="cs-row"><button type="button" class="cs-btn" id="bjDbl" ${!sperr && kannDbl ? "" : "disabled"}>Doppeln</button><button type="button" class="cs-btn" id="bjSplit" ${!sperr && kannSplit ? "" : "disabled"}>Teilen</button></div>`
         : `${setz(sperr)}<button type="button" class="cs-go" id="bjGo" ${sperr ? "disabled" : ""}>${bj ? "Neue Runde" : "Geben"}</button>`}`);
     if (pl) {
-      /* Guthaben oben erst nach der Animation umstellen */
       if (pl.bal != null) { const b = $("csBal"); if (b) b.textContent = fmt(pl.bal); }
       busy = true; clearTimeout(bjTimer);
       bjTimer = setTimeout(() => {
         busy = false; bjPlan = null;
-        if (bj) Object.assign(bj.zeig, { dv: bj.done ? bjVal(bj.d) : bjVal([bj.d[0]]), pv: bjVal(bj.p) });
+        if (bj) Object.assign(bj.zeig, { dv: bj.done ? bjVal(bj.d) : bjVal([bj.d[0]]), pv: bj.hs.map((h) => bjVal(h.p)).join(" · ") });
         if (view === "bj" && $("detail").classList.contains("casino-page")) rBj();
       }, pl.ende + 450);
     }
     if (sperr) return;
     if (play) {
+      const key = (i) => bj.h + ":" + i;
       $("bjHit").onclick = () => {
-        bj.p.push(bjCard()); const v = bjVal(bj.p);
-        bjPlan = { p: { [bj.p.length - 1]: 0 }, d: {}, flip: null, wert: BJ_T, ende: BJ_T };
-        if (v > 21) { bj.done = true; bj.erg = "lose"; say("Überkauft – leider verloren.", "lose"); bjPlan.flip = BJ_T + 150; bjPlan.wert = bjPlan.ende = BJ_T + 700; }
-        else if (v === 21) return bjStand(BJ_T, { [bj.p.length - 1]: 0 });
-        rBj();
+        H.p.push(bjCard()); const v = bjVal(H.p), k = { [key(H.p.length - 1)]: 0 };
+        if (v >= 21) return bjWeiter(BJ_T, k);
+        bjPlan = { p: k, d: {}, flip: null, wert: BJ_T, ende: BJ_T }; rBj();
       };
-      $("bjStand").onclick = () => bjStand(0);
-      $("bjDbl").onclick = () => {
-        chips(-bj.bet); bj.bet *= 2; bj.dbl = true; bj.p.push(bjCard());
-        if (bjVal(bj.p) > 21) {
-          bj.done = true; bj.erg = "lose"; say("Überkauft – leider verloren.", "lose");
-          bjPlan = { p: { 2: 0 }, d: {}, flip: BJ_T + 150, wert: BJ_T + 700, ende: BJ_T + 700 }; rBj();
-        } else bjStand(BJ_T, { 2: 0 });
+      $("bjStand").onclick = () => bjWeiter(0, {});
+      $("bjDbl").onclick = () => { chips(-H.bet); H.bet *= 2; H.dbl = true; H.p.push(bjCard()); bjWeiter(BJ_T, { [key(2)]: 0 }); };
+      $("bjSplit").onclick = () => {
+        /* Teilen: zwei Hände mit gleichem Einsatz, jede bekommt eine zweite Karte. Asse bekommen nur je eine Karte. */
+        chips(-H.bet);
+        const a = { p: [H.p[0], bjCard()], bet: H.bet, dbl: false, split: true }, b = { p: [H.p[1], bjCard()], bet: H.bet, dbl: false, split: true };
+        bj.hs = [a, b]; bj.h = 0;
+        const k = { "0:1": 0, "1:1": BJ_T };
+        if (a.p[0].r === 12) { bj.h = 1; return bjWeiter(2 * BJ_T, k); }
+        if (bjVal(a.p) === 21) return bjWeiter(2 * BJ_T, k);
+        bjPlan = { p: k, d: {}, flip: null, wert: 2 * BJ_T, ende: 2 * BJ_T }; rBj();
       };
     } else {
       wireSetz();
       document.querySelectorAll("[data-add],[data-bet]").forEach((b) => b.addEventListener("click", () => { const k = $("bjKreis"); if (k) k.innerHTML = bjStapel(bet); }));
       $("bjGo").onclick = () => {
         if (!nimm(bet)) return rBj();
-        bj = { p: [bjCard(), bjCard()], d: [bjCard(), bjCard()], bet, done: false, dbl: false, erg: null, plus: 0, zeig: {} }; say("");
-        const T = BJ_T;
-        bjPlan = { p: { 0: 0, 1: 2 * T }, d: { 0: T, 1: 3 * T }, flip: null, wert: 3 * T + 450, ende: 3 * T + 450 };
-        if (bjVal(bj.p) === 21) {
+        bj = { hs: [{ p: [bjCard(), bjCard()], bet, dbl: false }], h: 0, d: [bjCard(), bjCard()], done: false, erg: null, plus: 0, zeig: {} }; say("");
+        const T = BJ_T, P = bj.hs[0];
+        bjPlan = { p: { "0:0": 0, "0:1": 2 * T }, d: { 0: T, 1: 3 * T }, flip: null, wert: 3 * T + 450, ende: 3 * T + 450 };
+        if (bjVal(P.p) === 21) {
           bj.done = true; const bal = S.chips;
-          if (bjVal(bj.d) === 21) { bj.erg = "push"; chips(bj.bet); say("Beide Blackjack – Einsatz zurück."); }
-          else { bj.erg = "win"; bj.plus = bj.bet * 2; chips(bj.bet * 3); say(`Blackjack! +${fmt(bj.bet * 2)}`, "win"); }
+          if (bjVal(bj.d) === 21) { bj.erg = "push"; chips(P.bet); say("Beide Blackjack – Einsatz zurück."); }
+          else { bj.erg = "win"; bj.plus = Math.floor(P.bet * 1.5); chips(P.bet + bj.plus); say(`Blackjack! +${fmt(bj.plus)}`, "win"); }
           Object.assign(bjPlan, { flip: 4 * T, wert: 4 * T + 500, ende: 4 * T + 500, bal });
         }
         rBj(); nachOben();
       };
     }
   }
-  /* Halten: Bank deckt auf und zieht bis 16 – Karte für Karte. start = ab wann (ms), pNeu = noch fliegende eigene Karte */
+  /* Nächste Hand (nach dem Teilen) oder Runde beenden */
+  function bjWeiter(start, pNeu) {
+    if (bj.h < bj.hs.length - 1) {
+      bj.h++;
+      const N = bj.hs[bj.h];
+      if (N.p[0].r === 12 || bjVal(N.p) === 21) return bjWeiter(start, pNeu);   /* geteilte Asse / 21: Hand ist fertig */
+      bjPlan = { p: pNeu, d: {}, flip: null, wert: start, ende: start }; return rBj();
+    }
+    bjStand(start, pNeu);
+  }
+  /* Runde auswerten: Bank deckt auf und zieht bis 16 (nur wenn noch eine Hand im Spiel ist), dann jede Hand gegen die Bank.
+     Normale Regeln: Sieg 1:1, Unentschieden = Einsatz zurück. */
   function bjStand(start = 0, pNeu = {}) {
-    const n0 = bj.d.length;
-    while (bjVal(bj.d) < 17) bj.d.push(bjCard());
+    const n0 = bj.d.length, lebt = bj.hs.some((h) => bjVal(h.p) <= 21);
+    if (lebt) while (bjVal(bj.d) < 17) bj.d.push(bjCard());
     const T = BJ_T, flip = start + 150, d = {};
     for (let i = n0; i < bj.d.length; i++) d[i] = flip + 520 + (i - n0) * T;
     const ende = (bj.d.length > n0 ? d[bj.d.length - 1] + T : flip + 520);
-    const p = bjVal(bj.p), dw = bjVal(bj.d), bal = S.chips; bj.done = true;
-    if (dw > 21 || p > dw) { const g = Math.floor(bj.bet * 1.25); bj.erg = "win"; bj.plus = g; chips(bj.bet + g); say(dw > 21 ? `Bank überkauft – gewonnen! +${fmt(g)}` : `Gewonnen! +${fmt(g)}`, "win"); }   /* Sieg zahlt 1,25:1 → ~110 % Rückfluss */
-    else if (p === dw) { bj.erg = "push"; chips(bj.bet); say("Unentschieden – Einsatz zurück."); }
-    else { bj.erg = "lose"; say("Die Bank gewinnt.", "lose"); }
+    const dw = bjVal(bj.d), bal = S.chips; bj.done = true;
+    let zurueck = 0, einsatz = 0; const txt = [];
+    bj.hs.forEach((h, j) => {
+      const p = bjVal(h.p); einsatz += h.bet;
+      let t;
+      if (p > 21) t = "überkauft";
+      else if (dw > 21 || p > dw) { zurueck += h.bet * 2; t = "gewonnen"; }
+      else if (p === dw) { zurueck += h.bet; t = "unentschieden"; }
+      else t = "verloren";
+      txt.push((bj.hs.length > 1 ? `Hand ${j + 1}: ` : "") + t);
+    });
+    if (zurueck) chips(zurueck);
+    const netto = zurueck - einsatz;
+    bj.erg = netto > 0 ? "win" : zurueck === 0 ? "lose" : "push"; bj.plus = Math.max(0, netto);
+    if (bj.hs.length > 1) say(`${txt.join(" · ")} – ${netto > 0 ? "+" + fmt(netto) : netto < 0 ? "−" + fmt(-netto) : "±0"}`, netto > 0 ? "win" : netto < 0 ? "lose" : "");
+    else if (txt[0] === "überkauft") say("Überkauft – leider verloren.", "lose");
+    else if (txt[0] === "gewonnen") say(dw > 21 ? `Bank überkauft – gewonnen! +${fmt(netto)}` : `Gewonnen! +${fmt(netto)}`, "win");
+    else if (txt[0] === "unentschieden") say("Unentschieden – Einsatz zurück.");
+    else say("Die Bank gewinnt.", "lose");
     bjPlan = { p: pNeu, d, flip, wert: ende, ende, bal };
     rBj();
   }

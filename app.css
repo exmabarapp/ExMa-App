@@ -3297,3 +3297,9 @@ s.abg { text-decoration-color: #ff3b3b; text-decoration-thickness: 2px; opacity:
 .cs-chip:disabled { opacity: .45; cursor: default; }
 @media (prefers-reduced-motion: reduce) { .pk-k3.neu, .pk-k3.dreh .pk-in { animation-duration: 1ms; } }
 
+
+/* Blackjack: geteilte Hände nebeneinander */
+.bj-reihe.split { gap: 6cqw; }
+.bj-hand { display: flex; }
+.bj-reihe.split .bj-k { width: 13cqw; height: 18.8cqw; }
+.bj-hand.aktiv { filter: drop-shadow(0 0 6px #C8A951); }
