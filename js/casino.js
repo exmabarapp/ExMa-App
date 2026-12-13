@@ -358,22 +358,15 @@ const Casino = (() => {
     /* Roulette: der Tisch ist das Rad */
     rl: () => aSvg(`<svg x="4" y="4" width="112" height="112" viewBox="0 0 200 200">${wheel(23, true)}</svg>
       <circle cx="94" cy="41" r="5.4" fill="#fffaf0" stroke="${aOL}" stroke-width="1.1"/>`),
-    /* Kater-Feld: Bierdeckel, in der Mitte der Kater */
+    /* Diamantenfeld: grüne Diamanten, in der Mitte eine Bombe */
     kf: () => {
       let g = "";
       for (let i = 0; i < 9; i++) {
         const x = 29 + (i % 3) * 31, y = 29 + Math.floor(i / 3) * 31;
         if (i === 4) {
-          g += `<circle cx="${x}" cy="${y}" r="14" fill="${aNV}" stroke="${aOL}" stroke-width="1.5"/>
-            <g transform="translate(${x} ${y}) scale(1.75)"><path d="M-5.4 1.2 L-5.4 -4.6 L-2.4 -1.8 L0 -5.4 L2.4 -1.8 L5.4 -4.6 L5.4 1.2Z" fill="${aCR}"/>
-            <rect x="-5.4" y="1.2" width="10.8" height="4.6" rx="2.2" fill="${aCR}"/>
-            <circle cx="-2.4" cy="3.2" r="1" fill="${aNV}"/><circle cx="2.4" cy="3.2" r="1" fill="${aNV}"/>
-            <path d="M-2.6 5.4 h5.2" stroke="${aNV}" stroke-width=".8" stroke-linecap="round"/></g>`;
+          g += `<circle cx="${x}" cy="${y}" r="14" fill="${aNV}" stroke="${aOL}" stroke-width="1.5"/><g transform="translate(${x} ${y}) scale(1.6)"><circle cy="1.2" r="4.6" fill="#15171c"/><rect x="-1.6" y="-5.4" width="3.2" height="2.6" rx=".6" fill="#3a3f4a"/><path d="M0 -5.4 q1.5-2.2 3.4-1.6" fill="none" stroke="#C8A951" stroke-width=".9"/><circle cx="3.8" cy="-7.2" r="1.1" fill="#f28c28"/><circle cx="-1.6" cy="-.4" r="1.1" fill="#fff" opacity=".5"/></g>`;
         } else if (i === 8 || i === 0) {
-          g += `<circle cx="${x}" cy="${y}" r="14" fill="${aGD}" stroke="${aOL}" stroke-width="1.5"/>
-            <g transform="translate(${x} ${y}) scale(1.35)"><rect x="-4.4" y="-5.2" width="8.8" height="10" rx="1.7" fill="${aCR}" stroke="${aOL}" stroke-width="1"/>
-            <rect x="-4.4" y="-5.2" width="8.8" height="3.2" rx="1.5" fill="#fffaf0"/>
-            <path d="M4.6 -2.6 h2.1 a2.1 2.1 0 0 1 0 4.2 h-2.1" fill="none" stroke="${aOL}" stroke-width="1"/></g>`;
+          g += `<circle cx="${x}" cy="${y}" r="14" fill="${aCR}" stroke="${aOL}" stroke-width="1.5"/><g transform="translate(${x} ${y}) scale(1.6)"><path d="M-6 -3 L-3 -6 H3 L6 -3 L0 6Z" fill="#2fbf71" stroke="#0f5132" stroke-width="1"/><path d="M-6 -3 H6 M-3 -6 L-1.5 -3 L0 6 L1.5 -3 L3 -6" fill="none" stroke="#c9f7dc" stroke-width=".7"/></g>`;
         } else {
           g += `<circle cx="${x}" cy="${y}" r="14" fill="${aCR}" stroke="${aOL}" stroke-width="1.5"/>
             <circle cx="${x}" cy="${y}" r="8.6" fill="none" stroke="${aGD}" stroke-width="1.6"/>`;
@@ -427,7 +420,7 @@ const Casino = (() => {
   }
   /* Saalplan: fünf Tische im Raum */
   const SAAL = [["bj", 92, 74, "Blackjack"], ["pk", 250, 60, "Poker"], ["rl", 90, 212, "Roulette"],
-                ["kf", 252, 196, "Kater-Feld"], ["dc", 172, 324, "LUCK↑7↓"]];
+                ["kf", 252, 196, "Diamanten"], ["dc", 172, 324, "LUCK↑7↓"]];
   function saal() {
     return `<div class="cs-saal">
       <span class="teppich"></span>
@@ -470,7 +463,7 @@ const Casino = (() => {
     if (me >= 5) zeig.push(r[me]);
     const rows = zeig.map((x) => `<div class="${x.me ? "me" : ""}"><span class="n">${x.me ? platz() : r.indexOf(x) + 1}</span><span class="av" style="background:${AV[r.indexOf(x) % AV.length]}"></span><span class="nm">${esc(x.n)}</span><b>${fmt(x.v)}</b></div>`).join("");
     const T = [["bj", "Blackjack", "Bank zieht bis 16", "3:2"], ["pk", "Bilderpoker", "Schlag den Croupier", "bis ×5"],
-      ["rl", "Roulette", "37 Fächer, Carré &amp; Cheval", "bis ×35"], ["kf", "Kater-Feld", "Deckel umdrehen, 1–5 Kater", "bis ×100"],
+      ["rl", "Roulette", "37 Fächer, Carré &amp; Cheval", "bis ×35"], ["kf", "Diamantenfeld", "Diamanten finden, 1–5 Bomben", "bis ×20"],
       ["dc", "LUCK↑7↓ DICE", "Drüber, drunter, Leiter", "bis ×3,5"],
       ["rang", "Rangliste", "Wer liegt vorn?", `Platz ${platz()} von ${anzahl()}`]];
     const ende = vorbei() ? endeKarte(r, me) : "";
@@ -1009,30 +1002,31 @@ const Casino = (() => {
     };
   }
 
-  /* Kater-Feld: 25 Bierdeckel, 1–5 Kater darunter. Faktor = 0,97 × faire Quote, bei ×100 wird automatisch ausgezahlt. */
+  /* Diamantenfeld: 25 Felder, 1–5 Bomben. Faktor = 0,97 × faire Quote (Haus leicht vorn), bei ×20 wird automatisch ausgezahlt. */
+  const KF_DIA = `<svg viewBox="-8 -8 16 16" width="26" height="26" aria-hidden="true"><path d="M-6 -3 L-3 -6 H3 L6 -3 L0 6Z" fill="#2fbf71" stroke="#0f5132" stroke-width="1"/><path d="M-6 -3 H6 M-3 -6 L-1.5 -3 L0 6 L1.5 -3 L3 -6" fill="none" stroke="#c9f7dc" stroke-width=".7"/></svg>`, KF_BOM = `<svg viewBox="-8 -9 16 16" width="26" height="26" aria-hidden="true"><circle cy="1.2" r="4.6" fill="#15171c"/><rect x="-1.6" y="-5.4" width="3.2" height="2.6" rx=".6" fill="#3a3f4a"/><path d="M0 -5.4 q1.5-2.2 3.4-1.6" fill="none" stroke="#C8A951" stroke-width=".9"/><circle cx="3.8" cy="-7.2" r="1.1" fill="#f28c28"/><circle cx="-1.6" cy="-.4" r="1.1" fill="#fff" opacity=".5"/></svg>`;
   const binom = (n, k) => { let r = 1; for (let i = 0; i < k; i++) r = r * (n - i) / (i + 1); return r; };
-  const kfMult = (k, m) => (k ? Math.min(100, 1.1 * binom(25, k) / binom(25 - m, k)) : 0);
+  const kfMult = (k, m) => (k ? Math.min(20, .97 * binom(25, k) / binom(25 - m, k)) : 0);
   function rKf() {
     const n = kf ? kf.n : (rKf.n || 3), play = kf && !kf.done, k = kf ? kf.open.length : 0;
     const m = kf ? kfMult(k, n) : 0, next = kfMult(k + 1, n);
-    shell("Kater-Feld", `
-      <div class="cs-glass"><div style="display:flex;justify-content:space-between;align-items:baseline"><span class="cs-big" style="color:#C8A951">×${(play || (kf && kf.cash) ? m : 0).toFixed(2).replace(".", ",")}</span><span class="cs-dim">${n} Kater versteckt</span></div>
+    shell("Diamantenfeld", `
+      <div class="cs-glass"><div style="display:flex;justify-content:space-between;align-items:baseline"><span class="cs-big" style="color:#C8A951">×${(play || (kf && kf.cash) ? m : 0).toFixed(2).replace(".", ",")}</span><span class="cs-dim">${n} ${n === 1 ? "Bombe" : "Bomben"} versteckt</span></div>
         <div class="cs-feld" style="margin-top:12px">${Array.from({ length: 25 }, (_, i) => {
           const o = kf && kf.open.includes(i), kat = kf && kf.done && kf.kat.includes(i);
-          return `<button type="button" data-f="${i}" class="${o ? "ok" : kat ? "kat" : ""}" ${play && !o ? "" : "disabled"} aria-label="Deckel ${i + 1}">${o ? "🍺" : kat ? "🐈‍⬛" : ""}</button>`;
+          return `<button type="button" data-f="${i}" class="${o ? "ok" : kat ? "kat" : ""}" ${play && !o ? "" : "disabled"} aria-label="Feld ${i + 1}">${o ? KF_DIA : kat ? KF_BOM : ""}</button>`;
         }).join("")}</div>
-        ${play ? `<div class="cs-stats"><div><b>${fmt(kf.bet)}</b><span>Einsatz</span></div><div><b>${fmt(kf.bet * m)}</b><span>Jetzt sicher</span></div><div><b>×${next.toFixed(2).replace(".", ",")}</b><span>Nächster Deckel</span></div></div>` : ""}
+        ${play ? `<div class="cs-stats"><div><b>${fmt(kf.bet)}</b><span>Einsatz</span></div><div><b>${fmt(kf.bet * m)}</b><span>Jetzt sicher</span></div><div><b>×${next.toFixed(2).replace(".", ",")}</b><span>Nächstes Feld</span></div></div>` : ""}
       </div>
       ${msg()}
-      ${play ? `<button type="button" class="cs-go" id="kfCash" ${k ? "" : "disabled"}>${k ? fmt(kf.bet * m) + " mitnehmen" : "Deckel umdrehen"}</button>`
-        : `<div class="cs-glass"><p class="cs-dim" style="margin-bottom:8px">Wie viele Kater?</p><div class="cs-anz">${[1, 2, 3, 4, 5].map((x) => `<button type="button" class="cs-btn${x === n ? " on" : ""}" data-n="${x}">${x}</button>`).join("")}</div></div>
+      ${play ? `<button type="button" class="cs-go" id="kfCash" ${k ? "" : "disabled"}>${k ? fmt(kf.bet * m) + " mitnehmen" : "Feld aufdecken"}</button>`
+        : `<div class="cs-glass"><p class="cs-dim" style="margin-bottom:8px">Wie viele Bomben?</p><div class="cs-anz">${[1, 2, 3, 4, 5].map((x) => `<button type="button" class="cs-btn${x === n ? " on" : ""}" data-n="${x}">${x}</button>`).join("")}</div></div>
            ${setz(false)}<button type="button" class="cs-go" id="kfGo">Los</button>`}`);
     if (play) {
       document.querySelectorAll("[data-f]").forEach((b) => b.addEventListener("click", () => {
         const i = +b.dataset.f;
-        if (kf.kat.includes(i)) { kf.done = true; say("Kater! Einsatz weg.", "lose"); return rKf(); }
+        if (kf.kat.includes(i)) { kf.done = true; say("Bombe! Einsatz weg.", "lose"); return rKf(); }
         kf.open.push(i); const mm = kfMult(kf.open.length, kf.n);
-        if (mm >= 100 || kf.open.length === 25 - kf.n) return kfCash();
+        if (mm >= 20 || kf.open.length === 25 - kf.n) return kfCash();
         rKf();
       }));
       $("kfCash").onclick = () => { if (kf.open.length) kfCash(); };
@@ -1046,7 +1040,7 @@ const Casino = (() => {
       };
     }
   }
-  function kfCash() { const m = kfMult(kf.open.length, kf.n); chips(kf.bet * m); kf.done = true; kf.cash = true; say(`Mitgenommen: +${fmt(kf.bet * m - kf.bet)}${m >= 100 ? " (×100 erreicht)" : ""}`, "win"); rKf(); }
+  function kfCash() { const m = kfMult(kf.open.length, kf.n); chips(kf.bet * m); kf.done = true; kf.cash = true; say(`Mitgenommen: +${fmt(kf.bet * m - kf.bet)}${m >= 20 ? " (×20 erreicht)" : ""}`, "win"); rKf(); }
 
   /* LUCK↑7↓ DICE: Felder mehrfach setzen (Einsatz je Feld). Mit genau einem Feld gibt es nach einem Treffer die Leiter. */
   const DC = [["unter 7", (s) => s < 7, 2.65], ["über 7", (s) => s > 7, 2.65], ["2–5", (s) => s <= 5, 4], ["6–8", (s) => s >= 6 && s <= 8, 2.5], ["9–12", (s) => s >= 9, 4]];   /* ~110 %: Quote ≈ 1,1 / Wahrscheinlichkeit */
