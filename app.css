@@ -3336,3 +3336,12 @@ s.abg { text-decoration-color: #ff3b3b; text-decoration-thickness: 2px; opacity:
   .cs-spiel .cs-out button { padding: 5px 0; }
   .cs-spiel .cs-head { margin-bottom: -4px; }
 }
+
+/* Roulette: Fach oben leuchtet beim Drehen, letzte Zahl markiert */
+.cs-wheel path.hl { filter: brightness(2.2) drop-shadow(0 0 4px #ffd68a); }
+.cs-rl button.last { box-shadow: 0 0 0 2px #ffd68a, 0 0 12px rgba(255,214,138,.7); }
+
+/* Lobby: Stühle unter den Tischen */
+.cs-rt .st, .cs-tb .st { z-index: 0; } .cs-rt .filz, .cs-tb .filz { z-index: 1; } .cs-rt .ga, .cs-tb .ga { z-index: 1; }
+/* Würfel: mehr Platz oben und unten */
+.cs-spiel .cs-dice { margin: 14px 0 6px; }
