@@ -469,7 +469,7 @@ const Casino = (() => {
     const r = rangliste(), me = r.findIndex((x) => x.me), zeig = r.slice(0, 5);
     if (me >= 5) zeig.push(r[me]);
     const rows = zeig.map((x) => `<div class="${x.me ? "me" : ""}"><span class="n">${x.me ? platz() : r.indexOf(x) + 1}</span><span class="av" style="background:${AV[r.indexOf(x) % AV.length]}"></span><span class="nm">${esc(x.n)}</span><b>${fmt(x.v)}</b></div>`).join("");
-    const T = [["bj", "Blackjack", "Bank zieht bis 16", "3:2"], ["pk", "Bilderpoker", "Schlag den Kater", "bis ×5"],
+    const T = [["bj", "Blackjack", "Bank zieht bis 16", "3:2"], ["pk", "Bilderpoker", "Schlag den Croupier", "bis ×5"],
       ["rl", "Roulette", "37 Fächer, Carré &amp; Cheval", "bis ×35"], ["kf", "Kater-Feld", "Deckel umdrehen, 1–5 Kater", "bis ×100"],
       ["dc", "LUCK↑7↓ DICE", "Drüber, drunter, Leiter", "bis ×3,5"],
       ["rang", "Rangliste", "Wer liegt vorn?", `Platz ${platz()} von ${anzahl()}`]];
@@ -790,8 +790,8 @@ const Casino = (() => {
   const SPRUCH = { start: "Setz was – ich gebe.", draw: "Welche behältst du?",
     gewinnt: "Respekt. Das Haus zahlt.", verliert: "Mein Blatt. Danke sehr." };
 
-  /* ---------- Croupier mit Schnauzer, Variante zum Kater ---------- */
-  const HAUTF = "#e8b98f", HAAR = "#3b2a1c", MUETZE = "#7A0C2E";
+  /* ---------- Dealer beim Bilderpoker: Croupier mit Schnauzbart und grünem Augenschirm (Standard; ?dealer=kater für den Kater) ---------- */
+  const HAUTF = "#e8b98f", HAAR = "#3b2a1c", MUETZE = "#2f7a46";   /* grüner Croupier-Augenschirm */
   function croupier(stimmung) {
     const aug = stimmung === "win"
       ? `<path d="M-13 -4 q4.5 -5 9 0" stroke="${HAAR}" stroke-width="2.6" fill="none" stroke-linecap="round"/>
@@ -818,9 +818,10 @@ const Casino = (() => {
         <ellipse cx="27" cy="2" rx="5" ry="7" fill="${HAUTF}" stroke="${aOL}" stroke-width="2"/>
         <ellipse rx="26" ry="29" fill="${HAUTF}" stroke="${aOL}" stroke-width="2.4"/>
         <path d="M-26 -4 q6 -12 26 -12 q20 0 26 12 q-10 -4 -26 -4 q-16 0 -26 4Z" fill="${HAAR}"/>
-        <path d="M-27 -14 q10 -18 27 -18 q17 0 27 18 q-14 -8 -27 -8 q-13 0 -27 8Z" fill="${MUETZE}" stroke="${aOL}" stroke-width="2.2" stroke-linejoin="round"/>
-        <path d="M-30 -14 q-10 2 -12 8 q16 2 26 -4Z" fill="${MUETZE}" stroke="${aOL}" stroke-width="2.2" stroke-linejoin="round"/>
-        <path d="M-27 -14 q27 -9 54 0" fill="none" stroke="${aGD}" stroke-width="3"/>
+        <path d="M-26 -12 q26 -26 52 0" fill="${HAAR}"/>
+        <path d="M-27 -15 q27 -7 54 0 l0 6 q-27 -7 -54 0Z" fill="${MUETZE}" stroke="${aOL}" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M-30 -10 q30 -8 60 0 l6 9 q-36 -9 -72 0Z" fill="${MUETZE}" fill-opacity=".82" stroke="${aOL}" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M-26 -5 q26 -7 52 0" fill="none" stroke="#bfe3c4" stroke-opacity=".5" stroke-width="1.4"/>
         ${aug}
         <ellipse cy="6" rx="4.6" ry="3.6" fill="${HAUTF}" stroke="${aOL}" stroke-width="1.6"/>
         <path d="M0 10 q-5 -3 -11 1 q-4 3 -2 5 q6 3 13 -3Z" fill="${HAAR}"/>
@@ -833,7 +834,7 @@ const Casino = (() => {
         <ellipse rx="14" ry="10" fill="${HAUTF}" stroke="${aOL}" stroke-width="2.2"/></g>
     </svg>`;
   }
-  const DEALERWAHL = (/[?&]dealer=(kater|mann)/.exec(location.search) || [])[1] || "kater";
+  const DEALERWAHL = (/[?&]dealer=(kater|mann)/.exec(location.search) || [])[1] || "mann";
   const gibDealer = (st) => (DEALERWAHL === "mann" ? croupier(st) : dealer(st));
   const DNAME = DEALERWAHL === "mann" ? "Croupier" : "Kater";
 
