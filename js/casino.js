@@ -9,7 +9,26 @@ const BETA = /betaveraion/i.test(location.pathname) || /[?&]beta\b/.test(locatio
 const Casino = (() => {
   const ENDE = new Date("2027-01-20T23:00:00+01:00");
   const WERT = { 0: 250, 1: 10, 2: 25, 3: 50, 4: 100 };
-  const FARBE = { 10: "#3f6b4f", 25: "#243B53", 50: "#B00020", 100: "#5b2a5e", 250: "#C8A951" };
+  /* Chipfarben = Farben der Abzeichen-Stufen (grün, blau, rot, lila, gold) */
+  const FARBE = { 10: "#7bc86c", 25: "#4f7fe0", 50: "#ef6b5b", 100: "#8a6cf0", 250: "#f6c344" };
+  const CNEU = { "#C8A951": "#f6c344", "#B00020": "#ef6b5b", "#243B53": "#4f7fe0", "#5b2a5e": "#8a6cf0", "#3f6b4f": "#7bc86c", "#2f6b4f": "#7bc86c", "#C01028": "#ef6b5b" };
+  const CDUNKEL = { "#f6c344": "#b8890f", "#7bc86c": "#3f8a35", "#4f7fe0": "#2c4fa8", "#ef6b5b": "#b8392c", "#8a6cf0": "#5a3cc0" };
+  /* Casino-Chip im Look der Abzeichen: Stufenfarbe mit dunklem Rand, helle Randstriche, in der Mitte eine cremefarbene
+     Scheibe mit Ring, Rauten und dem Wert (Gold: dunkle Mitte). Ohne Wert: nur das Muster. */
+  const chipInner = (c, wert) => {
+    c = CNEU[c] || c;
+    const gold = c === "#f6c344", mid = gold ? "#1f2a44" : "#EFE3C1", tx = gold ? "#f6c344" : "#1f2a44";
+    const t = wert === undefined || wert === null || wert === "" ? "" : String(wert), fs = t.length <= 2 ? 28 : t.length === 3 ? 21 : 16;
+    const raute = [45, 135, 225, 315].map((a) => `<path d="M0 -4.2 L2.6 0 L0 4.2 L-2.6 0Z" fill="${gold ? "#f6c344" : c}" stroke="#1f2a44" stroke-width=".9" transform="rotate(${a}) translate(0 -21)"/>`).join("");
+    return `<circle r="48" fill="${c}" stroke="#1f2a44" stroke-width="3"/>
+      <circle r="43" fill="none" stroke="#fff8e6" stroke-width="7.5" pathLength="32" stroke-dasharray="1.9 2.1" opacity=".97"/>
+      <circle r="37" fill="none" stroke="${CDUNKEL[c] || "#1f2a44"}" stroke-width="2.6"/>
+      <circle r="31" fill="${mid}" stroke="#1f2a44" stroke-width="2.4"/>
+      <circle r="26" fill="none" stroke="${gold ? "#f6c344" : c}" stroke-width="1.6" pathLength="40" stroke-dasharray="1.2 1.8"/>${raute}
+      ${t ? `<text y="1.5" text-anchor="middle" dominant-baseline="central" font-family="Dela Gothic One, Arial Black, sans-serif" font-size="${fs}" fill="${tx}">${t}</text>` : `<circle r="8" fill="${gold ? "#f6c344" : c}" stroke="#1f2a44" stroke-width="1.6"/>`}
+      <path d="M-33 -24 A41 41 0 0 1 -8 -40" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".38"/>`;
+  };
+  const ch = (c, wert, cls = "") => `<svg class="chp${cls ? " " + cls : ""}" viewBox="-50 -50 100 100" aria-hidden="true">${chipInner(c, wert)}</svg>`;
   const KEY = "exmaCasino";
   const ROT = new Set([1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36]);
   const KESSEL = [0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10, 5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26];
@@ -157,11 +176,8 @@ const Casino = (() => {
     <span style="display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);width:${sz}px;height:${sz}px;
     border-radius:${Math.round(sz * .2)}px;background:linear-gradient(145deg,#fffaf0,#EFE3C1);padding:${Math.round(sz * .13)}px;
     box-sizing:border-box;box-shadow:0 10px 22px rgba(0,0,0,.55)">${oP(v)}</span></span>`;
-  const oC = (c, x, y, sz, z, d) => `<span class="obj chip" style="left:${x}px;top:${y}px;width:${sz}px;height:${sz}px;border-radius:50%;
-    animation-delay:${d || 0}ms;
-    border:2px solid #C8A951;box-sizing:border-box;z-index:${z || 2};
-    background:radial-gradient(circle at 35% 28%,rgba(255,255,255,.4),rgba(255,255,255,0) 52%),${c};
-    box-shadow:inset 0 0 0 ${Math.max(3, Math.round(sz / 11))}px rgba(239,227,193,.22),0 8px 16px rgba(0,0,0,.5)"></span>`;
+  const oC = (c, x, y, sz, z, d) => `<span class="obj chip" style="left:${x}px;top:${y}px;width:${sz}px;height:${sz}px;padding:0;border:0;background:none;border-radius:0;
+    animation-delay:${d || 0}ms;z-index:${z || 2};filter:drop-shadow(0 7px 8px rgba(0,0,0,.5))">${ch(c)}</span>`;
   const oStack = (c, x, y, n, sz, d0) => Array.from({ length: n }, (_, i) => oC(c, x, y - i * 7, sz, 2 + i, (d0 || 0) + i * 90)).join("");
   const oIk = (k, x, y, rot, sz) => `<span class="obj" style="left:${x}px;top:${y}px;transform:rotate(${rot}deg);width:${sz}px;height:${sz}px;
     filter:drop-shadow(0 8px 16px rgba(0,0,0,.55))">${IK[k]().replace('class="cs-ic"', `style="width:${sz}px;height:${sz}px"`)}</span>`;
@@ -277,7 +293,7 @@ const Casino = (() => {
     color:${red ? "#C01028" : "#243B53"}">${red ? "♥" : "♠"}</span>`;
   const miniWrf = (x, y, rot) => `<span class="mw" style="left:${x}px;top:${y}px;transform:translate(-50%,-50%) rotate(${rot}deg)">
     <i></i><i></i><i></i></span>`;
-  const miniChip = (c, x, y, sz) => `<span class="mc" style="left:${x}px;top:${y}px;width:${sz}px;height:${sz}px;background:${c}"></span>`;
+  const miniChip = (c, x, y, sz) => `<span class="mc" style="left:${x}px;top:${y}px;width:${sz}px;height:${sz}px">${ch(c)}</span>`;
   const miniRad = (x, y, sz) => `<span class="mr" style="left:${x}px;top:${y}px;width:${sz}px;height:${sz}px">${wheel(null, false)}</span>`;
   const miniDeckel = (x, y) => `<span class="md" style="left:${x}px;top:${y}px"><i></i><i></i><i></i><i></i></span>`;
   const ZEUG = {
@@ -300,9 +316,7 @@ const Casino = (() => {
   };
   const aChip = (x, y, c, rr) => {
     rr = rr || 7;
-    return `<g transform="translate(${x} ${y})"><circle r="${rr}" fill="${c}" stroke="${aOL}" stroke-width="1.1"/>
-      <circle r="${rr - 2.2}" fill="none" stroke="${aCR}" stroke-width="1.8" stroke-dasharray="2.4 2.6" opacity=".9"/>
-      <circle r="${rr - 4.4}" fill="${aCR}" opacity=".9"/></g>`;
+    return `<g transform="translate(${x} ${y}) scale(${(rr / 48).toFixed(4)})">${chipInner(c)}</g>`;
   };
   const aWuerfel = (x, y, rot, pips, sz) => {
     const P = { 1: [[0, 0]], 2: [[-.26, -.26], [.26, .26]], 3: [[-.27, -.27], [0, 0], [.27, .27]],
@@ -486,7 +500,7 @@ const Casino = (() => {
       <div class="cs-hero">
         <span><span class="cs-kick">DEIN GUTHABEN</span><b class="cs-num">${fmt(S.chips)}</b>
           <span class="cs-dim" style="display:block;margin-top:4px;font-size:11px">Platz ${platz()} von ${anzahl()} \u00b7 ${vorbei() ? "Spielschluss" : "noch " + Math.max(0, Math.ceil((ENDE - now()) / 864e5)) + " Tage"}</span></span>
-        <span class="cs-stack"><i style="background:#C8A951"></i><i style="background:#5b2a5e"></i><i style="background:#B00020"></i></span>
+        <span class="cs-stack"><i>${ch(FARBE[250])}</i><i>${ch(FARBE[100])}</i><i>${ch(FARBE[50])}</i></span>
       </div>
       <div class="cs-h2row"><b>Die Tische</b><span>Einsatz ab 10 Chips</span></div>
       ${TL === "3" ? saal() : `<div class="cs-tbs ${TL === "2" ? "zwei" : "eins"}">${T.map(TL === "2" ? tischRund : tischLang).join("")}</div>`}
@@ -522,7 +536,7 @@ const Casino = (() => {
   /* ---------- Einsatz ---------- */
   function setz(lock, label = "Einsatz") {
     return `<div class="cs-glass cs-bet"><div class="cs-bet-top"><span class="cs-dim">${label}</span><b id="csBet">${fmt(bet)}</b></div>
-      <div class="cs-chips">${[10, 25, 50, 100, 250].map((v) => `<button type="button" class="cs-chip" data-add="${v}" style="--c:${FARBE[v]}" ${lock ? "disabled" : ""}>${v}</button>`).join("")}</div>
+      <div class="cs-chips">${[10, 25, 50, 100, 250].map((v) => `<button type="button" class="cs-chip" data-add="${v}" aria-label="${v} Chips" ${lock ? "disabled" : ""}>${ch(FARBE[v], v)}</button>`).join("")}</div>
       <div class="cs-row"><button type="button" class="cs-btn" data-bet="0" ${lock ? "disabled" : ""}>Neu</button><button type="button" class="cs-btn" data-bet="h" ${lock ? "disabled" : ""}>Hälfte</button><button type="button" class="cs-btn" data-bet="a" ${lock ? "disabled" : ""}>Alles</button></div></div>`;
   }
   function wireSetz(max = () => S.chips) {
@@ -544,7 +558,7 @@ const Casino = (() => {
   const BJ_T = 430;                    /* Abstand zwischen zwei Karten */
   /* Nach dem Geben/Tauschen zum Tisch hochscrollen, damit man die Karten fliegen sieht (der Knopf liegt weiter unten) */
   const nachOben = () => { const d = $("detail"); if (d && d.scrollTop > 0) d.scrollTo({ top: 0, behavior: "smooth" }); };
-  function reset() { clearTimeout(bjTimer); bjPlan = null; busy = false; bj = null; pk = null; rl = { sel: [], outs: [], last: null, rot: 0 }; kf = null; dc = { sel: [], w: [3, 4], pot: 0, stufe: 0 }; }
+  function reset() { clearTimeout(bjTimer); bjPlan = null; busy = false; bj = null; pk = null; rl = { bets: {}, hist: [], wert: 10, last: null, rot: 0, recent: [], gew: null }; kf = null; dc = { sel: [], w: [3, 4], pot: 0, stufe: 0 }; }
   const bjCard = () => ({ r: rnd(13), s: rnd(4) });
   function bjVal(h) { let t = 0, a = 0; for (const c of h) { if (c.r === 12) { t += 11; a++; } else t += c.r >= 8 ? 10 : c.r + 2; } while (t > 21 && a) { t -= 10; a--; } return t; }
 
@@ -557,15 +571,15 @@ const Casino = (() => {
   /* Chipstapel für einen Betrag (größte Chips unten, höchstens 7 sichtbar) */
   function bjStapel(n, cls = "", d = 0) {
     if (!n) return "";
-    const ch = []; let r = n;
-    for (const v of [250, 100, 50, 25, 10]) while (r >= v && ch.length < 7) { ch.push(v); r -= v; }
-    if (!ch.length) ch.push(10);
-    return `<span class="bj-st ${cls}" style="--d:${d}ms">${ch.map((v, i) => `<i style="--c:${FARBE[v]};bottom:${i * 4}px"></i>`).join("")}<b>${fmt(n)}</b></span>`;
+    const stk = []; let r = n;
+    for (const v of [250, 100, 50, 25, 10]) while (r >= v && stk.length < 7) { stk.push(v); r -= v; }
+    if (!stk.length) stk.push(10);
+    return `<span class="bj-st ${cls}" style="--d:${d}ms">${stk.map((v, i) => `<i style="bottom:${i * 4}px">${ch(FARBE[v])}</i>`).join("")}<b>${fmt(n)}</b></span>`;
   }
   /* Der Filz als Zeichnung (360 × 430): Tischform mit Polsterkante, Kartenfelder, Schriftbögen, Einsatzkreis */
   function bjFilz() {
     const tisch = "M6 6 H354 V160 C354 320 262 424 180 424 C98 424 6 320 6 160 Z";
-    const rack = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => `<rect x="${118 + i * 16}" y="10" width="12" height="16" rx="3" fill="${["#C8A951", "#B00020", "#243B53", "#5b2a5e", "#3f6b4f", "#C8A951", "#B00020", "#243B53"][i]}" stroke="#0b0f16" stroke-width="1"/>`).join("");
+    const rack = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => `<rect x="${118 + i * 16}" y="10" width="12" height="16" rx="3" fill="${["#f6c344", "#ef6b5b", "#4f7fe0", "#8a6cf0", "#7bc86c", "#f6c344", "#ef6b5b", "#4f7fe0"][i]}" stroke="#0b0f16" stroke-width="1"/>`).join("");
     return `<svg class="bj-filz" viewBox="0 0 360 430" aria-hidden="true">
       <defs>
         <radialGradient id="bjF" cx="50%" cy="40%" r="72%"><stop offset="0" stop-color="#9a2342"/><stop offset=".55" stop-color="#7A0C2E"/><stop offset="1" stop-color="#4e0820"/></radialGradient>
@@ -967,52 +981,86 @@ const Casino = (() => {
     }
   }
 
-  /* Roulette: Chips auf beliebig viele Felder setzen – jede Zahl (Plein, zahlt 35:1) und jedes Außenfeld.
-     Der Einsatz gilt je Feld. Das Rad dreht 3 Sekunden, das Fach oben leuchtet beim Vorbeilaufen auf, danach sofort das Ergebnis. */
+  /* Roulette wie am echten Tisch (hochkant): oben das Rad, daneben die Zahl groß, darunter der Tisch mit Null oben, 3 × 12 Zahlen,
+     links die einfachen Chancen und Dutzende, unten die drei Spalten (2:1). Du wählst einen Chip-Wert, jeder Tipp aufs Feld legt
+     diesen Chip dort ab (Betrag steht auf dem Feld). Gewinn je Feld: Einsatz × (Quote + 1) × 1,1; bei 0 bekommen Außenfelder den Einsatz zurück. */
   const OUT = [["Rot", (z) => ROT.has(z), 1], ["Schwarz", (z) => z && !ROT.has(z), 1], ["Gerade", (z) => z && z % 2 === 0, 1], ["Ungerade", (z) => z % 2 === 1, 1], ["1–18", (z) => z >= 1 && z <= 18, 1], ["19–36", (z) => z >= 19, 1],
-    ["1–12", (z) => z >= 1 && z <= 12, 2], ["13–24", (z) => z >= 13 && z <= 24, 2], ["25–36", (z) => z >= 25, 2]];
+    ["1–12", (z) => z >= 1 && z <= 12, 2], ["13–24", (z) => z >= 13 && z <= 24, 2], ["25–36", (z) => z >= 25, 2],
+    ["2:1", (z) => z % 3 === 1, 2], ["2:1", (z) => z > 0 && z % 3 === 2, 2], ["2:1", (z) => z > 0 && z % 3 === 0, 2]];
+  const RL_RAND = [[4, 0], [2, 1], [0, 2], [1, 3], [3, 4], [5, 5]];            /* [Wett-Nr., Position von oben] */
+  const rlK = (z) => (z === 0 ? "g" : ROT.has(z) ? "r" : "s");
+  const rlName = (z) => (z === 0 ? "Null" : ROT.has(z) ? "Rot" : "Schwarz");
+  const rlSumme = () => Object.values(rl.bets).reduce((a, b) => a + b, 0);
+  function rlMarke(k) {
+    const a = rl.bets[k]; if (!a) return "";
+    const v = [250, 100, 50, 25, 10].find((x) => a >= x) || 10;
+    const t = a >= 1000 ? (a / 1000).toFixed(a % 1000 ? 1 : 0).replace(".", ",") + "k" : a;
+    return `<span class="rl-m${v === 250 ? " gd" : ""}${String(t).length >= 4 ? " w4" : String(t).length === 3 ? " w3" : ""}">${ch(FARBE[v])}<b>${t}</b></span>`;
+  }
   function rRl() {
-    const n = rl.sel.length + rl.outs.length;
-    const num = (z) => `<button type="button" class="${z === 0 ? "z" : ROT.has(z) ? "r" : "s"}${rl.sel.includes(z) ? " sel" : ""}${rl.last === z ? " last" : ""}" data-z="${z}">${z}</button>`;
+    const sum = rlSumme(), dis = busy ? "disabled" : "";
+    const feld = (k, cls, area, label) => `<button type="button" class="rl-f ${cls}${rl.bets[k] ? " has" : ""}${rl.gew && rl.gew.includes(k) ? " win" : ""}" data-k="${k}" style="grid-area:${area}" ${dis}>${label}${rlMarke(k)}</button>`;
+    let tisch = feld("z0", "g", "1 / 3 / 2 / 6", "<span>0</span>");
+    for (let z = 1; z <= 36; z++) tisch += feld("z" + z, rlK(z) + (rl.last === z ? " last" : ""), `${2 + Math.floor((z - 1) / 3)} / ${3 + (z - 1) % 3} / span 1 / span 1`, `<span>${z}</span>`);
+    RL_RAND.forEach(([o, pos]) => { tisch += feld("o" + o, "ro " + (o === 0 ? "r" : o === 1 ? "s" : ""), `${2 + pos * 2} / 1 / span 2 / span 1`, `<span class="v">${OUT[o][0]}</span>`); });
+    [6, 7, 8].forEach((o, i) => { tisch += feld("o" + o, "ro dz", `${2 + i * 4} / 2 / span 4 / span 1`, `<span class="v">${OUT[o][0]}</span>`); });
+    [9, 10, 11].forEach((o, i) => { tisch += feld("o" + o, "ro sp", `14 / ${3 + i} / span 1 / span 1`, `<span>2:1</span>`); });
+    const letzt = rl.last, kl = letzt === null ? "n" : rlK(letzt);
+    const stat = sum ? `Auf dem Tisch: ${fmt(sum)} · Chip-Wert ${rl.wert}` : `Chip-Wert ${rl.wert} wählen, dann Felder antippen`;
     shell("Roulette", `
-      <div class="cs-wheel">${wheel().replace("<svg", `<svg id="rlW" style="transform:rotate(${rl.rot}deg)"`)}</div>
-      ${msg()}
-      <p class="cs-val">${n ? `${n} ${n === 1 ? "Feld" : "Felder"} gesetzt · zusammen ${fmt(n * bet)}` : "Chips auf Zahlen und Felder setzen"}</p>
-      <div class="cs-out">${OUT.map(([t], i) => `<button type="button" data-o="${i}" class="${rl.outs.includes(i) ? "sel" : ""}">${t}</button>`).join("")}</div>
-      <div class="cs-rl">${num(0)}${Array.from({ length: 36 }, (_, i) => num(i + 1)).join("")}</div>
-      ${setz(busy, n > 1 ? `Einsatz je Feld (${n} Felder)` : "Einsatz")}
-      <div class="cs-row"><button type="button" class="cs-btn" id="rlClr" ${busy || !n ? "disabled" : ""}>Abräumen</button><button type="button" class="cs-go" id="rlGo" style="flex:2" ${busy ? "disabled" : ""}>Drehen</button></div>`);
-    document.querySelectorAll("[data-z]").forEach((b) => b.addEventListener("click", () => { if (busy) return; const z = +b.dataset.z; rl.sel = rl.sel.includes(z) ? rl.sel.filter((x) => x !== z) : [...rl.sel, z]; say(""); rRl(); }));
-    document.querySelectorAll("[data-o]").forEach((b) => b.addEventListener("click", () => { if (busy) return; const o = +b.dataset.o; rl.outs = rl.outs.includes(o) ? rl.outs.filter((x) => x !== o) : [...rl.outs, o]; say(""); rRl(); }));
-    wireSetz();
-    $("rlClr").onclick = () => { rl.sel = []; rl.outs = []; say(""); rRl(); };
+      <div class="rl-top">
+        <div class="rl-wheel">${wheel().replace("<svg", `<svg id="rlW" style="transform:rotate(${rl.rot}deg)"`)}<i class="rl-ball"></i><i class="rl-ptr"></i></div>
+        <div class="rl-zahl"><div class="rl-big ${kl}" id="rlBig"><b id="rlN">${letzt === null ? "–" : letzt}</b></div><span class="rl-fn" id="rlF">${letzt === null ? "Setz deine Chips" : rlName(letzt)}</span>
+          <span class="rl-hist">${rl.recent.map((z) => `<i class="${rlK(z)}">${z}</i>`).join("")}</span></div>
+      </div>
+      <p class="cs-msg rl-msg ${tipCls}" id="csMsg">${tip || stat}</p>
+      <div class="rl-tisch">${tisch}</div>
+      <div class="rl-chips">${[10, 25, 50, 100, 250].map((v) => `<button type="button" class="cs-chip${rl.wert === v ? " on" : ""}" data-w="${v}" aria-label="Chip-Wert ${v}" ${dis}>${ch(FARBE[v], v)}</button>`).join("")}</div>
+      <div class="cs-row"><button type="button" class="cs-btn" id="rlUndo" ${busy || !rl.hist.length ? "disabled" : ""}>↶ Zurück</button><button type="button" class="cs-btn" id="rlClr" ${busy || !sum ? "disabled" : ""}>Abräumen</button><button type="button" class="cs-go" id="rlGo" style="flex:1.6" ${busy ? "disabled" : ""}>Drehen</button></div>`);
+    document.querySelectorAll("[data-k]").forEach((b) => b.addEventListener("click", () => {
+      if (busy) return;
+      if (rlSumme() + rl.wert > S.chips) { say("So viele Chips hast du nicht.", "lose"); return rRl(); }
+      const k = b.dataset.k; rl.bets[k] = (rl.bets[k] || 0) + rl.wert; rl.hist.push([k, rl.wert]); rl.gew = null; say(""); rRl();
+    }));
+    document.querySelectorAll("[data-w]").forEach((b) => b.addEventListener("click", () => { if (busy) return; rl.wert = +b.dataset.w; say(""); rRl(); }));
+    $("rlUndo").onclick = () => { const l = rl.hist.pop(); if (l) { rl.bets[l[0]] -= l[1]; if (rl.bets[l[0]] <= 0) delete rl.bets[l[0]]; } say(""); rRl(); };
+    $("rlClr").onclick = () => { rl.bets = {}; rl.hist = []; rl.gew = null; say(""); rRl(); };
     $("rlGo").onclick = () => {
       if (busy) return;
-      if (!n) { say("Erst setzen: Zahl oder Feld antippen.", "lose"); return rRl(); }
-      const b = bet;
-      if (!nimm(b * n)) return rRl();
-      const z = rnd(37), i = KESSEL.indexOf(z); busy = true; say("");
+      const einsatz = rlSumme();
+      if (!einsatz) { say("Erst Chips auf den Tisch legen.", "lose"); return rRl(); }
+      if (!nimm(einsatz)) return rRl();
+      const bets = { ...rl.bets };
+      const z = rnd(37), i = KESSEL.indexOf(z); busy = true; say(""); rl.gew = null;
       const von = rl.rot, bis = rl.rot - (rl.rot % 360) + 360 * 5 - i * 360 / 37;
       rRl();
-      const svg = $("rlW"), segs = svg ? [...svg.querySelectorAll("path")].slice(0, 37) : [];
+      const svg = $("rlW"), segs = svg ? [...svg.querySelectorAll("path")].slice(0, 37) : [], big = $("rlBig"), nEl = $("rlN"), fEl = $("rlF");
       svg.style.transition = "none";
-      document.querySelectorAll("#rlGo,#rlClr,[data-z],[data-o],.cs-chip,[data-bet]").forEach((x) => (x.disabled = true));
       let oben = -1; const t0 = performance.now(), T = 3000;
       const schritt = (t) => {
         const p = Math.min(1, (t - t0) / T), e = 1 - Math.pow(1 - p, 3), r = von + (bis - von) * e;
         svg.style.transform = `rotate(${r}deg)`;
         const k = Math.round((((-r) % 360) + 360) % 360 / (360 / 37)) % 37;
-        if (k !== oben) { if (segs[oben]) segs[oben].classList.remove("hl"); oben = k; if (segs[k]) segs[k].classList.add("hl"); }
+        if (k !== oben) {
+          if (segs[oben]) segs[oben].classList.remove("hl"); oben = k; if (segs[k]) segs[k].classList.add("hl");
+          const zz = KESSEL[k]; nEl.textContent = zz; big.className = "rl-big " + rlK(zz); fEl.textContent = rlName(zz);
+        }
         if (p < 1) return requestAnimationFrame(schritt);
-        rl.rot = bis; busy = false; rl.last = z;
-        /* Auswertung je Feld: Gewinn = Einsatz × (Quote + 1) × 1,1. Bei 0 bekommen Außenfelder den Einsatz zurück. */
-        let zurueck = 0;
-        rl.sel.forEach((x) => { if (x === z) zurueck += Math.floor(b * 36 * 1.1 * (z === 0 ? 37 / 36 : 1)); });
-        rl.outs.forEach((o) => { if (OUT[o][1](z)) zurueck += Math.floor(b * (OUT[o][2] + 1) * 1.1); else if (z === 0) zurueck += b; });
-        const netto = zurueck - b * n, farbe = z === 0 ? "Grün" : ROT.has(z) ? "Rot" : "Schwarz";
+        rl.rot = bis; busy = false; rl.last = z; rl.recent = [z, ...rl.recent].slice(0, 8);
+        /* Auswertung je Feld */
+        let zurueck = 0; const gew = [];
+        for (const [k2, a] of Object.entries(bets)) {
+          let x = 0;
+          if (k2[0] === "z") { if (+k2.slice(1) === z) x = Math.floor(a * 36 * 1.1 * (z === 0 ? 37 / 36 : 1)); }
+          else { const o = OUT[+k2.slice(1)]; if (o[1](z)) x = Math.floor(a * (o[2] + 1) * 1.1); else if (z === 0) x = a; }
+          if (x > a || (x && k2[0] === "z")) gew.push(k2);
+          zurueck += x;
+        }
+        rl.gew = gew;
+        const netto = zurueck - einsatz, farbe = rlName(z);
         if (zurueck) chips(zurueck);
         say(netto > 0 ? `${z} · ${farbe} – gewonnen! +${fmt(netto)}` : netto === 0 ? `${z} · ${farbe} – Einsatz zurück.` : zurueck ? `${z} · ${farbe} – ${fmt(zurueck)} zurück (−${fmt(-netto)})` : `${z} · ${farbe} – leider nicht.`, netto > 0 ? "win" : netto < 0 ? "lose" : "");
-        rRl();
+        if (view === "rl" && $("detail").classList.contains("casino-page")) rRl();
       };
       requestAnimationFrame(schritt);
     };

@@ -388,3 +388,11 @@ Eigene Nachrichten mit Datum: scripts/nachrichten.mjs.
 - Rekorde: Bei langen Namen wird in der Allzeit-Zeile der Name gekürzt, nicht der Wert (vorher stand dort bei 129 Becher nur „· …“).
   Werte in den Platz-1-Kacheln (z. B. „1.495,90 Pkt.“) werden bei Bedarf kleiner gesetzt statt abgeschnitten.
 - GitHub › Actions › „Prüfung“ zeigt zusätzlich Lose pro Türchen (geöffnet·Extra-Los), die Beerpong-Top 5 und die Größe der Bestenlisten.
+
+=== Version 219 – Casino: neue Chips, neues Roulette, alle Tische ohne Scrollen ===
+- Chips neu (js/casino.js, chipInner/ch): Farben der Abzeichen-Stufen (grün 10, blau 25, rot 50, lila 100, gold 250), dunkler Rand, helle Randstriche,
+  in der Mitte eine cremefarbene Scheibe mit Ring, Rauten und dem Wert. Gilt für Einsatzknöpfe, Blackjack-Stapel, Guthaben und Lobby.
+- Roulette neu: Rad oben, daneben die gefallene Zahl groß (beim Drehen läuft sie mit), darunter ein hochkanter Tisch mit 0, 3 × 12 Zahlen,
+  Dutzenden, Rot/Schwarz, Gerade/Ungerade, 1–18/19–36 und den drei Spalten (2:1). Chip-Wert wählen, Felder antippen, der Einsatz steht auf dem Feld.
+  „Zurück“ nimmt den letzten Chip weg, „Abräumen“ alles. Quoten unverändert (jeder Gewinn ×1,1, bei 0 gibt es Außenfeld-Einsätze zurück); neu sind nur die Spalten-Wetten (wie Dutzende).
+- Alle Tische passen auch auf 375 × 667 ohne Scrollen (Poker, Roulette, Diamantenfeld).
