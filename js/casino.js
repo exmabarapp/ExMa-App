@@ -463,7 +463,7 @@ const Casino = (() => {
     if (me >= 5) zeig.push(r[me]);
     const rows = zeig.map((x) => `<div class="${x.me ? "me" : ""}"><span class="n">${x.me ? platz() : r.indexOf(x) + 1}</span><span class="av" style="background:${AV[r.indexOf(x) % AV.length]}"></span><span class="nm">${esc(x.n)}</span><b>${fmt(x.v)}</b></div>`).join("");
     const T = [["bj", "Blackjack", "Bank zieht bis 16", "3:2"], ["pk", "Bilderpoker", "Schlag den Croupier", "bis ×5"],
-      ["rl", "Roulette", "37 Fächer, Carré &amp; Cheval", "bis ×35"], ["kf", "Diamantenfeld", "Diamanten finden, 1–5 Bomben", "bis ×20"],
+      ["rl", "Roulette", "37 Fächer, Carré &amp; Cheval", "bis ×35"], ["kf", "Diamantenfeld", "Diamanten finden, 1–5 Bomben", "bis ×100"],
       ["dc", "LUCK↑7↓ DICE", "Drüber, drunter, Leiter", "bis ×3,5"],
       ["rang", "Rangliste", "Wer liegt vorn?", `Platz ${platz()} von ${anzahl()}`]];
     const ende = vorbei() ? endeKarte(r, me) : "";
@@ -1002,10 +1002,10 @@ const Casino = (() => {
     };
   }
 
-  /* Diamantenfeld: 25 Felder, 1–5 Bomben. Faktor = 0,97 × faire Quote (Haus leicht vorn), bei ×20 wird automatisch ausgezahlt. */
+  /* Diamantenfeld: 25 Felder, 1–5 Bomben. Quote steigt flacher: 0,97 × (faire Quote)^0,7, bei ×100 wird automatisch ausgezahlt. */
   const KF_DIA = `<svg viewBox="-8 -8 16 16" width="26" height="26" aria-hidden="true"><path d="M-6 -3 L-3 -6 H3 L6 -3 L0 6Z" fill="#2fbf71" stroke="#0f5132" stroke-width="1"/><path d="M-6 -3 H6 M-3 -6 L-1.5 -3 L0 6 L1.5 -3 L3 -6" fill="none" stroke="#c9f7dc" stroke-width=".7"/></svg>`, KF_BOM = `<svg viewBox="-8 -9 16 16" width="26" height="26" aria-hidden="true"><circle cy="1.2" r="4.6" fill="#15171c"/><rect x="-1.6" y="-5.4" width="3.2" height="2.6" rx=".6" fill="#3a3f4a"/><path d="M0 -5.4 q1.5-2.2 3.4-1.6" fill="none" stroke="#C8A951" stroke-width=".9"/><circle cx="3.8" cy="-7.2" r="1.1" fill="#f28c28"/><circle cx="-1.6" cy="-.4" r="1.1" fill="#fff" opacity=".5"/></svg>`;
   const binom = (n, k) => { let r = 1; for (let i = 0; i < k; i++) r = r * (n - i) / (i + 1); return r; };
-  const kfMult = (k, m) => (k ? Math.min(20, .97 * binom(25, k) / binom(25 - m, k)) : 0);
+  const kfMult = (k, m) => (k ? Math.min(100, .97 * Math.pow(binom(25, k) / binom(25 - m, k), .7)) : 0);
   function rKf() {
     const n = kf ? kf.n : (rKf.n || 3), play = kf && !kf.done, k = kf ? kf.open.length : 0;
     const m = kf ? kfMult(k, n) : 0, next = kfMult(k + 1, n);
@@ -1026,7 +1026,7 @@ const Casino = (() => {
         const i = +b.dataset.f;
         if (kf.kat.includes(i)) { kf.done = true; say("Bombe! Einsatz weg.", "lose"); return rKf(); }
         kf.open.push(i); const mm = kfMult(kf.open.length, kf.n);
-        if (mm >= 20 || kf.open.length === 25 - kf.n) return kfCash();
+        if (mm >= 100 || kf.open.length === 25 - kf.n) return kfCash();
         rKf();
       }));
       $("kfCash").onclick = () => { if (kf.open.length) kfCash(); };
@@ -1040,7 +1040,7 @@ const Casino = (() => {
       };
     }
   }
-  function kfCash() { const m = kfMult(kf.open.length, kf.n); chips(kf.bet * m); kf.done = true; kf.cash = true; say(`Mitgenommen: +${fmt(kf.bet * m - kf.bet)}${m >= 20 ? " (×20 erreicht)" : ""}`, "win"); rKf(); }
+  function kfCash() { const m = kfMult(kf.open.length, kf.n); chips(kf.bet * m); kf.done = true; kf.cash = true; say(`Mitgenommen: +${fmt(kf.bet * m - kf.bet)}${m >= 100 ? " (×100 erreicht)" : ""}`, "win"); rKf(); }
 
   /* LUCK↑7↓ DICE: Felder mehrfach setzen (Einsatz je Feld). Mit genau einem Feld gibt es nach einem Treffer die Leiter. */
   const DC = [["unter 7", (s) => s < 7, 2.65], ["über 7", (s) => s > 7, 2.65], ["2–5", (s) => s <= 5, 4], ["6–8", (s) => s >= 6 && s <= 8, 2.5], ["9–12", (s) => s >= 9, 4]];   /* ~110 %: Quote ≈ 1,1 / Wahrscheinlichkeit */
