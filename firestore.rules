@@ -73,8 +73,9 @@ service cloud.firestore {
     match /{c}/{uid} {
       allow read: if c in ['casino', 'casinoTest'];
       allow create, update: if c in ['casino', 'casinoTest'] && signedIn() && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['name', 'mat', 'chips', 'at'])
+        && request.resource.data.keys().hasOnly(['name', 'stg', 'mat', 'chips', 'at'])
         && request.resource.data.name is string && request.resource.data.name.size() >= 2 && request.resource.data.name.size() <= 16
+        && request.resource.data.get('stg', '') is string && request.resource.data.get('stg', '').size() <= 40
         && request.resource.data.mat in ['', '24', '25', '26']
         && request.resource.data.chips is int && request.resource.data.chips >= 0 && request.resource.data.chips <= 1000000
         && request.resource.data.at == request.time

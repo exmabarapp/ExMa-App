@@ -63,7 +63,7 @@ const Casino = (() => {
     if (!darfMelden() || gemeldet === S.chips) return;
     if (!sofort) { meldeT = setTimeout(() => melden(true), 20000); return; }
     try {
-      await FB.db.doc(`${col()}/${FB.user.uid}`).set({ name: S.name, mat: S.mat || "", chips: S.chips, at: FB.fv.serverTimestamp() });
+      await FB.db.doc(`${col()}/${FB.user.uid}`).set({ name: S.name, stg: S.stg || "", mat: S.mat || "", chips: S.chips, at: FB.fv.serverTimestamp() });
       gemeldet = S.chips; live.t = 0;
     } catch (e) { console.warn("Casino melden", e); }
   }
@@ -86,6 +86,7 @@ const Casino = (() => {
     all.sort((a, b) => b.v - a.v || a.at - b.at);
     return all;
   }
+  const studiengang = () => { try { const m = Advent.me(); return (m && m.stg) || ""; } catch { return ""; } };
   const vorname = () => { try { const m = Advent.me(); return (m && m.name) || ""; } catch { return ""; } };
   const anzahl = () => Math.max(live.n + (darfMelden() && gemeldet < 0 ? 1 : 0), rangliste().length);
   const platz = () => live.ok ? live.ueber + 1 : rangliste().findIndex((x) => x.me) + 1;
@@ -471,11 +472,12 @@ const Casino = (() => {
     /* Neu im Casino: Fenster mit Name und Matrikel (Felder im Stil der Adventskalender-Anmeldung) */
     const anm = S.name ? "" : `<div class="cs-pop" id="csPop"><form class="adv-form cs-anm" id="csAnmForm">
         <b>Willkommen im ExMa Royale 🎰</b>
-        <small style="margin-top:-4px">Für die Live-Rangliste brauchen wir deinen Namen und deine Matrikel.</small>
+        <small style="margin-top:-4px">Für die Live-Rangliste brauchen wir Name, Studiengang und Matrikel.</small>
         <input id="csName" maxlength="16" autocomplete="name" placeholder="Dein Name" value="${esc(vorname())}">
+        <input id="csStg" maxlength="40" placeholder="Studiengang" value="${esc(S.stg || studiengang())}">
         <div class="adv-mats">${["24", "25", "26"].map((m) => `<button type="button" data-mat="${m}" aria-pressed="${(S.mat || store.get("exmaMatrikel")) === m}">${m}er</button>`).join("")}</div>
         <button type="submit" class="adv-btn">Los geht’s</button>
-        <small>Name und Matrikel sehen andere in der Rangliste.</small></form></div>`;
+        <small>In der Rangliste sehen andere nur deinen Namen.</small></form></div>`;
     /* Nur fürs Clubteam (Team-Login): Chips zum Testen. Team steht ab dem Start ohnehin nicht in der Rangliste. */
     const teamKnopf = istTeam() && !vorbei() ? `<button type="button" class="cs-btn gd" id="csTeam1000">Team: +1.000 Chips</button>` : "";
     shell("ExMa Royale", `
@@ -499,8 +501,10 @@ const Casino = (() => {
         e.preventDefault();
         const n = $("csName").value.trim().slice(0, 16);
         if (n.length < 2) return toast("Bitte deinen Namen eintragen.");
+        const stg = $("csStg").value.trim().slice(0, 40);
+        if (stg.length < 2) return toast("Bitte deinen Studiengang eintragen.");
         if (!["24", "25", "26"].includes(mat)) return toast("Bitte deine Matrikel wählen.");
-        S.name = n; S.mat = mat; save(); gemeldet = -1; melden(true).then(() => { live.t = 0; ladeRang(); }); render();
+        S.name = n; S.stg = stg; S.mat = mat; save(); gemeldet = -1; melden(true).then(() => { live.t = 0; ladeRang(); }); render();
       });
     }
     if (BETA) wireTest();
