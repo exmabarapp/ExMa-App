@@ -663,7 +663,7 @@ const Casino = (() => {
     for (let i = n0; i < bj.d.length; i++) d[i] = flip + 520 + (i - n0) * T;
     const ende = (bj.d.length > n0 ? d[bj.d.length - 1] + T : flip + 520);
     const p = bjVal(bj.p), dw = bjVal(bj.d), bal = S.chips; bj.done = true;
-    if (dw > 21 || p > dw) { bj.erg = "win"; bj.plus = bj.bet; chips(bj.bet * 2); say(dw > 21 ? `Bank überkauft – gewonnen! +${fmt(bj.bet)}` : `Gewonnen! +${fmt(bj.bet)}`, "win"); }
+    if (dw > 21 || p > dw) { const g = Math.floor(bj.bet * 1.25); bj.erg = "win"; bj.plus = g; chips(bj.bet + g); say(dw > 21 ? `Bank überkauft – gewonnen! +${fmt(g)}` : `Gewonnen! +${fmt(g)}`, "win"); }   /* Sieg zahlt 1,25:1 → ~110 % Rückfluss */
     else if (p === dw) { bj.erg = "push"; chips(bj.bet); say("Unentschieden – Einsatz zurück."); }
     else { bj.erg = "lose"; say("Die Bank gewinnt.", "lose"); }
     bjPlan = { p: pNeu, d, flip, wert: ende, ende, bal };
@@ -671,7 +671,7 @@ const Casino = (() => {
   }
 
   /* Draw-Poker: Gewinn als Vielfaches vom Einsatz (Einsatz kommt dazu zurück) */
-  const PK = [["Fünfling", 6], ["Vierling", 5], ["Full House", 4], ["Drilling", 3], ["Zwei Paare", 2.5], ["Paar", 2]];
+  const PK = [["Fünfling", 6], ["Vierling", 4], ["Full House", 3], ["Drilling", 2], ["Zwei Paare", 1.75], ["Paar", 1.25]];   /* Ziel ~110 % Rückfluss (Simulation: ~111 %) */
   const PKKAT = [6, 5, 4, 3, 2, 1];
   function pkEval(h) {
     const z = {}; h.forEach((x) => (z[x] = (z[x] || 0) + 1));
@@ -988,7 +988,7 @@ const Casino = (() => {
         const farbe = z === 0 ? "Grün" : ROT.has(z) ? "Rot" : "Schwarz";
         /* fair: Die Null nimmt dem Spieler nichts weg – wer nicht auf 0 gesetzt hat, bekommt bei 0 den Einsatz zurück;
            wer auf eine Gruppe mit 0 gesetzt hat und trifft, bekommt den fairen Aufschlag (37/36). */
-        if (win) { const g = Math.floor(b * (win + 1) * (z === 0 ? 37 / 36 : 1)); chips(g); say(`${z} · ${farbe} – gewonnen! +${fmt(g - b)}`, "win"); }
+        if (win) { const g = Math.floor(b * (win + 1) * 1.1 * (z === 0 ? 37 / 36 : 1));   /* +10 % auf jeden Gewinn → ~110 % */ chips(g); say(`${z} · ${farbe} – gewonnen! +${fmt(g - b)}`, "win"); }
         else if (z === 0) { chips(b); say("0 · Grün – Einsatz zurück."); }
         else say(`${z} · ${farbe} – leider nicht.`, "lose");
         rRl();
@@ -998,7 +998,7 @@ const Casino = (() => {
 
   /* Kater-Feld: 25 Bierdeckel, 1–5 Kater darunter. Faktor = 0,97 × faire Quote, bei ×100 wird automatisch ausgezahlt. */
   const binom = (n, k) => { let r = 1; for (let i = 0; i < k; i++) r = r * (n - i) / (i + 1); return r; };
-  const kfMult = (k, m) => (k ? Math.min(100, binom(25, k) / binom(25 - m, k)) : 0);
+  const kfMult = (k, m) => (k ? Math.min(100, 1.1 * binom(25, k) / binom(25 - m, k)) : 0);
   function rKf() {
     const n = kf ? kf.n : (rKf.n || 3), play = kf && !kf.done, k = kf ? kf.open.length : 0;
     const m = kf ? kfMult(k, n) : 0, next = kfMult(k + 1, n);
@@ -1036,7 +1036,7 @@ const Casino = (() => {
   function kfCash() { const m = kfMult(kf.open.length, kf.n); chips(kf.bet * m); kf.done = true; kf.cash = true; say(`Mitgenommen: +${fmt(kf.bet * m - kf.bet)}${m >= 100 ? " (×100 erreicht)" : ""}`, "win"); rKf(); }
 
   /* LUCK↑7↓ DICE: Felder mehrfach setzen (Einsatz je Feld). Mit genau einem Feld gibt es nach einem Treffer die Leiter. */
-  const DC = [["unter 7", (s) => s < 7, 2.4], ["über 7", (s) => s > 7, 2.4], ["2–5", (s) => s <= 5, 3.6], ["6–8", (s) => s >= 6 && s <= 8, 2.25], ["9–12", (s) => s >= 9, 3.6]];   /* fair: Quote = 1 / Wahrscheinlichkeit */
+  const DC = [["unter 7", (s) => s < 7, 2.65], ["über 7", (s) => s > 7, 2.65], ["2–5", (s) => s <= 5, 4], ["6–8", (s) => s >= 6 && s <= 8, 2.5], ["9–12", (s) => s >= 9, 4]];   /* ~110 %: Quote ≈ 1,1 / Wahrscheinlichkeit */
   const PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
   const die = (v, roll) => `<span class="cs-die${roll ? " roll" : ""}" role="img" aria-label="${v}">${Array.from({ length: 9 }, (_, i) => `<i class="${PIPS[v].includes(i) ? "v" : ""}"></i>`).join("")}</span>`;
   function rDc(roll) {
