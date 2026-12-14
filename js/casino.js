@@ -112,6 +112,13 @@ const Casino = (() => {
   const AV = ["linear-gradient(90deg,#EFE3C1,#C8A951 40%,#B00020 80%,#7A0C2E)", "#243B53", "#7A0C2E", "#3f6b4f", "#5b2a5e", "#B00020", "#C8A951", "#243B53"];
 
   /* Kessel als Bild, Fach 0 oben */
+  /* Kugel: mode "bahn" läuft außen auf dem Rand, "fach" liegt im Fach unter dem Zeiger */
+  function rlBall(th, r) {
+    const b = $("rlBall"); if (!b) return;
+    const w = b.parentNode.offsetWidth, inner = (w - 16) / 2;
+    const rad = r === "fach" ? inner * .83 : r === "bahn" ? inner + 4 : r(inner);
+    b.style.transform = `rotate(${th}deg) translateY(${-rad}px)`;
+  }
   function wheel(cls = "") {
     const n = 37, c = 100; let p = "";
     const P = (r, a) => `${(c + r * Math.sin(a)).toFixed(1)} ${(c - r * Math.cos(a)).toFixed(1)}`;
@@ -369,7 +376,7 @@ const Casino = (() => {
       return aSvg(bube + ass);
     },
     pk: () => aSvg(`${[[30, 72, -36, 0], [45, 61, -18, 2], [60, 57, 0, 5], [75, 61, 18, 3], [90, 72, 36, 4]].map(([x, y, r, i]) =>
-        `<g transform="translate(${x} ${y}) rotate(${r})"><rect x="-13" y="-18" width="26" height="36" rx="4" fill="#EFE3C1" stroke="#1f2a44" stroke-width="1.8"/>${symBild(i, 20).replace(/style="[^"]*"/, 'x="-10" y="-11" width="20" height="20"')}</g>`).join("")}
+        `<g transform="translate(${x} ${y}) rotate(${r})"><rect x="-13" y="-18" width="26" height="36" rx="4" fill="#EFE3C1" stroke="#1f2a44" stroke-width="1.8"/>${symBild(i, 20).replace(/style="[^"]*"/, 'x="-10" y="-10" width="20" height="20"')}</g>`).join("")}
       ${aChip(44, 102, aGD, 8)}${aChip(60, 105, aRD, 8)}${aChip(76, 102, "#5b2a5e", 8)}`),
     /* Roulette: der Tisch ist das Rad */
     rl: () => aSvg(`<svg x="4" y="4" width="112" height="112" viewBox="0 0 200 200">${wheel(23, true)}</svg>
@@ -1011,7 +1018,7 @@ const Casino = (() => {
     const stat = sum ? `Auf dem Tisch: ${fmt(sum)} · Chip-Wert ${rl.wert}` : `Chip-Wert ${rl.wert} wählen, dann Felder antippen`;
     shell("Roulette", `
       <div class="rl-top">
-        <div class="rl-wheel">${wheel().replace("<svg", `<svg id="rlW" style="transform:rotate(${rl.rot}deg)"`)}<i class="rl-ball"></i><i class="rl-ptr"></i></div>
+        <div class="rl-wheel">${wheel().replace("<svg", `<svg id="rlW" style="transform:rotate(${rl.rot}deg)"`)}<i class="rl-ball" id="rlBall"></i><i class="rl-ptr"></i></div>
         <div class="rl-zahl"><div class="rl-big ${kl}" id="rlBig"><b id="rlN">${letzt === null ? "–" : letzt}</b></div><span class="rl-fn" id="rlF">${letzt === null ? "Setz deine Chips" : rlName(letzt)}</span>
           <span class="rl-hist">${rl.recent.map((z) => `<i class="${rlK(z)}">${z}</i>`).join("")}</span></div>
       </div>
@@ -1019,6 +1026,7 @@ const Casino = (() => {
       <div class="rl-tisch">${tisch}</div>
       <div class="rl-chips">${[10, 25, 50, 100, 250].map((v) => `<button type="button" class="cs-chip${rl.wert === v ? " on" : ""}" data-w="${v}" aria-label="Chip-Wert ${v}" ${dis}>${ch(FARBE[v], v)}</button>`).join("")}</div>
       <div class="cs-row"><button type="button" class="cs-btn" id="rlUndo" ${busy || !rl.hist.length ? "disabled" : ""}>↶ Zurück</button><button type="button" class="cs-btn" id="rlClr" ${busy || !sum ? "disabled" : ""}>Abräumen</button><button type="button" class="cs-go" id="rlGo" style="flex:1.6" ${busy ? "disabled" : ""}>Drehen</button></div>`);
+    rlBall(0, rl.last === null ? "bahn" : "fach");
     document.querySelectorAll("[data-k]").forEach((b) => b.addEventListener("click", () => {
       if (busy) return;
       if (rlSumme() + rl.wert > S.chips) { say("So viele Chips hast du nicht.", "lose"); return rRl(); }
@@ -1042,6 +1050,8 @@ const Casino = (() => {
       const schritt = (t) => {
         const p = Math.min(1, (t - t0) / T), e = 1 - Math.pow(1 - p, 3), r = von + (bis - von) * e;
         svg.style.transform = `rotate(${r}deg)`;
+        { const s = Math.min(1, Math.max(0, (p - .6) / .22)), sm = s * s * (3 - 2 * s), wob = p > .82 ? Math.sin((p - .82) * 46) * (1 - p) * 3.2 : 0;
+          rlBall(-1440 * Math.pow(1 - p, 2.2), (inner) => inner + 4 - (inner + 4 - inner * .83) * sm + wob); }
         const k = Math.round((((-r) % 360) + 360) % 360 / (360 / 37)) % 37;
         if (k !== oben) {
           if (segs[oben]) segs[oben].classList.remove("hl"); oben = k; if (segs[k]) segs[k].classList.add("hl");

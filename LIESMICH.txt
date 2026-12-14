@@ -403,3 +403,8 @@ Version 220
 - Diamantenfeld: Felder mit Rautenmuster, Diamanten/Bomben mit Animation, Zahlenzeile mittig
 - Würfel: Wettfelder symmetrisch (2 + 3), mehr Abstand zum Kopf
 - Lobby: Roulette „bis ×39“, Chip-Stapel mittig; Blackjack: Karten überlappen weniger
+
+Version 221
+- Lobby: Tische mittig in ihrer Spalte, gleicher Randabstand, Titel mittig unter dem Tisch
+- Poker: Symbole auf den Lobby-Karten mittig; Croupier passt jetzt komplett in die Bühne
+- Roulette: Kugel läuft außen auf dem Rand gegen die Raddrehung und fällt am Ende ins Fach

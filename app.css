@@ -3130,7 +3130,7 @@ s.abg { text-decoration-color: #ff3b3b; text-decoration-thickness: 2px; opacity:
 .cs-tb { position: relative; border: 0; background: transparent; padding: 0; cursor: pointer; color: #EFE3C1; font-family: var(--f-body); }
 .cs-tb:disabled { opacity: .45; cursor: default; }
 .cs-tb.lang { height: 134px; }
-.cs-tb.rund { height: 178px; }
+.cs-tb.rund { height: 178px; width: 158px; margin: 0 auto; }
 .cs-tb .filz { position: absolute; background: radial-gradient(ellipse at 50% 26%, #93203c, #7A0C2E 62%);
   box-shadow: inset 0 0 0 3px #C8A951, inset 0 0 26px rgba(0,0,0,.45), 0 12px 24px rgba(0,0,0,.5); }
 .cs-tb.lang .filz { left: 26px; right: 26px; top: 30px; bottom: 30px; border-radius: 999px; }
@@ -3198,7 +3198,7 @@ s.abg { text-decoration-color: #ff3b3b; text-decoration-thickness: 2px; opacity:
   background: linear-gradient(180deg, #2a1326 0%, #3d1a2c 58%, #5a2238 100%); }
 .pk-buehne .pk-lampe { position: absolute; left: 50%; top: -58px; width: 180px; height: 110px; margin-left: -90px; border-radius: 50%;
   background: radial-gradient(ellipse at 50% 0%, rgba(200,169,81,.55), rgba(200,169,81,0) 70%); }
-.pk-kater { position: absolute; left: 50%; bottom: 44px; width: 224px; height: 168px; margin-left: -112px; }
+.pk-kater { position: absolute; left: 50%; top: 8px; height: calc(100% - 8px - var(--kb, 40px)); width: auto; aspect-ratio: 4 / 3; transform: translateX(-50%); }
 .pk-buehne .pk-tresen { position: absolute; left: -6%; right: -6%; bottom: -18px; height: 58px; border-radius: 50% 50% 0 0 / 70% 70% 0 0;
   background: linear-gradient(180deg, #8d1733, #7A0C2E); box-shadow: inset 0 3px 0 #C8A951, 0 -10px 20px rgba(0,0,0,.35); }
 .pk-sprech { position: absolute; left: 8px; top: 12px; max-width: 104px; z-index: 6; padding: 6px 10px; border-radius: 12px 12px 3px 12px;
@@ -3327,7 +3327,7 @@ s.abg { text-decoration-color: #ff3b3b; text-decoration-thickness: 2px; opacity:
 .cs-spiel .pk-tab { padding: 8px 12px; gap: 2px 14px; font-size: 12px; }
 @media (max-height: 720px) {
   .cs-spiel .cs-wrap { gap: 8px; }
-  .cs-spiel .pk-buehne { height: 138px; } .cs-spiel .pk-kater { bottom: 24px; }
+  .cs-spiel .pk-buehne { height: 138px; } .cs-spiel .pk-kater { --kb: 24px; }
   .cs-spiel .cs-feld { gap: 4px; width: min(100%, 232px); margin: 0 auto; }
   .cs-spiel .cs-glass:has(.cs-anz) { display: flex; align-items: center; gap: 12px; }
   .cs-spiel .cs-glass:has(.cs-anz) p { margin: 0 !important; white-space: nowrap; }
@@ -3338,11 +3338,11 @@ s.abg { text-decoration-color: #ff3b3b; text-decoration-thickness: 2px; opacity:
 
 /* Roulette-Tisch (hochkant): Rad + große Zahl oben, Tisch mit Randfeldern, Chip-Wert unten */
 .rl-top { --rw: 116px; display: flex; align-items: center; justify-content: center; gap: 18px; margin-top: 2px; }
-.rl-wheel { position: relative; width: var(--rw); height: var(--rw); flex: none; padding: 6px; box-sizing: border-box; border-radius: 50%;
+.rl-wheel { position: relative; width: var(--rw); height: var(--rw); flex: none; padding: 8px; box-sizing: border-box; border-radius: 50%;
   background: radial-gradient(circle at 35% 25%, #9a6730, #4a2a12 72%); box-shadow: 0 0 0 2px #C8A951, 0 8px 18px rgba(0,0,0,.55), inset 0 0 0 2px rgba(0,0,0,.45); }
 .rl-wheel svg { width: 100%; height: 100%; display: block; }
 .rl-wheel path.hl { filter: brightness(2.2) drop-shadow(0 0 4px #ffd68a); }
-.rl-ball { position: absolute; left: 50%; top: calc(50% - (var(--rw) - 12px) * .415 - 4.5px); width: 9px; height: 9px; margin-left: -4.5px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #cfc9bb 70%); box-shadow: 0 1px 3px rgba(0,0,0,.8); }
+.rl-ball { position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; z-index: 3; background: radial-gradient(circle at 35% 30%, #fff, #cfc9bb 70%); box-shadow: 0 1px 3px rgba(0,0,0,.8); }
 .rl-ptr { position: absolute; left: 50%; top: -7px; margin-left: -8px; border: 8px solid transparent; border-top: 13px solid #EFE3C1; filter: drop-shadow(0 2px 2px rgba(0,0,0,.6)); }
 .rl-zahl { display: flex; flex-direction: column; align-items: center; gap: 5px; width: 150px; }
 .rl-big { width: 74px; height: 74px; border-radius: 50%; display: grid; place-items: center; box-shadow: inset 0 0 0 5px rgba(255,255,255,.13), 0 0 0 3px #C8A951, 0 0 0 5px #1f2a44, 0 8px 18px rgba(0,0,0,.5); transition: background .08s; }
