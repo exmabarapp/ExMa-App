@@ -479,7 +479,7 @@ const Casino = (() => {
     if (me >= 5) zeig.push(r[me]);
     const rows = zeig.map((x) => `<div class="${x.me ? "me" : ""}"><span class="n">${x.me ? platz() : r.indexOf(x) + 1}</span><span class="av" style="background:${AV[r.indexOf(x) % AV.length]}"></span><span class="nm">${esc(x.n)}</span><b>${fmt(x.v)}</b></div>`).join("");
     const T = [["bj", "Blackjack", "Bank zieht bis 16", "3:2"], ["pk", "Bilderpoker", "Schlag den Croupier", "bis ×5"],
-      ["rl", "Roulette", "37 Fächer, Carré &amp; Cheval", "bis ×35"], ["kf", "Diamantenfeld", "Diamanten finden, 1–5 Bomben", "bis ×100"],
+      ["rl", "Roulette", "Chips auf Zahlen &amp; Felder", "bis ×39"], ["kf", "Diamantenfeld", "Diamanten finden, 1–5 Bomben", "bis ×100"],
       ["dc", "LUCK↑7↓ DICE", "Drüber, drunter, Leiter", "bis ×4"],
       ["rang", "Rangliste", "Wer liegt vorn?", `Platz ${platz()} von ${anzahl()}`]];
     const ende = vorbei() ? endeKarte(r, me) : "";
@@ -884,7 +884,9 @@ const Casino = (() => {
         <text x="0" y="12" text-anchor="middle" font-family="Gloock, Georgia, serif" font-size="16" fill="#12151A">MA</text>
         <path d="M0.4 9.2 L12.4 5.4" fill="none" stroke="#B00020" stroke-width="2.2" stroke-linecap="round"/>`,
     ][i];
-    return `<svg viewBox="-20 -20 40 40" style="width:${sz}px;height:${sz}px;display:block" aria-hidden="true">${inner}</svg>`;
+    /* optisch mittig: Mittelpunkt der Zeichnung auf (0,0) schieben, die flache Wolke etwas größer */
+    const [sc, cx, cy] = [[1.1, -0.75, -2.35], [1, 0, 0.25], [1, 0, -1.2], [1, 0, -1], [1, 1.05, -2.05], [1, 0, -0.9]][i];
+    return `<svg viewBox="-20 -20 40 40" style="width:${sz}px;height:${sz}px;display:block" aria-hidden="true"><g transform="scale(${sc}) translate(${-cx} ${-cy})">${inner}</g></svg>`;
   }
   const pokerDeck = () => {
     const d = []; for (let a = 0; a < 6; a++) for (let k = 0; k < 5; k++) d.push(a);
@@ -899,7 +901,7 @@ const Casino = (() => {
     return `<${tag}${btn ? ' type="button"' : ""} class="pk-k3 ${cls || ""}" ${attr || ""} style="--d:${d || 0}ms;--f:${f || 0}ms"${sym !== null ? ` aria-label="${PSYM[sym].n}"` : ""}>`
       + `<span class="pk-in"><span class="v">${sym === null ? "" : symBild(sym, 36)}</span><span class="h"></span></span></${tag}>`;
   }
-  const pkRang = () => `<div class="pk-rang"><span>Bei gleichem Blatt zählt das Symbol</span><span class="sy">${PSYM.map((s, i) => `${i ? "<em>‹</em>" : ""}${symBild(i, 20)}`).join("")}</span></div>`;
+  const pkRang = () => `<div class="pk-rang"><span>Bei gleichem Blatt zählt das Symbol</span><span class="sy">${PSYM.map((s, i) => `${i ? "<em>‹</em>" : ""}<span class="sy-k">${symBild(i, 20)}</span>`).join("")}</span></div>`;
 
   function rPk() {
     const pl = pkPlan, draw = pk && pk.phase === "draw", fertig = pk && pk.phase === "done";

@@ -396,3 +396,10 @@ Eigene Nachrichten mit Datum: scripts/nachrichten.mjs.
   Dutzenden, Rot/Schwarz, Gerade/Ungerade, 1–18/19–36 und den drei Spalten (2:1). Chip-Wert wählen, Felder antippen, der Einsatz steht auf dem Feld.
   „Zurück“ nimmt den letzten Chip weg, „Abräumen“ alles. Quoten unverändert (jeder Gewinn ×1,1, bei 0 gibt es Außenfeld-Einsätze zurück); neu sind nur die Spalten-Wetten (wie Dutzende).
 - Alle Tische passen auch auf 375 × 667 ohne Scrollen (Poker, Roulette, Diamantenfeld).
+
+Version 220
+- Casino-Feinschliff: Symbole (Wolke, Pilz, Blume, Stern, Bierkrug, ExMa) optisch mittig gesetzt
+- Poker: Sprechblase verdeckt keine Karte mehr, Croupier auf hohen Handys vollständig sichtbar, Symbolreihe auf hellen Plättchen
+- Diamantenfeld: Felder mit Rautenmuster, Diamanten/Bomben mit Animation, Zahlenzeile mittig
+- Würfel: Wettfelder symmetrisch (2 + 3), mehr Abstand zum Kopf
+- Lobby: Roulette „bis ×39“, Chip-Stapel mittig; Blackjack: Karten überlappen weniger
