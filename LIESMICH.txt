@@ -414,3 +414,6 @@ Version 222
 
 Version 223
 - Streich-Türchen (16): Licht kommt aus dem Knopf, man zoomt durchs Licht ins Bild (streich.png). Kein „Reingefallen“-Text, kein schwarzer Bildschirm, kein Link mehr. Tippen schließt.
+
+Version 224
+- Casino-Lobby neu: große Tisch-Kacheln (Blackjack und Rangliste breit, vier Tische als Paare), Tisch-Grafik zentriert, Quote als Pille über dem Titel. Die alten Ansichten gibt es weiter mit ?tische=1, 2 oder 3.

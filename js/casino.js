@@ -266,7 +266,7 @@ const Casino = (() => {
   }
 
   /* ---------- Tische mit Stühlen und Leuten ---------- */
-  const TL = (/[?&]tische=([1-3])/.exec(location.search) || [])[1] || "2";
+  const TL = (/[?&]tische=([1-4])/.exec(location.search) || [])[1] || "4";
   const HAUT = ["#e8b98f", "#c98c5c", "#8d5a3b", "#f0cfae", "#6b4328"];
   const SHIRT = ["#C8A951", "#B00020", "#243B53", "#5b2a5e", "#2f6b4f", "#EFE3C1"];
   /* Ein Stuhl von oben: Lehne plus Sitz */
@@ -426,6 +426,13 @@ const Casino = (() => {
   };
   const kunst = (k, size, x, y) => `<span class="ku" style="left:${x}px;top:${y}px;width:${size}px;height:${size}px">${FILZ[k]()}</span>`;
 
+  /* Kacheln: große Tische als Ausschnitt, der aus der Kachel ragt (Standard-Lobby) */
+  function kachel([k, n, sub, m]) {
+    const breit = k === "bj" || k === "rang";
+    return `<button type="button" class="cs-kt ${breit ? "breit" : "halb"}${k === "rang" ? " rg" : ""}" data-go="${k}" ${vorbei() ? "disabled" : ""}>
+      <span class="art">${FILZ[k]()}</span>
+      <span class="tx"><span class="mu">${m}</span><small>${k === "kf" ? "Diamanten statt Bomben" : sub}</small><b>${n}</b></span></button>`;
+  }
   function tischLang([k, n, sub, m], i) {
     return `<button type="button" class="cs-tb lang" data-go="${k}" ${vorbei() ? "disabled" : ""}>
       <span class="filz"></span>
@@ -510,7 +517,7 @@ const Casino = (() => {
         <span class="cs-stack"><i>${ch(FARBE[250])}</i><i>${ch(FARBE[100])}</i><i>${ch(FARBE[50])}</i></span>
       </div>
       <div class="cs-h2row"><b>Die Tische</b><span>Einsatz ab 10 Chips</span></div>
-      ${TL === "3" ? saal() : `<div class="cs-tbs ${TL === "2" ? "zwei" : "eins"}">${T.map(TL === "2" ? tischRund : tischLang).join("")}</div>`}
+      ${TL === "4" ? `<div class="cs-bento">${[T[0], T[1], T[2], T[3], T[4], T[5]].map(kachel).join("")}</div>` : TL === "3" ? saal() : `<div class="cs-tbs ${TL === "2" ? "zwei" : "eins"}">${T.map(TL === "2" ? tischRund : tischLang).join("")}</div>`}
       <p class="cs-h2">Regeln</p>
       <div class="cs-glass"><p class="cs-dim">Start: Abzeichen zählen grün 10, blau 25, rot 50, lila 100, gold 250 – mindestens 100 Chips. Neue Abzeichen bringen ihren Wert dazu. Wer unter 100 fällt, bekommt am nächsten Tag wieder 100. Du kannst alles setzen – und alles verlieren. Bei Gleichstand liegt vorn, wer den Stand zuerst hatte. Das Clubteam spielt außer Konkurrenz.</p></div>
       ${BETA ? testLeiste() : ""}`);
