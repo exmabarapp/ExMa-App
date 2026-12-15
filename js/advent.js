@@ -424,20 +424,28 @@ function advTap(b) {
 }
 addEventListener("hashchange", () => { if ($("advSheet")) advClose(); });   /* Türchen-Karte schließt bei jedem Seitenwechsel, auch mit der Zurück-Geste */
 function advClose() { const s = $("advSheet"); if (!s) return; s.classList.add("out"); $("advSheetBg").classList.add("out"); setTimeout(() => { s.remove(); $("advSheetBg") && $("advSheetBg").remove(); }, 260); }
-/* Streich-Türchen: Lichtschein, der abdunkelt – dann erscheint das Bild */
-const STREICH_BILD = "https://i.imgflip.com/4jxa3s.jpg";
-function advStreich(src, fertig) {
+/* Streich-Türchen: Licht kommt aus dem Knopf, man zoomt durchs Licht hinein, dann erscheint das Bild */
+const STREICH_BILD = "streich.png";
+function advStreich(src, knopf) {
   if (document.getElementById("advStreich")) return;
+  const sheet = $("advSheet"), r = knopf.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
   const ov = document.createElement("div"); ov.id = "advStreich"; ov.className = "adv-st";
-  ov.innerHTML = `<div class="licht"></div><div class="bild"><img alt="" src="${esc(src)}"><b>Reingefallen! 😄</b><small>Tippen zum Schließen</small></div>`;
+  ov.innerHTML = `<div class="licht" style="left:${cx}px;top:${cy}px"></div><img alt="" src="${esc(src)}">`;
   document.body.appendChild(ov);
-  const zu = () => { ov.remove(); fertig && fertig(); };
-  const img = ov.querySelector("img");
-  img.addEventListener("error", () => { img.remove(); });
-  requestAnimationFrame(() => ov.classList.add("an"));
-  setTimeout(() => ov.classList.add("dunkel"), 1700);
-  setTimeout(() => ov.classList.add("zeig"), 2300);
-  ov.addEventListener("click", () => { if (ov.classList.contains("zeig")) zu(); });
+  if (sheet) {
+    const s = sheet.getBoundingClientRect();
+    sheet.style.transformOrigin = `${cx - s.left}px ${cy - s.top}px`;
+    sheet.style.transition = "transform 1.5s cubic-bezier(.55,0,.85,.4), opacity .9s ease-in .6s";
+    requestAnimationFrame(() => { sheet.style.transform = "scale(9)"; sheet.style.opacity = "0"; });
+  }
+  requestAnimationFrame(() => requestAnimationFrame(() => ov.classList.add("an")));
+  setTimeout(() => ov.classList.add("weiss"), 1100);
+  setTimeout(() => ov.classList.add("zeig"), 1400);
+  ov.addEventListener("click", () => {
+    if (!ov.classList.contains("zeig")) return;
+    ov.remove();
+    if (sheet) { sheet.style.transition = "none"; sheet.style.transform = ""; sheet.style.opacity = ""; sheet.style.transformOrigin = ""; }
+  });
 }
 async function advSheet(n) {
   advClose();
@@ -486,13 +494,7 @@ async function advSheet(n) {
     else { window.open(`https://wa.me/?text=${encodeURIComponent(text + " " + url)}`, "_blank", "noopener"); done(); }
   });
     body.querySelectorAll("[data-advgo]").forEach((el) => el.addEventListener("click", () => {
-    if (d.streich) {
-      advStreich(d.streichBild || STREICH_BILD, () => {
-        const ex = $("advExtra");
-        if (ex) ex.innerHTML = `<p class="adv-miss">Reingefallen! 😄 Dein normales Los hast du trotzdem.</p>`;
-      });
-      return;
-    }
+    if (d.streich) { advStreich(d.streichBild || STREICH_BILD, el); return; }
 
     /* Drive-Challenge: Karte sofort schließen (Drive öffnet sich im neuen Tab), das Extra-Los im Hintergrund speichern.
        Ob es geklappt hat, meldet extraLos – auch erst, wenn man aus Drive zurückkommt. Hat es nicht geklappt,
@@ -723,7 +725,7 @@ async function advEditor(n) {
     <div class="advt-2"><label>Challenge<select id="aeSp"><option value="">keine</option>${[["wunsch", "Wunsch abgeben"], ["foto", "Foto teilen"], ["teilen", "App teilen (Knopf im Türchen)"], ["abzeichen", "neues Abzeichen"], ["geheim", "geheimes Spiel finden"]].map(([k, t]) => `<option value="${k}"${ch.spiel === k || (k === "wunsch" && ch.spiel === "frei") ? " selected" : ""}>${t}</option>`).join("")}${Object.entries(ADV_SPIEL).map(([k, x]) => `<option value="${k}"${ch.spiel === k ? " selected" : ""}>${x[0]} (${x[2]})</option>`).join("")}</select></label><label>Mindestens<input id="aeMin" type="number" min="0" value="${ch.min || ""}"></label></div>
     <label>Extraleben für die Minispiele (gibt es nur am Tag selbst)<select id="aeLeben">${[0, 1, 2, 3].map((k) => `<option value="${k}"${(v.leben || 0) === k ? " selected" : ""}>${k ? k + " Extraleben" : "keins"}</option>`).join("")}</select></label>
     <label class="advt-chk"><input type="checkbox" id="aeNur"${v.nurAufgabe ? " checked" : ""}> Los nur für die Aufgabe (Öffnen allein gibt kein Los)</label>
-    <label class="advt-chk"><input type="checkbox" id="aeStreich"${v.streich ? " checked" : ""}> Streich-Knopf (nach dem Tippen: Lichtschein, dann Bild „Reingefallen!“)</label>
+    <label class="advt-chk"><input type="checkbox" id="aeStreich"${v.streich ? " checked" : ""}> Streich-Knopf (nach dem Tippen: Licht aus dem Knopf, dann Bild)</label>
     <fieldset class="advt-q"><legend>Quiz (nur bei Art „Quizfrage“)</legend>
       <label>Frage<input id="aeQf" maxlength="200" value="${esc((v.quiz && v.quiz.frage) || "")}"></label>
       ${[0, 1, 2, 3].map((i) => `<label class="advt-opt"><input type="radio" name="aeQok" value="${i}"${v.quiz && v.quiz.ok === i ? " checked" : ""} aria-label="richtig"> <span>${"ABCD"[i]}</span><input id="aeQ${i}" maxlength="80" value="${esc((v.quiz && v.quiz.opts && v.quiz.opts[i]) || "")}"></label>`).join("")}

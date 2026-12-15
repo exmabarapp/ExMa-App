@@ -411,3 +411,6 @@ Version 221
 
 Version 222
 - Adventskalender, Streich-Türchen (16): Tipp auf den Knopf öffnet keinen Link mehr. Stattdessen Lichtschein, der abdunkelt, dann erscheint das Bild (Standard: i.imgflip.com/4jxa3s.jpg, im Code STREICH_BILD; pro Türchen mit Feld streichBild änderbar). Tippen schließt.
+
+Version 223
+- Streich-Türchen (16): Licht kommt aus dem Knopf, man zoomt durchs Licht ins Bild (streich.png). Kein „Reingefallen“-Text, kein schwarzer Bildschirm, kein Link mehr. Tippen schließt.
