@@ -3384,3 +3384,19 @@ s.abg { text-decoration-color: #ff3b3b; text-decoration-thickness: 2px; opacity:
 .cs-rt .st, .cs-tb .st { z-index: 0; } .cs-rt .filz, .cs-tb .filz { z-index: 1; } .cs-rt .ga, .cs-tb .ga { z-index: 1; }
 /* Würfel: mehr Platz oben und unten */
 .cs-spiel .cs-dice { margin: 28px 0 6px; }
+
+/* Streich-Türchen: Lichtschein → abdunkeln → Bild */
+.adv-st { position: fixed; inset: 0; z-index: 9999; background: #000; opacity: 0; transition: opacity .3s; display: grid; place-items: center; overflow: hidden; }
+.adv-st.an { opacity: 1; }
+.adv-st .licht { position: absolute; left: 50%; top: 50%; width: 140vmax; height: 140vmax; margin: -70vmax 0 0 -70vmax; border-radius: 50%;
+  background: radial-gradient(circle, #fff 0%, #fff6d2 14%, rgba(255,226,140,.75) 30%, rgba(255,200,90,0) 62%); transform: scale(.05); opacity: 0; }
+.adv-st.an .licht { animation: stLicht 1.7s ease-in forwards; }
+.adv-st.dunkel .licht { animation: stDunkel .6s ease-out forwards; }
+.adv-st .bild { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 10px; max-width: 92vw; opacity: 0; transition: opacity 1s ease-in; }
+.adv-st.zeig .bild { opacity: 1; }
+.adv-st .bild img { display: block; max-width: 92vw; max-height: 72vh; border-radius: 12px; }
+.adv-st .bild b { color: #EFE3C1; font-size: 20px; }
+.adv-st .bild small { color: rgba(239,227,193,.6); font-size: 12px; }
+@keyframes stLicht { 0% { transform: scale(.05); opacity: 0; } 55% { opacity: .9; } 100% { transform: scale(1); opacity: 1; } }
+@keyframes stDunkel { from { opacity: 1; } to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .adv-st .licht { display: none; } .adv-st .bild { transition: none; } }

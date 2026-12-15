@@ -424,6 +424,21 @@ function advTap(b) {
 }
 addEventListener("hashchange", () => { if ($("advSheet")) advClose(); });   /* Türchen-Karte schließt bei jedem Seitenwechsel, auch mit der Zurück-Geste */
 function advClose() { const s = $("advSheet"); if (!s) return; s.classList.add("out"); $("advSheetBg").classList.add("out"); setTimeout(() => { s.remove(); $("advSheetBg") && $("advSheetBg").remove(); }, 260); }
+/* Streich-Türchen: Lichtschein, der abdunkelt – dann erscheint das Bild */
+const STREICH_BILD = "https://i.imgflip.com/4jxa3s.jpg";
+function advStreich(src, fertig) {
+  if (document.getElementById("advStreich")) return;
+  const ov = document.createElement("div"); ov.id = "advStreich"; ov.className = "adv-st";
+  ov.innerHTML = `<div class="licht"></div><div class="bild"><img alt="" src="${esc(src)}"><b>Reingefallen! 😄</b><small>Tippen zum Schließen</small></div>`;
+  document.body.appendChild(ov);
+  const zu = () => { ov.remove(); fertig && fertig(); };
+  const img = ov.querySelector("img");
+  img.addEventListener("error", () => { img.remove(); });
+  requestAnimationFrame(() => ov.classList.add("an"));
+  setTimeout(() => ov.classList.add("dunkel"), 1700);
+  setTimeout(() => ov.classList.add("zeig"), 2300);
+  ov.addEventListener("click", () => { if (ov.classList.contains("zeig")) zu(); });
+}
 async function advSheet(n) {
   advClose();
   const p = new Date(ADV_Y, 11, n).toLocaleDateString("de-DE", { weekday: "long", day: "numeric", month: "long" });
@@ -444,6 +459,7 @@ async function advSheet(n) {
   const me = Advent.me(), heute = n === advHeute();
   const ext = /^https?:/.test(d.btnL || "");
   const btn = d.teilen ? `<button type="button" class="adv-btn" id="advShare">📲 App teilen</button>`
+    : d.streich ? `<button type="button" class="adv-btn" data-advgo>${esc(d.btnT || "Los geht’s")}</button>`
     : d.btnL ? `<a class="adv-btn" href="${esc(d.btnL)}"${ext ? ` target="_blank" rel="noopener"` : ""} data-advgo>${esc(d.btnT || "Los geht’s")}${ext ? "" : " →"}</a>` : "";
   const ch = d.ch || (d.quiz ? { spiel: "quiz" } : null), chDone = me.c.includes(n);
   const chSt = !chDone ? (heute ? "offen" : "vorbei") : (me.qf || []).includes(n) ? (d.bingo ? "✗ verloren" : "✗ falsch") : "✓ geschafft";
@@ -471,10 +487,10 @@ async function advSheet(n) {
   });
     body.querySelectorAll("[data-advgo]").forEach((el) => el.addEventListener("click", () => {
     if (d.streich) {
-      setTimeout(() => {
+      advStreich(d.streichBild || STREICH_BILD, () => {
         const ex = $("advExtra");
         if (ex) ex.innerHTML = `<p class="adv-miss">Reingefallen! 😄 Dein normales Los hast du trotzdem.</p>`;
-      }, 400);
+      });
       return;
     }
 
@@ -707,7 +723,7 @@ async function advEditor(n) {
     <div class="advt-2"><label>Challenge<select id="aeSp"><option value="">keine</option>${[["wunsch", "Wunsch abgeben"], ["foto", "Foto teilen"], ["teilen", "App teilen (Knopf im Türchen)"], ["abzeichen", "neues Abzeichen"], ["geheim", "geheimes Spiel finden"]].map(([k, t]) => `<option value="${k}"${ch.spiel === k || (k === "wunsch" && ch.spiel === "frei") ? " selected" : ""}>${t}</option>`).join("")}${Object.entries(ADV_SPIEL).map(([k, x]) => `<option value="${k}"${ch.spiel === k ? " selected" : ""}>${x[0]} (${x[2]})</option>`).join("")}</select></label><label>Mindestens<input id="aeMin" type="number" min="0" value="${ch.min || ""}"></label></div>
     <label>Extraleben für die Minispiele (gibt es nur am Tag selbst)<select id="aeLeben">${[0, 1, 2, 3].map((k) => `<option value="${k}"${(v.leben || 0) === k ? " selected" : ""}>${k ? k + " Extraleben" : "keins"}</option>`).join("")}</select></label>
     <label class="advt-chk"><input type="checkbox" id="aeNur"${v.nurAufgabe ? " checked" : ""}> Los nur für die Aufgabe (Öffnen allein gibt kein Los)</label>
-    <label class="advt-chk"><input type="checkbox" id="aeStreich"${v.streich ? " checked" : ""}> Streich-Knopf (nach dem Tippen: „Reingefallen!“)</label>
+    <label class="advt-chk"><input type="checkbox" id="aeStreich"${v.streich ? " checked" : ""}> Streich-Knopf (nach dem Tippen: Lichtschein, dann Bild „Reingefallen!“)</label>
     <fieldset class="advt-q"><legend>Quiz (nur bei Art „Quizfrage“)</legend>
       <label>Frage<input id="aeQf" maxlength="200" value="${esc((v.quiz && v.quiz.frage) || "")}"></label>
       ${[0, 1, 2, 3].map((i) => `<label class="advt-opt"><input type="radio" name="aeQok" value="${i}"${v.quiz && v.quiz.ok === i ? " checked" : ""} aria-label="richtig"> <span>${"ABCD"[i]}</span><input id="aeQ${i}" maxlength="80" value="${esc((v.quiz && v.quiz.opts && v.quiz.opts[i]) || "")}"></label>`).join("")}
