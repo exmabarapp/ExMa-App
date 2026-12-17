@@ -91,7 +91,7 @@ service cloud.firestore {
         && monatOk(request.resource.data)
         && request.resource.data.name is string
         && request.resource.data.name.size() >= 1 && request.resource.data.name.size() <= 16
-        && request.resource.data.cups is int && request.resource.data.cups >= 0 && request.resource.data.cups <= 300
+        && request.resource.data.cups is int && request.resource.data.cups >= 0 && request.resource.data.cups <= 1000
         && request.resource.data.ms is int && request.resource.data.ms >= request.resource.data.cups * 1500
         && request.resource.data.at == request.time
         && request.resource.data.uid == request.auth.uid;
@@ -214,12 +214,13 @@ service cloud.firestore {
       return ch.spiel in ['beerpong', 'busfahrer', 'zapfmeister', 'polnischen']
         && sp.uid == request.auth.uid && sp[ch.feld] >= ch.min && sp.at >= advStart(advTag());
     }
-    // Aufgaben ohne Spielstand (Wunsch, Foto/App teilen, Abzeichen, geheimes Spiel, Quiz, Bingo, Google-Drive-Ordner öffnen) prüft die App; Spiel-Challenges prüfen die Regeln am Spielstand.
+    // Aufgaben ohne Spielstand (Wunsch, Foto/App teilen, Abzeichen, geheimes Spiel, Quiz, Bingo, Lose-Rad mit 1–5 Losen als ref „r:N“, Google-Drive-Ordner öffnen) prüft die App; Spiel-Challenges prüfen die Regeln am Spielstand.
     // Quiz: genau eine Antwort pro Türchen, da vorhandene Einträge nicht geändert werden dürfen.
     function advChOk(c, k) {
       let ch = get(/databases/$(database)/documents/advent/$('t' + k)).data.ch;
       return c[k].keys().hasOnly(['at', 'ref']) && c[k].at == request.time && c[k].ref is string
-        && (ch.spiel in ['frei', 'wunsch', 'foto', 'teilen', 'abzeichen', 'geheim', 'quiz', 'bingo', 'drive'] || advSpielOk(ch, c[k].ref));
+        && (ch.spiel != 'rad' || c[k].ref.matches('r:[1-5]'))
+        && (ch.spiel in ['frei', 'wunsch', 'foto', 'teilen', 'abzeichen', 'geheim', 'quiz', 'bingo', 'drive', 'rad'] || advSpielOk(ch, c[k].ref));
     }
     function advAngemeldet() { return exists(/databases/$(database)/documents/adventName/$(request.auth.uid)); }
     match /advent/{tag} {

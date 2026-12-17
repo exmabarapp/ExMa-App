@@ -9,7 +9,7 @@
    Kosten:     ~1 Schreibvorgang pro Person und Tag, 1 Lesezugriff pro neuem Türchen. */
 const ADV_Y = 2026, ADV_H = 8;
 const ADV_SPIEL = { beerpong: ["Beerpong", "cups", "Becher"], busfahrer: ["Busfahrer", "score", "Karten"], zapfmeister: ["Zapfmeister", "score", "Punkte"], polnischen: ["Polnischen", "dm", "dm"], drive: ["Google Drive", "", "Ordner"] };
-const ADV_ART = { start: "Start", glueck: "Glückstürchen", bingo: "Glühwein-Bingo", erste5: "Erste 5", quiz: "Quizfrage", challenge: "Challenge", inhalt: "Für dich", versteck: "Versteck", finale: "Finale" };
+const ADV_ART = { start: "Start", glueck: "Glückstürchen", bingo: "Glühwein-Bingo", rad: "Lose-Rad", erste5: "Erste 5", quiz: "Quizfrage", challenge: "Challenge", inhalt: "Für dich", versteck: "Versteck", finale: "Finale" };
 /* Grobgerüst – im Team-Bereich mit „Vorlage einspielen“ in die Datenbank, danach dort frei änderbar */
 /* ================= Extraleben (aus dem Adventskalender) =================
    Manche Türchen schenken Extraleben (Feld „leben“). Gibt es nur am Tag des Türchens, gilt bis Heiligabend,
@@ -60,7 +60,7 @@ const ADV_VORLAGE = {
   15: { art: "challenge", leben: 1, titel: "Beerpong-Challenge", text: "Triff mindestens 15 Becher und speicher dein Ergebnis.", belohnung: "1 Extra-Los", ch: { spiel: "beerpong", min: 15 }, btnT: "Beerpong spielen", btnL: "#beerpong" },
   16: { art: "inhalt", titel: "Heute gibt’s 10 Gratislose! 🎁", text: "Weil ihr so fleißig lernt: Hol dir mit einem Tipp 10 Gratislose für den Airfryer.", btnT: "🎁 10 Gratislose abholen", btnL: "https://www.youtube.com/watch?v=dQw4w9WgXcQ", streich: true },
   17: { art: "quiz", ch: { spiel: "quiz", min: 0 }, titel: "Was kostet eigentlich so ein Clubabend?", text: "Für jeden Clubabend kaufen wir vorher ein – Getränke, Deko, alles. Rate mal:", belohnung: "1 Extra-Los", quiz: { frage: "Was haben unsere letzten 3 Einkäufe für die Clubabende zusammen gekostet?", opts: ["… €", "… €", "… €", "… €"], ok: 0 } },
-  18: { art: "quiz", ch: { spiel: "quiz", min: 0 }, titel: "Quiz für die Lernpause", text: "Kurze Frage, Extra-Los bei richtiger Antwort:", belohnung: "1 Extra-Los", quiz: { frage: "In welchem Jahr wurde „Stille Nacht, heilige Nacht“ zum ersten Mal gesungen?", opts: ["1718", "1818", "1868", "1918"], ok: 1 } },
+  18: { art: "rad", ch: { spiel: "rad", min: 0 }, titel: "Das Lose-Rad", text: "Heute suchst du dir deine Lose selbst aus: Dreh das Rad auf eine Zahl und nimm sie. Aber Vorsicht – es gibt nur einen Versuch, und Gier wird bestraft.", belohnung: "1–5 Lose", rad: {} },
   19: { art: "bingo", ch: { spiel: "bingo", min: 0 }, titel: "Glühwein-Bingo", text: "Unter den 9 Feldern verstecken sich 3 Glühweine. Deck so lange Felder auf, wie du willst – findest du alle drei, bevor die 6 leeren Felder aufgedeckt sind, bekommst du ein Extra-Los. Nur ein Spiel pro Person!", belohnung: "1 Extra-Los", bingo: {} },
   20: { art: "challenge", ch: { spiel: "teilen", min: 0 }, titel: "Schick die App weiter 📲", text: "4. Advent – und bald sind alle über die Feiertage weg. Schick die ExMa-App an Leute aus deinem Studiengang, die sie noch nicht haben. Fürs Teilen gibt’s ein Extra-Los.", belohnung: "1 Extra-Los", teilen: true },
   21: { art: "inhalt", titel: "Plätzchen aus dem Airfryer", text: "Damit ihr wisst, was ihr mit dem Hauptpreis anstellt:\n\n250 g Mehl, 125 g kalte Butter, 100 g Zucker, 1 Ei, 1 Päckchen Vanillezucker, 1 Prise Salz zu einem Teig kneten und 30 Minuten kalt stellen. Ausrollen, ausstechen und auf Backpapier in den Airfryer legen. Bei 160 °C etwa 6–8 Minuten backen, bis die Ränder leicht goldig sind. Auskühlen lassen, verzieren, fertig." },
@@ -117,7 +117,7 @@ const Advent = (() => {
   if (me.name && !me.stg) me.name = "";   /* ältere Anmeldung ohne Studiengang: einmal neu anmelden */
   const seen = () => new Set(jget(K_SEEN, []));
   const markSeen = (n) => { const s = seen(); s.add(n); jset(K_SEEN, [...s]); };
-  const lose = () => me.o.length + me.c.filter((n) => !(me.qf || []).includes(n)).length;
+  const lose = () => me.o.length + me.c.filter((n) => !(me.qf || []).includes(n)).reduce((a, n) => a + ((me.cn || {})[n] || 1), 0);
   const uid = () => FB.user && FB.user.uid;
   /* Kurz auf die Verbindung warten (App direkt im Kalender geöffnet, z. B. über eine Benachrichtigung): sonst fehlen Lose und Inhalt */
   const bereit = () => new Promise((res) => {
@@ -133,6 +133,7 @@ const Advent = (() => {
       const [t, nm] = await Promise.all([FB.db.doc("adventT/" + uid()).get(), FB.db.doc("adventName/" + uid()).get()]);
       if (t.exists) {
         const d = t.data(); me.o = Object.keys(d.o || {}).map(Number); me.c = Object.keys(d.c || {}).map(Number); Badges.tuer(me.o.length);
+        me.cn = {}; for (const [k, v] of Object.entries(d.c || {})) { const m = v && typeof v.ref === "string" && /^r:[1-5]$/.exec(v.ref); if (m) me.cn[k] = +m[0].slice(2); }
         me.qa = {}; me.qf = [];
         for (const [k, v] of Object.entries(d.c || {})) if (v && v.ref === "b:0") me.qf.push(+k);
         for (const [k, v] of Object.entries(d.c || {})) if (v && typeof v.ref === "string" && v.ref.startsWith("q:")) {
@@ -286,6 +287,15 @@ window.__advAufgabe = aufgabe;
     await losSchreiben("c", n, v);
     me.c.push(n); jset(K_ME, me); return true;
   }
+  /* Lose-Rad: gewählte Zahl → 1–5 Lose (1–5), 2 (6–20), 3 (21–30), 1 (darüber, zu gierig). Einmalig gespeichert als ref „r:<Lose>“ */
+  const radLose = (z) => (z <= 5 ? z : z <= 20 ? 2 : z <= 30 ? 3 : 1);
+  async function rad(n, zahl) {
+    const k = radLose(zahl);
+    if (PV) { if (!me.name || n !== advHeute() || me.c.includes(n)) return 0; me.c.push(n); (me.cn = me.cn || {})[n] = k; jset(K_ME, me); return k; }
+    if (!Live.remote || !uid() || !me.name || n !== advHeute() || me.c.includes(n)) return 0;
+    await losSchreiben("c", n, { at: FB.fv.serverTimestamp(), ref: "r:" + k });
+    me.c.push(n); (me.cn = me.cn || {})[n] = k; jset(K_ME, me); return k;
+  }
   async function eingeloest(n) {
     if (PV) return false;
     try { return (await FB.db.doc(`adventEinl/${uid()}_${n}`).get()).exists; } catch { return false; }
@@ -300,7 +310,7 @@ window.__advAufgabe = aufgabe;
       return z.exists ? { ich: false, ...z.data() } : { offen: true };
     } catch (e) { console.warn("Finale", e); return null; }
   }
-  return { me: () => me, load, inhalt, anmelden, oeffnen, challenge, extraLos, spielstand, aufgabe, quiz, bingo, platz, glueck, eingeloest, finale, seen, lose, uid };
+  return { me: () => me, load, inhalt, anmelden, oeffnen, challenge, extraLos, spielstand, aufgabe, quiz, bingo, rad, radLose, platz, glueck, eingeloest, finale, seen, lose, uid };
 })();
 function toastAdv(t, ms = 3200) {
   let el = $("advToast");
@@ -470,7 +480,7 @@ async function advSheet(n) {
     : d.streich ? `<button type="button" class="adv-btn" data-advgo>${esc(d.btnT || "Los geht’s")}</button>`
     : d.btnL ? `<a class="adv-btn" href="${esc(d.btnL)}"${ext ? ` target="_blank" rel="noopener"` : ""} data-advgo>${esc(d.btnT || "Los geht’s")}${ext ? "" : " →"}</a>` : "";
   const ch = d.ch || (d.quiz ? { spiel: "quiz" } : null), chDone = me.c.includes(n);
-  const chSt = !chDone ? (heute ? "offen" : "vorbei") : (me.qf || []).includes(n) ? (d.bingo ? "✗ verloren" : "✗ falsch") : "✓ geschafft";
+  const radK = (me.cn || {})[n] || 1, chSt = !chDone ? (heute ? "offen" : "vorbei") : (me.qf || []).includes(n) ? (d.bingo ? "✗ verloren" : "✗ falsch") : d.rad ? `✓ ${radK} ${radK === 1 ? "Los" : "Lose"}` : "✓ geschafft";
   body.innerHTML = `
     ${d.vorschau ? `<p class="adv-pv">Vorschau – hier wird nichts gespeichert, Lose zählen nicht.</p>` : ""}
     ${d.nurVorlage ? `<p class="adv-pv">Nur die eingebaute Vorlage – dein Inhalt aus der Datenbank ist vor dem Tag nur im Team-Bereich sichtbar.</p>` : ""}
@@ -479,7 +489,7 @@ async function advSheet(n) {
     ${d.text ? `<p>${esc(d.text).replace(/\n/g, "<br>")}</p>` : ""}
     <div id="advExtra"></div>
     <div class="adv-rew" id="advRew"${d.nurAufgabe ? " hidden" : ""}><span class="ic">${advIcon("los")}</span><div><b>1 Los fürs Finale</b><span>${heute ? "fürs Öffnen – nur heute bis morgen 8 Uhr" : "gab es am " + n + ". Dezember"}</span></div><span class="st" id="advSt">…</span></div>
-    ${ch ? `<div class="adv-rew"><span class="ic">${advIcon(d.nurAufgabe ? "los" : "stern")}</span><div><b>${esc(d.belohnung || "1 Extra-Los")}</b><span>${d.quiz ? "für die richtige Antwort" : d.bingo ? "wenn du alle 3 Glühweine findest" : d.nurAufgabe ? "nur mit der Aufgabe" : "für die Challenge"}${heute ? " – nur heute" : ""}</span></div><span class="st${chDone && !(me.qf || []).includes(n) ? " ok" : chDone ? " bad" : ""}" id="advChSt">${chSt}</span></div>` : ""}
+    ${ch ? `<div class="adv-rew"><span class="ic">${advIcon(d.nurAufgabe ? "los" : "stern")}</span><div><b>${esc(d.belohnung || "1 Extra-Los")}</b><span>${d.quiz ? "für die richtige Antwort" : d.bingo ? "wenn du alle 3 Glühweine findest" : d.rad ? "such dir am Rad deine Lose aus" : d.nurAufgabe ? "nur mit der Aufgabe" : "für die Challenge"}${heute ? " – nur heute" : ""}</span></div><span class="st${chDone && !(me.qf || []).includes(n) ? " ok" : chDone ? " bad" : ""}" id="advChSt">${chSt}</span></div>` : ""}
     ${d.leben ? `<div class="adv-rew"><span class="ic xl">❤️</span><div><b>${d.leben} Extraleben</b><span>für Beerpong, Busfahrer &amp; Zapfmeister${heute ? " – nur heute, gilt bis Heiligabend" : ""}</span></div><span class="st${Leben.hat(n) ? " ok" : ""}" id="advLebSt">${Leben.hat(n) ? "✓ gesichert" : heute ? "…" : "vorbei"}</span></div>` : ""}
     ${btn}`;
   if (d.leben && heute && Leben.gib(n, d.leben)) {
@@ -544,6 +554,7 @@ async function advLos(n, d) {
   const ex = $("advExtra"); if (!ex) return;
   if (d.quiz) advQuiz(n, d);
   if (d.bingo) advBingo(n, d);
+  if (d.rad) advRad(n, d);
   if (d.art === "erste5") {
     const pl = await Advent.platz(n);
     if (!$("advExtra")) return;
@@ -654,6 +665,73 @@ function advBingo(n, d) {
   };
   render();
 }
+/* Lose-Rad: gebogenes Lineal zum Schieben (Daumenrad). Zahl 1–40, ein Versuch. */
+const RAD_MAX = 40, RAD_BILD = "santa-greedy.gif";
+function advRad(n, d) {
+  const ex = $("advExtra"), me = Advent.me(); if (!ex) return;
+  const heute = n === advHeute(), K = advK("exmaAdvR" + n);
+  const done = me.c.includes(n); let pick = 0; try { pick = +localStorage.getItem(K) || 0; } catch {}
+  const ergebnis = () => {
+    const k = (me.cn || {})[n] || 1, gierig = pick > 30;
+    const t = !pick ? `Du hast ${k} ${k === 1 ? "Los" : "Lose"} aus dem Rad.`
+      : gierig ? `Zu gierig! Bei ${pick} gibt’s nur 1 Los.`
+      : pick <= 5 ? `${pick} gewählt, ${k} ${k === 1 ? "Los" : "Lose"} gesichert. Bescheiden und clever.`
+      : `${pick} gewählt, aber nur ${k} Lose bekommen. Gier frisst Lose.`;
+    ex.innerHTML = `<div class="adv-rad res">${gierig ? `<img class="adv-santa" src="${RAD_BILD}" alt="">` : `<div class="big">${k}</div>`}<p class="adv-bst">${t}</p></div>`;
+  };
+  if (done || !heute) { if (done) ergebnis(); else ex.innerHTML = `<p class="adv-bst">Das Rad gab es nur am ${n}. Dezember.</p>`; return; }
+  const tick = Array.from({ length: RAD_MAX }, (_, i) => `<i class="t${(i + 1) % 5 ? "" : " l"}" data-i="${i + 1}"><b>${i + 1}</b></i>`).join("");
+  ex.innerHTML = `<div class="adv-rad"><div class="rd-num" id="rdNum">1</div>
+    <div class="rd-wheel" id="rdWheel" role="slider" aria-label="Anzahl Lose" aria-valuemin="1" aria-valuemax="${RAD_MAX}" aria-valuenow="1" tabindex="0"><span class="rd-pt"></span><div class="rd-in" id="rdIn">${tick}</div></div>
+    <p class="rd-hint">Zum Drehen wischen oder die Pfeile nutzen</p>
+    <div class="rd-row"><button type="button" class="rd-ar" id="rdM" aria-label="eins weniger">‹</button><button type="button" class="adv-btn" id="rdGo">Diese Zahl nehmen</button><button type="button" class="rd-ar" id="rdP" aria-label="eins mehr">›</button></div>
+    <p class="adv-hint">Nur ein Versuch.</p></div>`;
+  const wheel = $("rdWheel"), els = [...ex.querySelectorAll("#rdIn i")], num = $("rdNum");
+  let v = 1, last = 1, raf = 0, drag = null;
+  const R = 118, STEP = 9.5 * Math.PI / 180;
+  const draw = () => {
+    els.forEach((el, k) => {
+      const a = (k + 1 - v) * STEP, c = Math.cos(a);
+      if (Math.abs(a) > 1.5) { el.style.visibility = "hidden"; return; }
+      el.style.visibility = "visible";
+      el.style.transform = `translateX(${(R * Math.sin(a)).toFixed(1)}px) scaleX(${c.toFixed(3)}) scaleY(${(0.72 + 0.28 * c).toFixed(3)})`;
+      el.style.opacity = (Math.pow(c, 1.6)).toFixed(2);
+      el.classList.toggle("on", Math.round(v) === k + 1);
+    });
+    const r = Math.round(v); if (r !== last) { last = r; num.textContent = r; wheel.setAttribute("aria-valuenow", r); try { navigator.vibrate && navigator.vibrate(6); } catch {} }
+    num.classList.toggle("gr", Math.round(v) > 30);
+  };
+  const to = (target, ms = 220) => {
+    cancelAnimationFrame(raf); target = Math.max(1, Math.min(RAD_MAX, Math.round(target)));
+    const v0 = v, t0 = performance.now();
+    const f = (t) => { const p = Math.min(1, (t - t0) / ms), e = 1 - Math.pow(1 - p, 3); v = v0 + (target - v0) * e; draw(); if (p < 1) raf = requestAnimationFrame(f); };
+    raf = requestAnimationFrame(f);
+  };
+  const PX = 21;   /* Pixel pro Zahl in der Mitte */
+  wheel.addEventListener("pointerdown", (e) => { if (!$("rdGo")) return; cancelAnimationFrame(raf); drag = { x: e.clientX, v0: v, x0: e.clientX, t: performance.now(), vel: 0, lx: e.clientX }; wheel.setPointerCapture(e.pointerId); });
+  wheel.addEventListener("pointermove", (e) => {
+    if (!drag) return; const now = performance.now();
+    v = Math.max(1, Math.min(RAD_MAX, drag.v0 - (e.clientX - drag.x0) / PX)); draw();
+    drag.vel = (drag.lx - e.clientX) / PX / Math.max(1, now - drag.t) * 16; drag.lx = e.clientX; drag.t = now;
+  });
+  const end = () => { if (!drag) return; const vel = drag.vel; drag = null; to(v + vel * 9, 360); };
+  wheel.addEventListener("pointerup", end); wheel.addEventListener("pointercancel", end);
+  wheel.addEventListener("keydown", (e) => { if (e.key === "ArrowLeft") { to(v - 1); e.preventDefault(); } if (e.key === "ArrowRight") { to(v + 1); e.preventDefault(); } });
+  $("rdM").addEventListener("click", () => to(Math.round(v) - 1, 160));
+  $("rdP").addEventListener("click", () => to(Math.round(v) + 1, 160));
+  draw();
+  $("rdGo").addEventListener("click", async () => {
+    if (!me.name) { toastAdv("Bitte erst anmelden"); return; }
+    const z = Math.round(v), b = $("rdGo"); b.disabled = true;
+    let k = 0;
+    try { k = await Advent.rad(n, z); } catch (e) { console.warn("Rad", e); }
+    if (!k) { b.disabled = false; toastAdv("Nicht gespeichert – Internet?"); return; }
+    pick = z; try { localStorage.setItem(K, String(z)); } catch {}
+    const st = $("advChSt"); if (st) { st.textContent = `✓ ${k} ${k === 1 ? "Los" : "Lose"}`; st.className = "st ok"; }
+    if (z > 30) toastAdv("Not so greedy … 🎅"); else { toastAdv(`${k} ${k === 1 ? "Los" : "Lose"} gesichert! 🎟️`); if (k >= 3) advKonfetti(); }
+    advProg(); ergebnis();
+  });
+}
 /* Meme für alle ohne Gewinn: eigenes Bild (Link) oder gezeichnete Szene mit Text oben/unten */
 const ADV_MEME_ART = {
   geld: `<svg viewBox="0 0 200 120" aria-hidden="true"><rect x="52" y="44" width="96" height="62" rx="10" fill="#5a3a22" stroke="#1d120a" stroke-width="3"/><path d="M52 60h96" stroke="#1d120a" stroke-width="3"/><rect x="118" y="62" width="30" height="20" rx="5" fill="#7a5231" stroke="#1d120a" stroke-width="3"/><circle cx="130" cy="72" r="3" fill="#e9b77c"/>
@@ -748,6 +826,7 @@ async function advEditor(n) {
     const sp = $("aeSp").value, out = { art: $("aeArt").value, titel: $("aeTitel").value.trim(), text: $("aeText").value.trim(), bild: $("aeBild").value.trim(), belohnung: $("aeBel").value.trim(), btnT: $("aeBtnT").value.trim(), btnL: $("aeBtnL").value.trim(), preis: $("aePreis").value.trim() };
     if (out.art === "glueck") out.plaetze = [...new Set(pl)].sort((x, y) => x - y);
     if (out.art === "bingo") { out.bingo = {}; out.ch = { spiel: "bingo", feld: "", min: 0 }; }
+    if (out.art === "rad") { out.rad = {}; out.ch = { spiel: "rad", feld: "", min: 0 }; }
     if (out.ch && out.ch.spiel === "teilen") out.teilen = true;
     if ($("aeNur").checked) out.nurAufgabe = true;
     if (+$("aeLeben").value > 0) out.leben = +$("aeLeben").value;
@@ -855,7 +934,7 @@ async function advTopf(boxId = "advTopf") {
       const nm = names[d.id]; if (!nm || d.id === Advent.uid()) return;
       if (ex.has(norm(nm.name))) return;
       const key = norm(nm.name) + "|" + (nm.mat || "");   /* gleicher Name + gleiche Matrikel = eine Person */
-      const v = d.data(), l = Object.keys(v.o || {}).length + Object.entries(v.c || {}).filter(([k, x]) => (!qok[k] || (x && x.ref === qok[k])) && !(x && x.ref === "b:0")).length; if (!l) return;
+      const v = d.data(), l = Object.keys(v.o || {}).length + Object.entries(v.c || {}).filter(([k, x]) => (!qok[k] || (x && x.ref === qok[k])) && !(x && x.ref === "b:0")).reduce((a, [, x]) => { const m = x && typeof x.ref === "string" && /^r:[1-5]$/.exec(x.ref); return a + (m ? +m[0].slice(2) : 1); }, 0); if (!l) return;
       const cur = by.get(key);
       if (cur) { cur.lose += l; cur.konten++; if (l > cur.max) { cur.max = l; cur.uid = d.id; } }
       else by.set(key, { uid: d.id, name: nm.name, mat: nm.mat, stg: nm.stg || "", lose: l, max: l, konten: 1 });
