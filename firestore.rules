@@ -80,7 +80,7 @@ service cloud.firestore {
         && request.resource.data.chips is int && request.resource.data.chips >= 0 && request.resource.data.chips <= 1000000
         && request.resource.data.at == request.time
         && (resource == null || request.time > resource.data.at + duration.value(5, 's'));
-      allow delete: if c in ['casino', 'casinoTest'] && isTeam();
+      allow delete: if c in ['casino', 'casinoTest'] && (isTeam() || (signedIn() && request.auth.uid == uid));
     }
 
     match /beerpong/{id} {
@@ -95,7 +95,7 @@ service cloud.firestore {
         && request.resource.data.ms is int && request.resource.data.ms >= request.resource.data.cups * 1500
         && request.resource.data.at == request.time
         && request.resource.data.uid == request.auth.uid;
-      allow delete: if isTeam();
+      allow delete: if isTeam() || (signedIn() && resource.data.uid == request.auth.uid);
     }
 
     match /busfahrer/{id} {
@@ -109,7 +109,7 @@ service cloud.firestore {
         && request.resource.data.score is int && request.resource.data.score >= 1 && request.resource.data.score <= 51
         && request.resource.data.at == request.time
         && request.resource.data.uid == request.auth.uid;
-      allow delete: if isTeam();
+      allow delete: if isTeam() || (signedIn() && resource.data.uid == request.auth.uid);
     }
 
     match /zapfmeister/{id} {
@@ -125,7 +125,7 @@ service cloud.firestore {
         && request.resource.data.score <= 100 * request.resource.data.glasses
         && request.resource.data.at == request.time
         && request.resource.data.uid == request.auth.uid;
-      allow delete: if isTeam();
+      allow delete: if isTeam() || (signedIn() && resource.data.uid == request.auth.uid);
     }
 
     // Geheimes Minispiel „Polnischen“: Strecke in Dezimetern (dm), Zeit in Millisekunden (ms)
@@ -140,7 +140,7 @@ service cloud.firestore {
         && request.resource.data.ms <= 7200000
         && request.resource.data.at == request.time
         && request.resource.data.uid == request.auth.uid;
-      allow delete: if isTeam();
+      allow delete: if isTeam() || (signedIn() && resource.data.uid == request.auth.uid);
     }
 
     // Beerpong-Turnier: alle dürfen lesen (live), nur das Team trägt ein
@@ -234,7 +234,8 @@ service cloud.firestore {
         && request.resource.data.name is string && request.resource.data.name.size() >= 3 && request.resource.data.name.size() <= 30
         && request.resource.data.stg is string && request.resource.data.stg.size() >= 2 && request.resource.data.stg.size() <= 40
         && request.resource.data.mat in ['24', '25', '26', 'andere'];
-      allow delete: if isTeam();
+      // Gäste dürfen ihre eigene Anmeldung löschen („Meine Daten löschen“); die Lose (adventT, nur Zeiten) bleiben bewusst bestehen
+      allow delete: if isTeam() || (signedIn() && request.auth.uid == uid);
     }
     // Lose: öffentlich lesbar (nur Zeiten, keine Namen) – nötig für „Erste 5“
     match /adventT/{uid} {

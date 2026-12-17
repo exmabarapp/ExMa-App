@@ -1950,12 +1950,33 @@ function renderLegal(which) {
       <p>Wenn Sie uns schreiben, verwenden wir Ihre Angaben nur, um Ihre Anfrage zu beantworten (Art. 6 Abs. 1 lit. f DSGVO), und löschen sie, wenn sie nicht mehr gebraucht werden.</p>
       <h3>8. Ihre Rechte</h3>
       <p>Sie haben das Recht auf Auskunft, Berichtigung, Löschung und Einschränkung der Verarbeitung Ihrer Daten sowie ein Widerspruchsrecht (Art. 15–21 DSGVO). Wenden Sie sich dafür an ${mail}. Außerdem können Sie sich bei einer Datenschutz-Aufsichtsbehörde beschweren, zum Beispiel bei der Sächsischen Datenschutz- und Transparenzbeauftragten.</p>
+      <p>Ihre Daten von diesem Gerät (Name und Studiengang im Adventskalender, Casino-Stand, eigene Einträge in den Bestenlisten) können Sie hier selbst löschen. Die Lose im Adventskalender enthalten nur Zeiten und keinen Namen und bleiben bestehen, damit die Ziehung fair bleibt.</p>
+      <button type="button" class="adv-btn" id="meineDaten" style="margin-top:6px">Meine Daten löschen</button>
+      <p id="meineDatenMsg" style="margin-top:8px"></p>
       <p class="legal-date">Stand: November 2026</p>
       `}
       <p class="foot">${esc(CLUB.name)} · ${esc(CLUB.sub)}</p>
     </div>`;
   $("backBtn").addEventListener("click", closeDetail);
   d.querySelectorAll("[data-legal]").forEach((b) => b.addEventListener("click", () => { navReplace = true; location.replace("#" + b.dataset.legal); }));
+  const md = $("meineDaten");
+  if (md) md.addEventListener("click", async () => {
+    const msg = $("meineDatenMsg");
+    if (md.dataset.ok !== "1") { md.dataset.ok = "1"; md.textContent = "Wirklich löschen? Nochmal tippen"; setTimeout(() => { md.dataset.ok = ""; md.textContent = "Meine Daten löschen"; }, 5000); return; }
+    md.disabled = true; msg.textContent = "Lösche …";
+    try {
+      if (!FB.db || !FB.user) throw new Error("offline");
+      const u = FB.user.uid;
+      for (const p of ["adventName/" + u, "casino/" + u, "casinoTest/" + u]) { try { await FB.db.doc(p).delete(); } catch {} }
+      for (const c of ["beerpong", "busfahrer", "zapfmeister", "polnischen"]) {
+        const q = await FB.db.collection(c).where("uid", "==", u).get();
+        for (const x of q.docs) { try { await x.ref.delete(); } catch {} }
+      }
+      try { Object.keys(localStorage).filter((k) => /^exma(Casino|Adv|Leben)/i.test(k)).forEach((k) => localStorage.removeItem(k)); } catch {}
+      msg.textContent = "Fertig. Deine Daten von diesem Gerät sind gelöscht.";
+      md.style.display = "none";
+    } catch { msg.textContent = "Das ging gerade nicht. Prüfe deine Verbindung und versuche es nochmal."; md.disabled = false; md.dataset.ok = ""; md.textContent = "Meine Daten löschen"; }
+  });
   d.onscroll = null;
   d.scrollTop = 0;
   /* Geheim-Abzeichen: Datenschutz bis ganz unten gelesen (nicht beim bloßen Öffnen) */

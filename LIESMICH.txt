@@ -455,3 +455,5 @@ Sicherung (neu)
 
 Regeltest (neu)
 - Action „Regeln prüfen“ (.github/workflows/regeln-test.yml) testet firestore.rules im Emulator mit Testdaten (tests/rules.test.mjs): Normalfälle, Betrugsversuche und eine Angriffssimulation. Läuft bei jeder Änderung an firestore.rules oder tests/ und von Hand.
+
+Version 235 – „Meine Daten löschen“ (Datenschutz-Seite, Abschnitt 8): Gäste löschen Anmeldung (Advent), Casino-Stand und eigene Bestenlisten-Einträge selbst. Lose bleiben. firestore.rules müssen neu veröffentlicht werden (Delete-Regeln für eigene Einträge).

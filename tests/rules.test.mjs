@@ -193,3 +193,14 @@ test('Angriffssimulation: Casino-Chips und Bestenlisten mit zufälligen Werten',
   }
   console.log('Zusätzliche Fälle abgewehrt:', ok);
 });
+
+test('Eigene Daten löschen: nur die eigenen, Lose bleiben', async () => {
+  await assertSucceeds(deleteDoc(D(gast('g1'), 'adventName/g1')));
+  await assertSucceeds(deleteDoc(D(gast('g1'), 'casino/g1')));
+  await assertSucceeds(deleteDoc(D(gast('g1'), 'beerpong/b1')));            // Eintrag trägt uid g1
+  await assertFails(deleteDoc(D(gast('g2'), 'adventName/g1')));
+  await assertFails(deleteDoc(D(gast('g2'), 'casino/g1')));
+  await assertFails(deleteDoc(D(gast('g2'), 'beerpong/b1')));
+  await assertFails(deleteDoc(D(gast('g1'), 'adventT/g1')));                 // Lose nie
+  await assertFails(deleteDoc(D(gast('g1'), 'live/stats')));
+});
