@@ -434,3 +434,6 @@ Version 228
 
 Version 229
 - Lose-Rad (Türchen 18): Bei jeder Zahl über 5 schnellt das Rad zurück auf 1, erst danach kommen Ergebnis, Meldung und Lose-Anzeige. Keine rote Zahl, kein Hinweis auf Gier vorher (Überraschung). Vorlagentext und Belohnung „Extra-Lose“ ohne Andeutung.
+
+Version 230
+- Lose-Rad: Belohnung in der Vorlage heißt „Lose deiner Wahl“ (kein Hinweis auf die Höchstzahl).
