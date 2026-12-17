@@ -687,7 +687,9 @@ function advRad(n, d) {
     <div class="rd-row"><button type="button" class="rd-ar" id="rdM" aria-label="eins weniger">‹</button><button type="button" class="adv-btn" id="rdGo">Diese Zahl nehmen</button><button type="button" class="rd-ar" id="rdP" aria-label="eins mehr">›</button></div>
     <p class="adv-hint">Nur ein Versuch.</p></div>`;
   const wheel = $("rdWheel"), els = [...ex.querySelectorAll("#rdIn i")], num = $("rdNum");
-  let v = 1, last = 1, raf = 0, drag = null;
+  let v = 1, last = 1, raf = 0, drag = null, lock = false, anim = false;
+  const klemm = (x) => Math.max(1, Math.min(RAD_MAX, x)), gummi = (x) => 1.7 * (1 - Math.exp(-x / 1.7));   /* Gummiband: über die Enden hinaus nur mit Widerstand */
+  const back = (p) => { const c = 2.2, q = p - 1; return 1 + (c + 1) * q * q * q + c * q * q; };   /* schnellt über das Ziel und federt zurück */
   const R = 118, STEP = 9.5 * Math.PI / 180;
   const draw = () => {
     els.forEach((el, k) => {
@@ -698,38 +700,43 @@ function advRad(n, d) {
       el.style.opacity = (Math.pow(c, 1.6)).toFixed(2);
       el.classList.toggle("on", Math.round(v) === k + 1);
     });
-    const r = Math.round(v); if (r !== last) { last = r; num.textContent = r; wheel.setAttribute("aria-valuenow", r); try { navigator.vibrate && navigator.vibrate(6); } catch {} }
-    num.classList.toggle("gr", Math.round(v) > 30);
+    const r = Math.round(klemm(v)); if (r !== last) { last = r; num.textContent = r; wheel.setAttribute("aria-valuenow", r); if (!anim) { try { navigator.vibrate && navigator.vibrate(6); } catch {} } }
+    num.classList.toggle("gr", r > 30);
   };
-  const to = (target, ms = 220) => {
-    cancelAnimationFrame(raf); target = Math.max(1, Math.min(RAD_MAX, Math.round(target)));
+  const to = (target, ms = 220, ease) => {
+    cancelAnimationFrame(raf); target = klemm(Math.round(target));
     const v0 = v, t0 = performance.now();
-    const f = (t) => { const p = Math.min(1, (t - t0) / ms), e = 1 - Math.pow(1 - p, 3); v = v0 + (target - v0) * e; draw(); if (p < 1) raf = requestAnimationFrame(f); };
+    const f = (t) => { const p = Math.min(1, (t - t0) / ms), e = ease ? ease(p) : 1 - Math.pow(1 - p, 3); v = v0 + (target - v0) * e; draw(); if (p < 1) raf = requestAnimationFrame(f); };
     raf = requestAnimationFrame(f);
   };
   const PX = 21;   /* Pixel pro Zahl in der Mitte */
-  wheel.addEventListener("pointerdown", (e) => { if (!$("rdGo")) return; cancelAnimationFrame(raf); drag = { x: e.clientX, v0: v, x0: e.clientX, t: performance.now(), vel: 0, lx: e.clientX }; wheel.setPointerCapture(e.pointerId); });
+  wheel.addEventListener("pointerdown", (e) => { if (lock) return; cancelAnimationFrame(raf); drag = { x: e.clientX, v0: v, x0: e.clientX, t: performance.now(), vel: 0, lx: e.clientX }; wheel.setPointerCapture(e.pointerId); });
   wheel.addEventListener("pointermove", (e) => {
     if (!drag) return; const now = performance.now();
-    v = Math.max(1, Math.min(RAD_MAX, drag.v0 - (e.clientX - drag.x0) / PX)); draw();
+    const raw = drag.v0 - (e.clientX - drag.x0) / PX;
+    v = raw < 1 ? 1 - gummi(1 - raw) : raw > RAD_MAX ? RAD_MAX + gummi(raw - RAD_MAX) : raw; draw();
     drag.vel = (drag.lx - e.clientX) / PX / Math.max(1, now - drag.t) * 16; drag.lx = e.clientX; drag.t = now;
   });
-  const end = () => { if (!drag) return; const vel = drag.vel; drag = null; to(v + vel * 9, 360); };
+  const end = () => { if (!drag) return; const vel = drag.vel; drag = null; if (v < 1 || v > RAD_MAX) to(klemm(v), 520, back); else to(v + vel * 9, 360); };
   wheel.addEventListener("pointerup", end); wheel.addEventListener("pointercancel", end);
   wheel.addEventListener("keydown", (e) => { if (e.key === "ArrowLeft") { to(v - 1); e.preventDefault(); } if (e.key === "ArrowRight") { to(v + 1); e.preventDefault(); } });
-  $("rdM").addEventListener("click", () => to(Math.round(v) - 1, 160));
-  $("rdP").addEventListener("click", () => to(Math.round(v) + 1, 160));
+  $("rdM").addEventListener("click", () => { if (!lock) to(Math.round(v) - 1, 160); });
+  $("rdP").addEventListener("click", () => { if (!lock) to(Math.round(v) + 1, 160); });
   draw();
   $("rdGo").addEventListener("click", async () => {
     if (!me.name) { toastAdv("Bitte erst anmelden"); return; }
-    const z = Math.round(v), b = $("rdGo"); b.disabled = true;
+    const z = Math.round(klemm(v)), b = $("rdGo"); b.disabled = true;
     let k = 0;
     try { k = await Advent.rad(n, z); } catch (e) { console.warn("Rad", e); }
     if (!k) { b.disabled = false; toastAdv("Nicht gespeichert – Internet?"); return; }
     pick = z; try { localStorage.setItem(K, String(z)); } catch {}
     const st = $("advChSt"); if (st) { st.textContent = `✓ ${k} ${k === 1 ? "Los" : "Lose"}`; st.className = "st ok"; }
     if (z > 30) toastAdv("Not so greedy … 🎅"); else { toastAdv(`${k} ${k === 1 ? "Los" : "Lose"} gesichert! 🎟️`); if (k >= 3) advKonfetti(); }
-    advProg(); ergebnis();
+    advProg();
+    if (z > 30) {   /* zu gierig: das Rad schnellt zurück auf 1, dann kommt Santa */
+      lock = true; anim = true; $("rdM").disabled = $("rdP").disabled = true; to(1, 1200, back);
+      setTimeout(() => { anim = false; ergebnis(); }, 1450);
+    } else ergebnis();
   });
 }
 /* Meme für alle ohne Gewinn: eigenes Bild (Link) oder gezeichnete Szene mit Text oben/unten */

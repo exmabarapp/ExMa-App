@@ -422,3 +422,6 @@ Version 225
 - Adventskalender, Türchen 18: Lose-Rad (neue Art „Lose-Rad“ im Team-Editor). Gebogenes Lineal zum Schieben, Zahl 1–40, ein Versuch. 1–5 = so viele Lose, 6–20 = 2, 21–30 = 3, darüber nur 1 Los und Santa „Not so greedy“ (santa-greedy.gif). Gespeichert als ref „r:N“ in adventT.c.
 - Regeln (firestore.rules, in der Konsole veröffentlichen): Spiel „rad“ nur mit ref r:1 bis r:5; Beerpong-Grenze von 300 auf 1000 Becher.
 - Die Lose-Zählung (Anzeige und Topf im Team-Bereich) zählt „r:N“ als N Lose.
+
+Version 226
+- Lose-Rad (Türchen 18): Gummiband am Anfang und Ende (über die Enden ziehen geht nur mit Widerstand, beim Loslassen federt es zurück). Wer über 30 nimmt: das Rad schnellt auf 1 zurück, dann erscheint Santa.
