@@ -443,3 +443,6 @@ Version 231
 
 Version 232
 - Lose-Rad: Ergebniszeile unter dem Santa größer und gelb.
+
+Version 233
+- Team, Lostopf: Die Liste zeigt jetzt alle Teilnehmenden (bis 600) statt nur die ersten 60. Die Zahl „Lose von N Leuten“ darüber war schon vorher die Gesamtzahl.

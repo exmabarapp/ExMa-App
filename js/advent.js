@@ -952,5 +952,5 @@ async function advTopf(boxId = "advTopf") {
 }
 function advTopfZeigen(t, boxId = "advTopf") {
   const box = $(boxId); if (!box) return;
-  box.innerHTML = `<p class="prost-small"><b>${t.gesamt}</b> Lose von <b>${t.liste.length}</b> Leuten im Topf.</p><div class="advt-list">${t.liste.slice(0, 60).map((p, i) => `<div class="advt-it"><b>${i + 1}</b><span>${esc(p.name)}<small>${esc([p.stg, p.mat ? p.mat + "er" : ""].filter(Boolean).join(" · "))}${p.konten > 1 ? ` · ${p.konten} Konten zusammengelegt` : ""}</small></span><em>${p.lose} ${p.lose === 1 ? "Los" : "Lose"}</em></div>`).join("")}</div>`;
+  box.innerHTML = `<p class="prost-small"><b>${t.gesamt}</b> Lose von <b>${t.liste.length}</b> Leuten im Topf.</p><div class="advt-list">${t.liste.slice(0, 600).map((p, i) => `<div class="advt-it"><b>${i + 1}</b><span>${esc(p.name)}<small>${esc([p.stg, p.mat ? p.mat + "er" : ""].filter(Boolean).join(" · "))}${p.konten > 1 ? ` · ${p.konten} Konten zusammengelegt` : ""}</small></span><em>${p.lose} ${p.lose === 1 ? "Los" : "Lose"}</em></div>`).join("")}</div>`;
 }
