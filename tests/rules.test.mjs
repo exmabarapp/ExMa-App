@@ -96,7 +96,7 @@ test('Casino: nur der eigene Eintrag, Grenzen, Sperrzeit', async () => {
   await assertFails(setDoc(D(gast('g4'), 'casino/g4'), c({ mat: '99' })));
   await assertFails(setDoc(D(gast('g4'), 'casino/g4'), c({ extra: 1 })));
   await assertFails(setDoc(D(gast('g4'), 'casino/g4'), c({ at: Timestamp.fromMillis(1) })));
-  await assertFails(deleteDoc(D(gast('g1'), 'casino/g1')));
+  await assertFails(deleteDoc(D(gast('g2'), 'casino/g1')));
   await assertSucceeds(deleteDoc(D(team(), 'casino/g1')));
   // zweite Änderung direkt hintereinander: nur alle 5 Sekunden
   await assertSucceeds(setDoc(D(gast('g5'), 'casino/g5'), c()));
