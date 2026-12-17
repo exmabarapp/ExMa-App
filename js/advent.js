@@ -60,7 +60,7 @@ const ADV_VORLAGE = {
   15: { art: "challenge", leben: 1, titel: "Beerpong-Challenge", text: "Triff mindestens 15 Becher und speicher dein Ergebnis.", belohnung: "1 Extra-Los", ch: { spiel: "beerpong", min: 15 }, btnT: "Beerpong spielen", btnL: "#beerpong" },
   16: { art: "inhalt", titel: "Heute gibt’s 10 Gratislose! 🎁", text: "Weil ihr so fleißig lernt: Hol dir mit einem Tipp 10 Gratislose für den Airfryer.", btnT: "🎁 10 Gratislose abholen", btnL: "https://www.youtube.com/watch?v=dQw4w9WgXcQ", streich: true },
   17: { art: "quiz", ch: { spiel: "quiz", min: 0 }, titel: "Was kostet eigentlich so ein Clubabend?", text: "Für jeden Clubabend kaufen wir vorher ein – Getränke, Deko, alles. Rate mal:", belohnung: "1 Extra-Los", quiz: { frage: "Was haben unsere letzten 3 Einkäufe für die Clubabende zusammen gekostet?", opts: ["… €", "… €", "… €", "… €"], ok: 0 } },
-  18: { art: "rad", ch: { spiel: "rad", min: 0 }, titel: "Das Lose-Rad", text: "Heute suchst du dir deine Lose selbst aus: Dreh das Rad auf eine Zahl und nimm sie. Aber Vorsicht – es gibt nur einen Versuch, und Gier wird bestraft.", belohnung: "1–5 Lose", rad: {} },
+  18: { art: "rad", ch: { spiel: "rad", min: 0 }, titel: "Das Lose-Rad", text: "Heute suchst du dir deine Lose selbst aus: Dreh das Rad auf eine Zahl und nimm sie. Es gibt nur einen Versuch.", belohnung: "Extra-Lose", rad: {} },
   19: { art: "bingo", ch: { spiel: "bingo", min: 0 }, titel: "Glühwein-Bingo", text: "Unter den 9 Feldern verstecken sich 3 Glühweine. Deck so lange Felder auf, wie du willst – findest du alle drei, bevor die 6 leeren Felder aufgedeckt sind, bekommst du ein Extra-Los. Nur ein Spiel pro Person!", belohnung: "1 Extra-Los", bingo: {} },
   20: { art: "challenge", ch: { spiel: "teilen", min: 0 }, titel: "Schick die App weiter 📲", text: "4. Advent – und bald sind alle über die Feiertage weg. Schick die ExMa-App an Leute aus deinem Studiengang, die sie noch nicht haben. Fürs Teilen gibt’s ein Extra-Los.", belohnung: "1 Extra-Los", teilen: true },
   21: { art: "inhalt", titel: "Plätzchen aus dem Airfryer", text: "Damit ihr wisst, was ihr mit dem Hauptpreis anstellt:\n\n250 g Mehl, 125 g kalte Butter, 100 g Zucker, 1 Ei, 1 Päckchen Vanillezucker, 1 Prise Salz zu einem Teig kneten und 30 Minuten kalt stellen. Ausrollen, ausstechen und auf Backpapier in den Airfryer legen. Bei 160 °C etwa 6–8 Minuten backen, bis die Ränder leicht goldig sind. Auskühlen lassen, verzieren, fertig." },
@@ -677,8 +677,8 @@ function advRad(n, d) {
     const k = (me.cn || {})[n] || 1, gierig = pick > 30;
     const t = !pick ? `Du hast ${k} ${k === 1 ? "Los" : "Lose"} aus dem Rad.`
       : gierig ? `Zu gierig! Bei ${pick} gibt’s nur 1 Los.`
-      : pick <= 5 ? `${pick} gewählt, ${k} ${k === 1 ? "Los" : "Lose"} gesichert. Bescheiden und clever.`
-      : `${pick} gewählt, aber nur ${k} Lose bekommen. Gier frisst Lose.`;
+      : pick <= 5 ? `${pick} gewählt – ${k} ${k === 1 ? "Los" : "Lose"} gesichert.`
+      : `${pick} gewählt – das Rad gibt dir ${k} Lose.`;
     ex.innerHTML = `<div class="adv-rad res">${gierig ? `<img class="adv-santa" src="${RAD_BILD}" alt="">` : `<div class="big">${k}</div>`}<p class="adv-bst">${t}</p></div>`;
   };
   if (done || !heute) { if (done) ergebnis(); else ex.innerHTML = `<p class="adv-bst">Das Rad gab es nur am ${n}. Dezember.</p>`; return; }
@@ -703,7 +703,6 @@ function advRad(n, d) {
       el.classList.toggle("on", Math.round(v) === k + 1);
     });
     const r = Math.round(klemm(v)); if (r !== last) { last = r; num.textContent = r; wheel.setAttribute("aria-valuenow", r); if (!anim) { try { navigator.vibrate && navigator.vibrate(6); } catch {} } }
-    num.classList.toggle("gr", r > 30);
   };
   const to = (target, ms = 220, ease) => {
     cancelAnimationFrame(raf); target = klemm(Math.round(target));
@@ -732,13 +731,15 @@ function advRad(n, d) {
     try { k = await Advent.rad(n, z); } catch (e) { console.warn("Rad", e); }
     if (!k) { b.disabled = false; toastAdv("Nicht gespeichert – Internet?"); return; }
     pick = z; try { localStorage.setItem(K, String(z)); } catch {}
-    const st = $("advChSt"); if (st) { st.textContent = `✓ ${k} ${k === 1 ? "Los" : "Lose"}`; st.className = "st ok"; }
-    if (z > 30) toastAdv("Not so greedy … 🎅"); else { toastAdv(`${k} ${k === 1 ? "Los" : "Lose"} gesichert! 🎟️`); if (k >= 3) advKonfetti(); }
-    advProg();
-    if (z > 30) {   /* zu gierig: das Rad schnellt zurück auf 1, dann kommt Santa */
-      lock = true; anim = true; $("rdM").disabled = $("rdP").disabled = true; to(1, 1200, back);
-      setTimeout(() => { anim = false; ergebnis(); }, 1450);
-    } else ergebnis();
+    /* Anzeige, Meldung und Ergebnis erst nach dem Zurückschnellen – nichts verrät vorher, dass Gier bestraft wird */
+    const zeigen = () => {
+      anim = false;
+      const st = $("advChSt"); if (st) { st.textContent = `✓ ${k} ${k === 1 ? "Los" : "Lose"}`; st.className = "st ok"; }
+      if (z > 30) toastAdv("Not so greedy … 🎅"); else { toastAdv(`${k} ${k === 1 ? "Los" : "Lose"} gesichert! 🎟️`); if (k >= 3) advKonfetti(); }
+      advProg(); ergebnis();
+    };
+    if (z > 5) { lock = true; anim = true; $("rdM").disabled = $("rdP").disabled = true; to(1, 1200, back); setTimeout(zeigen, 1450); }   /* Rad schnellt zurück auf 1 */
+    else zeigen();
   });
 }
 /* Meme für alle ohne Gewinn: eigenes Bild (Link) oder gezeichnete Szene mit Text oben/unten */
