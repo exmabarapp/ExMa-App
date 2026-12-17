@@ -452,3 +452,6 @@ Version 234
 
 Sicherung (neu)
 - Wöchentlich (Montag früh) verschlüsselte Sicherung der Firestore-Daten: .github/workflows/sicherung.yml, scripts/sicherung.mjs. Braucht das GitHub-Secret BACKUP_KEY (langes Passwort); ohne wird nichts gesichert. Entschlüsseln: scripts/entschluesseln.mjs. Das Repository ist öffentlich, darum nie unverschlüsselt.
+
+Regeltest (neu)
+- Action „Regeln prüfen“ (.github/workflows/regeln-test.yml) testet firestore.rules im Emulator mit Testdaten (tests/rules.test.mjs): Normalfälle, Betrugsversuche und eine Angriffssimulation. Läuft bei jeder Änderung an firestore.rules oder tests/ und von Hand.
