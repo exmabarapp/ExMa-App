@@ -425,3 +425,6 @@ Version 225
 
 Version 226
 - Lose-Rad (Türchen 18): Gummiband am Anfang und Ende (über die Enden ziehen geht nur mit Widerstand, beim Loslassen federt es zurück). Wer über 30 nimmt: das Rad schnellt auf 1 zurück, dann erscheint Santa.
+
+Version 227
+- Zeit-Vorschau: mit &neu=1 hinter ?zeit=… werden Lose und Rad-Versuch bei jedem Laden zurückgesetzt (Anmeldung bleibt), zum mehrfachen Ausprobieren.

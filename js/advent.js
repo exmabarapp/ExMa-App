@@ -114,6 +114,8 @@ const Advent = (() => {
   const jget = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch { return d; } };
   const jset = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
   let me = jget(K_ME, { o: [], c: [], name: "", stg: "", mat: "" }), loaded = false;
+  /* Vorschau mit &neu=1: Lose und Rad-Versuch bei jedem Laden zurücksetzen (Anmeldung bleibt), zum mehrfachen Ausprobieren */
+  if (PV && /[?&]neu(=|&|$)/.test(location.search)) { me.o = []; me.c = []; me.cn = {}; me.qf = []; me.qa = {}; jset(K_ME, me); try { Object.keys(localStorage).filter((k) => /^exmaAdv(R|B|G|T)\d+V?$/.test(k) || k === "exmaAdvSeenV").forEach((k) => localStorage.removeItem(k)); } catch {} }
   if (me.name && !me.stg) me.name = "";   /* ältere Anmeldung ohne Studiengang: einmal neu anmelden */
   const seen = () => new Set(jget(K_SEEN, []));
   const markSeen = (n) => { const s = seen(); s.add(n); jset(K_SEEN, [...s]); };
