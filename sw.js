@@ -6,7 +6,7 @@
    am Zwischenspeicher vorbei geladen (cache: "reload"/"no-store"/"no-cache"), sonst kommen Updates halb oder gar nicht an.
    Der Speichername enthält den Pfad der App: So stören sich Original und Testversion
    unter derselben Domain nicht gegenseitig. */
-const VERSION = "exma-v233";
+const VERSION = "exma-v234";
 const SCOPE = self.registration.scope;
 const CACHE = VERSION + "|" + SCOPE;
 const CORE = [
@@ -18,6 +18,9 @@ const CORE = [
   "./badge-96.png",
   "./icon-512.png",
   "./apple-touch-icon.png",
+  "./fonts/fonts.css",
+  "./fonts/bricolage-latin.woff2",
+  "./fonts/dela-latin.woff2",
   "./paypal-qr.png"
 ];
 
@@ -55,12 +58,11 @@ self.addEventListener("fetch", (e) => {
     return;
   }
 
-  const isFont = url.hostname === "fonts.googleapis.com" || url.hostname === "fonts.gstatic.com";
-  if (url.origin === self.location.origin || isFont) {
+  if (url.origin === self.location.origin) {
     e.respondWith(
       caches.open(CACHE).then((cache) =>
         cache.match(req).then((hit) => {
-          const net = fetch(req, isFont ? undefined : { cache: "no-cache" })
+          const net = fetch(req, { cache: "no-cache" })
             .then((res) => { if (res && (res.ok || res.type === "opaque")) cache.put(req, res.clone()); return res; })
             .catch(() => hit);
           return hit || net;
