@@ -1,0 +1,33 @@
+# Wöchentliche verschlüsselte Sicherung der Firestore-Daten (siehe scripts/sicherung.mjs)
+# Braucht die Secrets FIREBASE_SA (vorhanden) und BACKUP_KEY (langes Passwort, z. B. aus dem Passwort-Tresor).
+# Von Hand: Actions › Sicherung › Run workflow. Das Ergebnis liegt 30 Tage als Artefakt „sicherung“ bereit.
+name: Sicherung
+
+on:
+  schedule:
+    - cron: "40 2 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sichern:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install --no-save --no-package-lock --silent firebase-admin@12
+      - run: node scripts/sicherung.mjs
+        env:
+          FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
+          BACKUP_KEY: ${{ secrets.BACKUP_KEY }}
+      - uses: actions/upload-artifact@v4
+        if: hashFiles('sicherung.enc') != ''
+        with:
+          name: sicherung
+          path: sicherung.enc
+          retention-days: 30

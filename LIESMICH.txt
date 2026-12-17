@@ -449,3 +449,6 @@ Version 233
 
 Version 234
 - Schriften selbst gehostet (Ordner fonts/, Open Font License, aus Fontsource/npm): Dela Gothic One, Yellowtail, Gloock, Instrument Serif, Bricolage Grotesque, Big Shoulders, IBM Plex Mono. Es gibt keine Verbindung mehr zu Google Fonts, der Datenschutztext ist angepasst. Hinweis: Die Firebase-Skripte laden weiterhin von gstatic.com (Google), das gehört zum Firebase-Betrieb.
+
+Sicherung (neu)
+- Wöchentlich (Montag früh) verschlüsselte Sicherung der Firestore-Daten: .github/workflows/sicherung.yml, scripts/sicherung.mjs. Braucht das GitHub-Secret BACKUP_KEY (langes Passwort); ohne wird nichts gesichert. Entschlüsseln: scripts/entschluesseln.mjs. Das Repository ist öffentlich, darum nie unverschlüsselt.
