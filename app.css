@@ -3448,3 +3448,6 @@ s.abg { text-decoration-color: #ff3b3b; text-decoration-thickness: 2px; opacity:
 .adv-santa { display: block; width: 100%; max-width: 330px; margin: 0 auto; border-radius: 16px; box-shadow: 0 6px 20px rgba(0,0,0,.45); animation: rdPop .5s cubic-bezier(.3,1.5,.5,1); }
 @keyframes rdPop { from { transform: scale(.6); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .adv-rad.res .big, .adv-santa { animation: none; } }
+
+.adv-rad.res .adv-bst.rt { margin-top: 14px; font: 800 24px/1.25 var(--f-body) !important; color: #fff; }
+.adv-rad.res .adv-bst.rt b { color: #ffd68a; }

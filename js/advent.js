@@ -674,12 +674,9 @@ function advRad(n, d) {
   const heute = n === advHeute(), K = advK("exmaAdvR" + n);
   const done = me.c.includes(n); let pick = 0; try { pick = +localStorage.getItem(K) || 0; } catch {}
   const ergebnis = () => {
-    const k = (me.cn || {})[n] || 1, gierig = pick > 30;
-    const t = !pick ? `Du hast ${k} ${k === 1 ? "Los" : "Lose"} aus dem Rad.`
-      : gierig ? `Zu gierig! Bei ${pick} gibt’s nur 1 Los.`
-      : pick <= 5 ? `${pick} gewählt – ${k} ${k === 1 ? "Los" : "Lose"} gesichert.`
-      : `${pick} gewählt – das Rad gibt dir ${k} Lose.`;
-    ex.innerHTML = `<div class="adv-rad res">${gierig ? `<img class="adv-santa" src="${RAD_BILD}" alt="">` : `<div class="big">${k}</div>`}<p class="adv-bst">${t}</p></div>`;
+    const k = (me.cn || {})[n] || 1, gierig = pick > 5, lw = k === 1 ? "Los" : "Lose";
+    const t = !pick ? `Du hast ${k} ${lw} aus dem Rad.` : gierig ? `Bei ${pick} gibt’s <b>${k} ${lw}</b>` : `${pick} gewählt – ${k} ${lw} gesichert.`;
+    ex.innerHTML = `<div class="adv-rad res">${gierig ? `<img class="adv-santa" src="${RAD_BILD}" alt="">` : `<div class="big">${k}</div>`}<p class="adv-bst${gierig ? " rt" : ""}">${t}</p></div>`;
   };
   if (done || !heute) { if (done) ergebnis(); else ex.innerHTML = `<p class="adv-bst">Das Rad gab es nur am ${n}. Dezember.</p>`; return; }
   const tick = Array.from({ length: RAD_MAX }, (_, i) => `<i class="t${(i + 1) % 5 ? "" : " l"}" data-i="${i + 1}"><b>${i + 1}</b></i>`).join("");
@@ -735,7 +732,7 @@ function advRad(n, d) {
     const zeigen = () => {
       anim = false;
       const st = $("advChSt"); if (st) { st.textContent = `✓ ${k} ${k === 1 ? "Los" : "Lose"}`; st.className = "st ok"; }
-      if (z > 30) toastAdv("Not so greedy … 🎅"); else { toastAdv(`${k} ${k === 1 ? "Los" : "Lose"} gesichert! 🎟️`); if (k >= 3) advKonfetti(); }
+      if (z > 5) toastAdv("Not so greedy … 🎅"); else { toastAdv(`${k} ${k === 1 ? "Los" : "Lose"} gesichert! 🎟️`); if (k >= 3) advKonfetti(); }
       advProg(); ergebnis();
     };
     if (z > 5) { lock = true; anim = true; $("rdM").disabled = $("rdP").disabled = true; to(1, 1200, back); setTimeout(zeigen, 1450); }   /* Rad schnellt zurück auf 1 */

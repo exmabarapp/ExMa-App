@@ -437,3 +437,6 @@ Version 229
 
 Version 230
 - Lose-Rad: Belohnung in der Vorlage heißt „Lose deiner Wahl“ (kein Hinweis auf die Höchstzahl).
+
+Version 231
+- Lose-Rad: Santa „Not so greedy“ kommt jetzt bei jeder Zahl über 5, darunter groß „Bei X gibt’s N Lose“.
