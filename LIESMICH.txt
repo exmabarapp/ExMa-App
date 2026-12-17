@@ -428,3 +428,6 @@ Version 226
 
 Version 227
 - Zeit-Vorschau: mit &neu=1 hinter ?zeit=… werden Lose und Rad-Versuch bei jedem Laden zurückgesetzt (Anmeldung bleibt), zum mehrfachen Ausprobieren.
+
+Version 228
+- Lose-Rad (Türchen 18): Rad geht jetzt bis 100, Schwung beim Wischen etwas stärker.

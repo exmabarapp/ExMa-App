@@ -668,7 +668,7 @@ function advBingo(n, d) {
   render();
 }
 /* Lose-Rad: gebogenes Lineal zum Schieben (Daumenrad). Zahl 1–40, ein Versuch. */
-const RAD_MAX = 40, RAD_BILD = "santa-greedy.gif";
+const RAD_MAX = 100, RAD_BILD = "santa-greedy.gif";
 function advRad(n, d) {
   const ex = $("advExtra"), me = Advent.me(); if (!ex) return;
   const heute = n === advHeute(), K = advK("exmaAdvR" + n);
@@ -719,7 +719,7 @@ function advRad(n, d) {
     v = raw < 1 ? 1 - gummi(1 - raw) : raw > RAD_MAX ? RAD_MAX + gummi(raw - RAD_MAX) : raw; draw();
     drag.vel = (drag.lx - e.clientX) / PX / Math.max(1, now - drag.t) * 16; drag.lx = e.clientX; drag.t = now;
   });
-  const end = () => { if (!drag) return; const vel = drag.vel; drag = null; if (v < 1 || v > RAD_MAX) to(klemm(v), 520, back); else to(v + vel * 9, 360); };
+  const end = () => { if (!drag) return; const vel = drag.vel; drag = null; if (v < 1 || v > RAD_MAX) to(klemm(v), 520, back); else to(v + vel * 16, 520); };
   wheel.addEventListener("pointerup", end); wheel.addEventListener("pointercancel", end);
   wheel.addEventListener("keydown", (e) => { if (e.key === "ArrowLeft") { to(v - 1); e.preventDefault(); } if (e.key === "ArrowRight") { to(v + 1); e.preventDefault(); } });
   $("rdM").addEventListener("click", () => { if (!lock) to(Math.round(v) - 1, 160); });
