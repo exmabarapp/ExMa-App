@@ -485,7 +485,7 @@ $("installTipBtn").addEventListener("click", async () => {
   hideInstallTip(!(r && r.outcome === "accepted"));
 });
 window.addEventListener("beforeinstallprompt", () => { if (!$("installTip").hidden) instFuellen(); });
-setTimeout(() => showInstallTip(), 1500);
+setTimeout(() => showInstallTip(), 20000);
 /* Benachrichtigungen: einmal von selbst fragen (das Handy verlangt trotzdem ein Antippen + Bestätigen).
    „Später“ = in 5 Tagen wieder, nach 3× „Später“ nicht mehr. Auf dem iPhone erst, wenn die App installiert ist. */
 function showPushTip() {
@@ -511,7 +511,7 @@ $("pushTipYes").addEventListener("click", async () => {
   if (ok) toastPush("Benachrichtigungen sind an 🔔");
 });
 function toastPush(t) { const d = document.createElement("div"); d.className = "push-toast"; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2600); }
-setTimeout(showPushTip, alreadyInstalled() ? 3500 : 11500);
+setTimeout(showPushTip, alreadyInstalled() ? 3500 : 45000);
 $("appPill").hidden = alreadyInstalled();
 $("appPill").addEventListener("click", () => showInstallTip(true));
 function setupInstall() {

@@ -1590,7 +1590,7 @@ function fitMenu() {
 function setMenu(on) {
   app.classList.toggle("is-menu", on);
   if (!on) hideInstallTip();
-  else { if (typeof showInstallTip === "function") setTimeout(() => showInstallTip(), 900); }
+  else { if (typeof showInstallTip === "function") setTimeout(() => showInstallTip(), 20000); }
   $("menu").setAttribute("aria-hidden", on ? "false" : "true");
   if (on) { document.querySelector('meta[name="theme-color"]').setAttribute("content", "#07060f"); requestAnimationFrame(fitTileTitles); fillBest(document); }
   else applyTheme(EVENTS[index]);

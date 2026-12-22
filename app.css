@@ -3451,3 +3451,7 @@ s.abg { text-decoration-color: #ff3b3b; text-decoration-thickness: 2px; opacity:
 
 .adv-rad.res .adv-bst.rt { margin-top: 16px; font: 800 34px/1.2 var(--f-body) !important; color: #ffd23f; text-shadow: 0 2px 0 rgba(0,0,0,.35); }
 .adv-rad.res .adv-bst.rt b { color: #ffd23f; }
+
+/* Fußlinks (Impressum, Datenschutz, Team-Login): größere Tippfläche, Optik bleibt */
+.menu-legal a, .foot a { display: inline-block; padding: 14px 8px; margin: -14px -8px; }
+.menu-legal { gap: 4px; }
