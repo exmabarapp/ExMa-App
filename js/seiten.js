@@ -617,7 +617,7 @@ function renderMusikPage() {
       <div class="mu-card mu-closed"><span class="mu-closed-ico">${NOTE_SVG}</span><b>Wünschen geht am Clubabend</b>
         <span>${nx ? `${esc(nx.titel.join(" "))} · ${esc(nx.wd)} ${esc(nx.dm)} · ab ${hm(barWindow(nx)[0])} Uhr` : "Der nächste Abend wird bald angekündigt."}</span>
         <small>Dann kannst du hier Songs suchen, wünschen und mit 🔥 die Wünsche der anderen nach oben voten.</small></div>
-      ${ln ? `<section class="mu-card"><h3>Top-Wünsche vom letzten Abend</h3><div class="mu-list" id="muTop"><p class="mu-empty">Lädt …</p></div></section>` : ""}`);
+      ${ln ? `<section class="mu-card"><h3>Top-Wünsche vom letzten Abend</h3><div class="mu-list" id="muTop">${skelRows(2)}</div></section>` : ""}`);
     if (ln) Musik.load(ln.id).then((d) => { const el = $("muTop"); if (!el) return; const { open, done } = muSorted(d); const top = [...open, ...done].sort((a, b) => b.n - a.n).slice(0, 5);
       el.innerHTML = top.length ? top.map((w, i) => `<div class="mu-row"><span class="mu-rank">${i + 1}</span>${muCover(w)}<span class="mu-tx"><b>${esc(w.t)}</b><small>${esc(w.a)}</small></span><span class="mu-n">🔥 ${w.n}</span></div>`).join("") : `<p class="mu-empty">Beim letzten Abend gab es keine Wünsche.</p>`; }).catch(() => {});
     return;
@@ -720,7 +720,7 @@ function renderDjPage() {
   body.innerHTML = `
     <div class="mu-head" style="${themeStyle(ev.th)}">${live ? `<span class="mu-live"><i></i>Live</span>` : `<span class="mu-live off">Noch zu</span>`}<b>${esc(ev.titel.join(" "))}</b><small>${live ? `Gäste können bis ${hm(barWindow(ev)[1])} Uhr wünschen` : `Wünsche öffnen ${esc(ev.wd)} ${esc(ev.dm)} um ${hm(barWindow(ev)[0])} Uhr`}</small><small id="djAge">–</small></div>
     <section class="mu-card"><h3>Stimmung im Raum</h3><div class="mu-moods" id="djMoods"></div></section>
-    <section class="mu-card"><h3>Wünsche <small>nach Votes</small></h3><div class="dj-list" id="djList"><p class="mu-empty">Lädt …</p></div></section>
+    <section class="mu-card"><h3>Wünsche <small>nach Votes</small></h3><div class="dj-list" id="djList">${skelRows(2)}</div></section>
     <section class="mu-card"><h3>Gespielt &amp; aussortiert</h3><div class="dj-list" id="djDone"></div></section>
     <section class="mu-card"><h3>Dauerhaft gesperrt</h3><p class="mu-hint">Gesperrte Songs oder Interpreten können nie wieder gewünscht werden – an keinem Abend.</p><div class="dj-list" id="djBlocks"><p class="mu-empty">Lädt …</p></div></section>`;
   let data = { w: {}, m: {} }, at = 0, asking = null;
@@ -1784,7 +1784,7 @@ function renderSpielePage() {
       <a class="tile-btn ${g.cls} tp-art" href="#${g.key}" aria-label="${g.name} spielen">${g.key === "zapfmeister" && !isDezember() ? zapfSzene(true) : g.art()}<span class="tp-art-t"><b>${g.name}</b><small>${g.sub}</small></span></a>
       <div class="tp-lb">
         <div class="tp-lbh"><span>Top ${esc(monatName())}</span><span class="tp-at" data-at="${g.key}"></span></div>
-        <div class="tp-rows" data-top="${g.key}"><p class="tp-wait">Lädt …</p></div>
+        <div class="tp-rows" data-top="${g.key}">${skelRows(2)}</div>
         <div class="tp-you" data-you="${g.key}"></div>
         <div class="tp-foot"><button type="button" class="tp-prev" data-prev="${g.key}" aria-expanded="false">Vormonate <i aria-hidden="true">▾</i></button><span class="tp-plays">${g.key === "beerpong" ? `<a class="tp-play tp-two" href="#beerpong2">👥 Zu zweit</a>` : ""}<a class="tp-play" href="#${g.key}">Spielen ▸</a></span></div>
         <div class="tp-prevbox" data-prevbox="${g.key}" hidden></div>
@@ -1823,7 +1823,7 @@ async function togglePrev(btn) {
   if (!open || box.dataset.done) return;
   const months = []; for (let m = monatPrev(monatKey()); m >= MONAT_START && months.length < 6; m = monatPrev(m)) months.push(m);
   if (!months.length) { box.innerHTML = `<p class="tp-wait">Die erste Monatswertung läuft gerade. Ab ${esc(monatName(monatKey(new Date(new Date().getFullYear(), new Date().getMonth() + 1, 1))))} stehen hier die Top 3 vom ${esc(monatName())}.</p>`; box.dataset.done = "1"; return; }
-  box.innerHTML = `<p class="tp-wait">Lädt …</p>`;
+  box.innerHTML = `${skelRows(2)}`;
   const rows = [];
   for (const m of months) {
     let l = []; try { l = await loadTop(key, m, 3); } catch {}

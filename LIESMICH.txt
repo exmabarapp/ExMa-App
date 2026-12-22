@@ -459,3 +459,5 @@ Regeltest (neu)
 Version 235 – „Meine Daten löschen“ (Datenschutz-Seite, Abschnitt 8): Gäste löschen Anmeldung (Advent), Casino-Stand und eigene Bestenlisten-Einträge selbst. Lose bleiben. firestore.rules müssen neu veröffentlicht werden (Delete-Regeln für eigene Einträge).
 
 Version 236 – Installieren-Fenster erscheint erst nach 20 Sekunden (Benachrichtigungs-Hinweis nach 45 Sekunden), Fußlinks (Impressum, Datenschutz, Team-Login) haben eine größere Tippfläche.
+
+Version 237 – Bewegung (js/bewegung.js, wie in der Föko-App): Halten zum Löschen im Team-Bereich (Knopf füllt sich), Skeleton-Platzhalter beim Laden, gleitende Pille bei Wunsch-Art/Spiel-Liste/Zeitraum, Überblenden beim Abhaken der DJ-Liste, Fortschritt im Knopf beim Eintragen/Wunsch abschicken, Karten der Startseite nacheinander, Türchen-Bild zieht sich auf. Bei „Bewegung reduzieren“ entfallen Pille, Überblenden, Fortschritt, Karten und Reveal; Halten zum Löschen gilt immer.

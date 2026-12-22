@@ -20,7 +20,7 @@
 <link rel="stylesheet" href="fonts/fonts.css">
 <script>
 /* App-Version: bei jedem Update zusammen mit VERSION in sw.js hochzählen – lädt dann CSS, Skripte und abzeichen.svg frisch */
-const APP_V = "236";
+const APP_V = "237";
 document.write(`<link rel="stylesheet" href="app.css?v=${APP_V}">`);
 </script>
 </head>
@@ -181,7 +181,7 @@ document.write(`<link rel="stylesheet" href="app.css?v=${APP_V}">`);
 
 <script>
 /* Die App in Teilen (Reihenfolge wichtig): Abende & Einstellungen, Bilder, Clubabend, Turnier, Spiele, Seiten, Advent, Team */
-for (const f of ["abende","bilder","club","turnier","spiele","seiten","advent","casino","team"]) document.write(`<script src="js/${f}.js?v=${APP_V}"><\/script>`);
+for (const f of ["abende","bilder","club","turnier","spiele","seiten","advent","casino","team","bewegung"]) document.write(`<script src="js/${f}.js?v=${APP_V}"><\/script>`);
 </script>
 </body>
 </html>

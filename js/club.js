@@ -1,3 +1,5 @@
+/* Platzhalter beim Laden (graue Balken mit Schimmer) */
+function skelRows(n = 3) { return `<div class="skel" aria-hidden="true">${"<span class=\"sk\"></span>".repeat(n)}</div><span class="sr-only">Lädt …</span>`; }
 /* ================= Ausgewählter Abend =================
    Früher gab es hier ein Wisch-Karussell als Startansicht. Das ist raus: Start ist immer das Menü.
    index merkt sich nur noch, welcher Abend gerade gemeint ist (Farben, Rechtliches, Detailseite). */
@@ -1282,7 +1284,7 @@ async function loadTeamList() {
   const box = $("tlList"); if (!box) return;
   const L = TEAM_LISTS[teamList];
   document.querySelectorAll(".tl-tabs button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.tl === teamList ? "true" : "false"));
-  box.innerHTML = `<p class="prost-small">Lädt …</p>`;
+  box.innerHTML = skelRows(4);
   let list = [];
   try { list = await L.api().list("alle"); } catch { box.innerHTML = `<p class="prost-small">Liste konnte nicht geladen werden.</p>`; return; }
   box.innerHTML = list.length ? list.map((e, k) => `
@@ -1316,7 +1318,7 @@ function renderTeam() {
     </section>
     <details class="cbox team tm-acc">
       <summary><span>Wünsche <small>Drinks &amp; Mottos</small></span><em id="tWishN"></em></summary>
-      <div id="wishList" class="wish-list"><p class="prost-small">${Live.remote ? "Lädt …" : "Wünsche sind erst mit Datenbank-Verbindung sichtbar."}</p></div>
+      <div id="wishList" class="wish-list">${Live.remote ? skelRows(3) : `<p class="prost-small">Wünsche sind erst mit Datenbank-Verbindung sichtbar.</p>`}</div>
     </details>
     <details class="cbox team tm-acc">
       <summary><span>Bestenlisten <small>Einträge löschen</small></span></summary>

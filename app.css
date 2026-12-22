@@ -3455,3 +3455,39 @@ s.abg { text-decoration-color: #ff3b3b; text-decoration-thickness: 2px; opacity:
 /* Fußlinks (Impressum, Datenschutz, Team-Login): größere Tippfläche, Optik bleibt */
 .menu-legal a, .foot a { display: inline-block; padding: 14px 8px; margin: -14px -8px; }
 .menu-legal { gap: 4px; }
+
+/* ================= Bewegung (siehe js/bewegung.js) ================= */
+/* Halten zum Löschen */
+#teamArea [data-del], #tReset, #tResetS, #tResetM, #tClearList { position: relative; overflow: hidden; isolation: isolate; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; touch-action: manipulation; }
+#teamArea [data-del]::before, #tReset::before, #tResetS::before, #tResetM::before, #tClearList::before { content: ""; position: absolute; inset: 0; z-index: -1; background: rgba(255, 90, 90, .45); transform: scaleX(0); transform-origin: left; }
+#teamArea .holding { transform: scale(.97); }
+#teamArea .holding::before { transform: scaleX(1); }
+/* Skeleton beim Laden */
+.skel { display: grid; gap: 8px; padding: 4px 0; }
+.sk { display: block; height: 38px; border-radius: 12px; background: rgba(255, 255, 255, .08); position: relative; overflow: hidden; }
+.sk:nth-child(2) { width: 88%; } .sk:nth-child(3) { width: 72%; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (prefers-reduced-motion: no-preference) {
+  #teamArea [data-del], #tReset, #tResetS, #tResetM, #tClearList { transition: transform .15s; }
+  #teamArea .holding::before { transition: transform .9s linear; }
+  .sk::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 20%, rgba(255, 255, 255, .12) 50%, transparent 80%); transform: translateX(-100%); animation: skl 1.5s ease-in-out infinite; }
+  @keyframes skl { to { transform: translateX(100%); } }
+  /* gleitende Pille */
+  .pg { position: relative; }
+  .pg > .pgp { position: absolute; left: 0; top: 0; background: #fff; pointer-events: none; z-index: 0; transition: transform .45s cubic-bezier(.34, 1.4, .64, 1), width .3s ease; }
+  .pg > button { position: relative; z-index: 1; }
+  .pg > [aria-pressed="true"], .pg > .on { background: transparent !important; border-color: transparent !important; }
+  /* Überblenden beim Abhaken */
+  .dj-row.xo { animation: xo .3s ease-in forwards; }
+  @keyframes xo { to { opacity: 0; filter: blur(4px); transform: scale(.92); } }
+  /* Fortschritt im Knopf */
+  .prog { position: relative; overflow: hidden; isolation: isolate; }
+  .prog::before { content: ""; position: absolute; inset: 0; z-index: -1; background: rgba(255, 255, 255, .28); transform: scaleX(var(--pg, 0)); transform-origin: left; transition: transform .45s ease-out; }
+  /* Karten nacheinander (nur beim ersten Öffnen) */
+  #menuGrid.stg > * { animation: stg .5s cubic-bezier(.2, .8, .2, 1) backwards; animation-delay: calc(var(--i, 7) * 55ms + 70ms); }
+  #menuGrid.stg > :nth-child(1) { --i: 0; } #menuGrid.stg > :nth-child(2) { --i: 1; } #menuGrid.stg > :nth-child(3) { --i: 2; } #menuGrid.stg > :nth-child(4) { --i: 3; } #menuGrid.stg > :nth-child(5) { --i: 4; } #menuGrid.stg > :nth-child(6) { --i: 5; }
+  @keyframes stg { from { opacity: 0; transform: translateY(18px); } }
+  /* Türchen-Bild zieht sich auf */
+  .adv-img { animation: rev .95s cubic-bezier(.3, .7, .2, 1) backwards; }
+  @keyframes rev { from { clip-path: circle(0 at 50% 50%); transform: scale(1.12); } to { clip-path: circle(150% at 50% 50%); transform: none; } }
+}
