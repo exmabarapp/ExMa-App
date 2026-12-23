@@ -487,6 +487,9 @@ Version 244
 Version 245
 - Casino: Diamantenfeld-Quote zwischen alt und v244 (0,97 × faire Quote^0,6).
 
+Version 251
+- Casino: Glücksrad (ein Dreh pro Tag) mit Chips, Doppelt, Rettungsring, Radar, Extra-Tausch, Zweiter Wurf, Spion
+
 Version 250
 - Casino: Chips und Roulette-Felder gedrückt halten legt nach; Einsatz-Regler; Hälfte halbiert den aktuellen Einsatz
 
