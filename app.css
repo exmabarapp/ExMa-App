@@ -3764,3 +3764,14 @@ s.abg { text-decoration-color: #ff3b3b; text-decoration-thickness: 2px; opacity:
 .cs-ti:not(.ti-rl) .ti-kunst { width: 70%; top: 46%; z-index: 1; pointer-events: none; }
 .cs-ti.ti-pk .ti-kunst { width: 86%; top: 40%; }
 .ti-schild { z-index: 2; }
+
+/* Einsatz-Regler in der Zeile "Einsatz" und Halten zum Nachlegen */
+.casino-page .cs-bet-top { align-items: center; gap: 12px; }
+.cs-regler { flex: 1; min-width: 0; height: 28px; margin: 0; background: none; -webkit-appearance: none; appearance: none; --p: 0%; cursor: pointer; touch-action: pan-y; }
+.cs-regler::-webkit-slider-runnable-track { height: 8px; border-radius: 8px; border: 1px solid rgba(232,196,106,.55); background: linear-gradient(90deg, #e9bd55 var(--p), rgba(0,0,0,.45) var(--p)); }
+.cs-regler::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; margin-top: -9px; border-radius: 50%; border: 3px solid #7a5210; background: radial-gradient(circle at 35% 30%, #fff6d0, #e3ae45); box-shadow: 0 3px 6px rgba(0,0,0,.5); }
+.cs-regler::-moz-range-track { height: 8px; border-radius: 8px; background: rgba(0,0,0,.45); }
+.cs-regler::-moz-range-progress { height: 8px; border-radius: 8px; background: #e9bd55; }
+.cs-regler::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; border: 3px solid #7a5210; background: #f1cd6e; }
+.cs-regler:disabled { opacity: .45; }
+.casino-page [data-add], .casino-page .rl-f { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; touch-action: manipulation; }

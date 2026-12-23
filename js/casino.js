@@ -661,14 +661,25 @@ const Casino = (() => {
 
   /* ---------- Einsatz ---------- */
   function setz(lock, label = "Einsatz") {
-    return `<div class="cs-glass cs-bet"><div class="cs-bet-top"><span class="cs-dim">${label}</span><b id="csBet">${fmt(bet)}</b></div>
+    return `<div class="cs-glass cs-bet"><div class="cs-bet-top"><span class="cs-dim">${label}</span><input type="range" class="cs-regler" id="csRegler" min="0" max="1000" value="0" aria-label="Einsatz schieben" ${lock ? "disabled" : ""}><b id="csBet">${fmt(bet)}</b></div>
       <div class="cs-chips">${[10, 25, 50, 100, 250].map((v) => `<button type="button" class="cs-chip" data-add="${v}" aria-label="${v} Chips" ${lock ? "disabled" : ""}>${ch(FARBE[v], v)}</button>`).join("")}</div>
       <div class="cs-row"><button type="button" class="cs-btn" data-bet="0" ${lock ? "disabled" : ""}>Neu</button><button type="button" class="cs-btn" data-bet="h" ${lock ? "disabled" : ""}>Hälfte</button><button type="button" class="cs-btn" data-bet="a" ${lock ? "disabled" : ""}>Max</button></div></div>`;
   }
   function wireSetz(max = () => S.chips) {
-    const upd = () => { $("csBet").textContent = fmt(bet); };
+    const regler = $("csRegler");
+    const upd = () => { $("csBet").textContent = fmt(bet); if (regler) { const p = max() > 0 ? Math.min(1, bet / max()) : 0; regler.value = Math.round(p * 1000); regler.style.setProperty("--p", `${p * 100}%`); } };
     document.querySelectorAll("[data-add]").forEach((b) => b.addEventListener("click", () => { bet = Math.min(max(), bet + +b.dataset.add); upd(); }));
-    document.querySelectorAll("[data-bet]").forEach((b) => b.addEventListener("click", () => { const m = max(); bet = b.dataset.bet === "a" ? m : b.dataset.bet === "h" ? Math.floor(m / 2) : 0; upd(); }));
+    /* Hälfte halbiert immer das, was gerade im Einsatz steht; steht dort nichts, die Hälfte vom Höchstbetrag */
+    document.querySelectorAll("[data-bet]").forEach((b) => b.addEventListener("click", () => { const m = max(); bet = b.dataset.bet === "a" ? m : b.dataset.bet === "h" ? Math.floor((bet || m) / 2) : 0; upd(); }));
+    if (regler) {
+      upd();
+      regler.addEventListener("input", () => {
+        const m = max(), pos = +regler.value, schritt = m >= 5000 ? 50 : m >= 500 ? 10 : m >= 100 ? 5 : 1;
+        bet = pos >= 1000 ? m : Math.min(m, Math.round(m * pos / 1000 / schritt) * schritt);
+        $("csBet").textContent = fmt(bet); regler.style.setProperty("--p", `${pos / 10}%`);
+        const k = $("bjKreis"); if (k) k.innerHTML = bjStapel(bet);
+      });
+    }
   }
   function nimm(n) { if (n <= 0) { say("Erst Chips setzen.", "lose"); return false; } if (n > S.chips) { say("So viele Chips hast du nicht.", "lose"); return false; } chips(-n); return true; }
 
@@ -1354,6 +1365,38 @@ const Casino = (() => {
       save(); render(); $("detail").scrollTo({ top: 0 });
     }));
   }
+
+  /* Halten legt nach: Chip-Knopf oder Roulette-Feld gedrückt halten, erst langsam, dann schneller */
+  let halte = null, halteKlick = 0;
+  function halteStopp() {
+    if (!halte) return;
+    clearTimeout(halte.t); if (halte.lief) halteKlick = Date.now() + 400; halte = null;
+  }
+  document.addEventListener("pointerdown", (e) => {
+    halteStopp(); halteKlick = 0;
+    const el = e.target.closest && e.target.closest(".casino-page [data-add], .casino-page .rl-f[data-k]");
+    if (!el || el.disabled || e.button) return;
+    const sel = el.dataset.add ? `.casino-page [data-add="${el.dataset.add}"]` : `.casino-page .rl-f[data-k="${el.dataset.k}"]`;
+    const stand = () => ($("csBet") ? $("csBet").textContent : "") + (rl ? JSON.stringify(rl.bets) : "");
+    const h = halte = { x: e.clientX, y: e.clientY, lief: false, pause: 190 };
+    const lauf = () => {
+      if (halte !== h) return;
+      const b = document.querySelector(sel); if (!b || b.disabled || document.hidden) return halteStopp();
+      const vorher = stand(); h.selbst = true; b.click(); h.selbst = false; h.lief = true;
+      if (stand() === vorher) return halteStopp();
+      h.pause = Math.max(55, h.pause * .86); h.t = setTimeout(lauf, h.pause);
+    };
+    h.t = setTimeout(lauf, 380);
+    /* das Roulette-Feld wird beim Setzen neu gezeichnet: Loslassen auch am alten Element abfangen */
+    try { el.releasePointerCapture(e.pointerId); } catch {}
+    el.addEventListener("touchend", halteStopp, { once: true }); el.addEventListener("touchcancel", halteStopp, { once: true });
+  }, true);
+  ["pointerup", "pointercancel"].forEach((n) => window.addEventListener(n, halteStopp, true));
+  ["blur", "hashchange"].forEach((n) => window.addEventListener(n, halteStopp)); /* ohne capture: nur wenn das Fenster selbst den Fokus verliert */
+  document.addEventListener("pointermove", (e) => { if (halte && Math.hypot(e.clientX - halte.x, e.clientY - halte.y) > 14) halteStopp(); }, true);
+  /* der Klick beim Loslassen zählt nach dem Halten nicht noch einmal */
+  document.addEventListener("click", (e) => { if (e.isTrusted && Date.now() < halteKlick) { halteKlick = 0; e.stopPropagation(); e.preventDefault(); } }, true);
+  document.addEventListener("contextmenu", (e) => { if (e.target.closest && e.target.closest(".casino-page [data-add], .casino-page .rl-f")) e.preventDefault(); }, true);
 
   /* Tipp auf den Balken der Start-Kachel: der Link führt ins Casino, dort geht die Rangliste gleich auf */
   let rangDirekt = false;
