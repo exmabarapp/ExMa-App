@@ -466,3 +466,5 @@ Version 237 – Bewegung (js/bewegung.js, wie in der Föko-App): Halten zum Lös
 Version 238 – Silvester (js/silvester.js, 27.12.–1.1.): goldene Deko, Countdown, Feuerwerk um 0 Uhr, Bleigießen (#bleigiessen), alles ohne Datenbank. Neujahrsparty am 6.1. mit Film-Kachel (js/neujahr.js); der Abend erscheint erst ab 27.12. (Feld „ab“ in js/abende.js, gilt auch für Benachrichtigungen).
 
 Version 239 – Drinks-Seite: „Special“-Schild verdeckt keine langen Namen mehr. Neujahrsparty: 0:00–0:10 ein Shot pro Person aufs Haus im Programm, Punkt „23:00 Anstoßen“ entfernt.
+
+Version 240 – Neujahrs-Kachel: „Neujahrsparty“ in roter Schreibschrift unter dem Motto.

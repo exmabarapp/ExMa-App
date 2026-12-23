@@ -20,7 +20,7 @@ window.NJ = (() => {
     const full = () => make(W, H, S);
     const put = (c) => g.drawImage(c, 0, 0, W, H);
     /* ---- Anpassung an die Kachelhöhe: Titel oben, Flaschen unten ---- */
-    const ts = cl(H / 480, 0.84, 1), LY = [178, 217, 256].map((y) => 140 + (y - 140) * ts);
+    const ts = cl(H / 480, 0.84, 1), LY = [200, 237, 274].map((y) => 140 + (y - 140) * ts);
     const k = cl((H - LY[2] - 2) / 222, 0.62, 1);
     const mapY = (y) => (y < 150 ? y : 150 + (y - 150) * Math.min(1, (H - 150) / 330));
     const GY = (x) => H - k * (42 - Math.sin(x * 0.018 + 1) * 7 - Math.sin(x * 0.043) * 3);
@@ -178,7 +178,8 @@ window.NJ = (() => {
     const [TITLE, ti] = full();
     ti.textAlign = "center"; ti.shadowColor = "rgba(0,5,20,.95)"; ti.shadowBlur = 18 * S; ti.fillStyle = "#fdf7ea"; ti.font = "400 50px 'Gloock'"; ti.fillText("Vorsätze?", W / 2, 55);
     { const gr = ti.createLinearGradient(60, 0, 300, 0); gr.addColorStop(0, "#ffd27a"); gr.addColorStop(0.5, "#fff1c6"); gr.addColorStop(1, "#ffbf5a"); ti.fillStyle = gr; ti.font = "400 43px 'Gloock'"; ti.fillText("Erst morgen!", W / 2, 100);
-      ti.fillStyle = "#dfe8ff"; ti.font = "700 13px 'Bricolage Grotesque'"; ti.fillText("Mi 6. Januar · ab 21 Uhr", W / 2, 124); }
+      ti.save(); ti.translate(W - 28, 127); ti.rotate(-0.05); ti.textAlign = "right"; ti.font = "400 38px 'Yellowtail'"; ti.lineJoin = "round"; ti.lineWidth = 4; ti.strokeStyle = "rgba(40,0,14,.9)"; ti.strokeText("Neujahrsparty", 0, 0); ti.shadowColor = "rgba(255,40,60,.75)"; ti.shadowBlur = 12 * S; ti.fillStyle = "#ff3d4f"; ti.fillText("Neujahrsparty", 0, 0); ti.restore();
+      ti.fillStyle = "#dfe8ff"; ti.font = "700 13px 'Bricolage Grotesque'"; ti.fillText("Mi 6. Januar · ab 21 Uhr", W / 2, 162); }
     { const [gc, gn] = make(W, H, 1), im = gn.createImageData(gc.width, gc.height), R = rng(8); for (let i = 0; i < im.data.length; i += 4) { im.data[i] = im.data[i + 1] = im.data[i + 2] = R() < 0.5 ? 0 : 255; im.data[i + 3] = R() * 12; } gn.putImageData(im, 0, 0); sk.drawImage(gc, 0, 0, W, H); }
 
     /* ---- Sterne, Schnee, Polarlicht ---- */
@@ -286,12 +287,12 @@ window.NJ = (() => {
       for (const f of FL) { const sp = f.z > 0.9 ? 2 : 1, y = ((f.y + (t / L) * (H + 20) * sp) % (H + 20)) - 10, x = f.x + Math.sin((t / L) * TAU * (1 + ((f.s * 2) | 0)) + f.ph) * (6 + f.z * 8); if (f.z > 0.9) glow("#8fa8d8", x, y, 7 + f.s * 5, 0.33); else glow("#cfe0ff", x, y, 1.5 + f.z * 3, 0.75); }
       g.globalCompositeOperation = "source-over";
       if (!opt.noBloom) bloom();
-      g.drawImage(TITLE, 0, 0, TITLE.width, 140 * S, 0, 0, W, 140);
+      g.drawImage(TITLE, 0, 0, TITLE.width, 170 * S, 0, 0, W, 170);
     }
     return { render, points: PTS.length };
   }
 
-  const fonts = () => Promise.all(["400 40px 'Gloock'", "800 30px 'Bricolage Grotesque'", "700 13px 'Bricolage Grotesque'"].map((f) => document.fonts.load(f, "ÄVorsätze–1+")));
+  const fonts = () => Promise.all(["400 40px 'Gloock'", "800 30px 'Bricolage Grotesque'", "700 13px 'Bricolage Grotesque'", "400 38px 'Yellowtail'"].map((f) => document.fonts.load(f, "ÄVorsätze–1+")));
 
   let kept = null;
   /* In die Startkachel einhängen: läuft nur, solange sie sichtbar ist */
