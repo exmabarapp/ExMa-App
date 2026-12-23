@@ -520,7 +520,7 @@ const Casino = (() => {
       <div class="cs-row cs-fuss"><button type="button" class="cs-btn" id="csRegel">Regeln</button>${teamKnopf}</div>
       <div class="cs-pop" id="csRegeln" hidden><div class="cs-glass cs-anm adv-form"><b>So läuft’s</b>
         <p class="cs-dim">Start: Abzeichen zählen grün 10, blau 25, rot 50, lila 100, gold 250 – mindestens 100 Chips. Neue Abzeichen bringen ihren Wert dazu. Wer unter 100 fällt, bekommt am nächsten Tag wieder 100.</p>
-        <p class="cs-dim">Du kannst alles setzen. Beim Roulette musst du aber verlieren können, und den Bonus auf die Quote gibt es nur mit echtem Risiko: Wer fast alle Felder abdeckt, bekommt ihn nicht. Die Würfel-Leiter endet bei ${fmt(MAXPOT)}, mehr als 1.000.000 Chips gehen nicht.</p>
+        <p class="cs-dim">Du kannst alles setzen. Beim Roulette musst du aber verlieren können, und den Bonus auf die Quote gibt es nur mit echtem Risiko: Wer fast alle Felder abdeckt, bekommt ihn nicht. Wer alle fünf Würfel-Felder setzt, bekommt höchstens den Einsatz zurück. Die Würfel-Leiter endet bei ${fmt(MAXPOT)}, mehr als 1.000.000 Chips gehen nicht.</p>
         <p class="cs-dim">Bei Gleichstand liegt vorn, wer den Stand zuerst hatte. Das Clubteam spielt außer Konkurrenz.</p>
         <button type="button" class="adv-btn" id="csRegelZu">Alles klar</button></div></div>
       ${beta() ? testLeiste() : ""}`);
@@ -1101,10 +1101,10 @@ const Casino = (() => {
     };
   }
 
-  /* Diamantenfeld: 25 Felder, 1–5 Bomben. Quote steigt flacher: 0,97 × (faire Quote)^0,7, bei ×100 wird automatisch ausgezahlt. */
+  /* Diamantenfeld: 25 Felder, 1–5 Bomben. Quote steigt flach: 0,97 × Wurzel aus der fairen Quote, mindestens ×1, bei ×100 wird automatisch ausgezahlt. */
   const KF_DIA = `<svg viewBox="-8 -8 16 16" width="26" height="26" aria-hidden="true"><path d="M-6 -3 L-3 -6 H3 L6 -3 L0 6Z" fill="#2fbf71" stroke="#0f5132" stroke-width="1"/><path d="M-6 -3 H6 M-3 -6 L-1.5 -3 L0 6 L1.5 -3 L3 -6" fill="none" stroke="#c9f7dc" stroke-width=".7"/></svg>`, KF_BOM = `<svg viewBox="-8 -9 16 16" width="26" height="26" aria-hidden="true"><circle cy="1.2" r="4.6" fill="#15171c"/><rect x="-1.6" y="-5.4" width="3.2" height="2.6" rx=".6" fill="#3a3f4a"/><path d="M0 -5.4 q1.5-2.2 3.4-1.6" fill="none" stroke="#C8A951" stroke-width=".9"/><circle cx="3.8" cy="-7.2" r="1.1" fill="#f28c28"/><circle cx="-1.6" cy="-.4" r="1.1" fill="#fff" opacity=".5"/></svg>`;
   const binom = (n, k) => { let r = 1; for (let i = 0; i < k; i++) r = r * (n - i) / (i + 1); return r; };
-  const kfMult = (k, m) => (k ? Math.min(100, .97 * Math.pow(binom(25, k) / binom(25 - m, k), .7)) : 0);
+  const kfMult = (k, m) => (k ? Math.min(100, Math.max(1, .97 * Math.sqrt(binom(25, k) / binom(25 - m, k)))) : 0);
   function rKf() {
     const n = kf ? kf.n : (rKf.n || 3), play = kf && !kf.done, k = kf ? kf.open.length : 0;
     const m = kf ? kfMult(k, n) : 0, next = kfMult(k + 1, n);
@@ -1182,7 +1182,9 @@ const Casino = (() => {
         if (dc.sel.length === 1 && dc.hit.length) { dc.pot = Math.floor(bet * DC[dc.sel[0]][2]); dc.stufe = 1; say(`Treffer! ${fmt(dc.pot)} – mitnehmen oder weiter?`, "win"); }
         else if (dc.hit.length) {
           const sum = (fn) => dc.hit.reduce((a, i) => a + bet * fn(DC[i]), 0), einsatz = bet * dc.sel.length;
-          const w = mitBonus(sum((d) => d[3]), sum((d) => d[3] - 1), sum((d) => d[2] - d[3]), einsatz), netto = w - einsatz; chips(w);
+          let w = mitBonus(sum((d) => d[3]), sum((d) => d[3] - 1), sum((d) => d[2] - d[3]), einsatz);
+          if (dc.sel.length === DC.length) w = Math.min(w, einsatz);   /* alle Felder: höchstens der Einsatz zurück */
+          const netto = w - einsatz; chips(w);
           say(netto > 0 ? `Gewonnen: +${fmt(netto)}` : netto === 0 ? "Einsatz zurück." : `${fmt(w)} zurück (−${fmt(-netto)})`, netto > 0 ? "win" : netto < 0 ? "lose" : "");
         }
         else say(`${s} – leider nicht.`, "lose");
