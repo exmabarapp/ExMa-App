@@ -78,8 +78,8 @@ const Casino = (() => {
      Vor dem Start (4.1.) landet alles in „casinoTest“, damit Testläufe nicht in der echten Liste stehen.
      Ab dem Start spielt das Clubteam (Team-Login) außer Konkurrenz und wird nicht eingetragen. */
   const START = new Date("2027-01-04T20:00:00+01:00");
-  /* Schutz vor dem Explodieren: Höchsteinsatz pro Runde, Deckel für die Würfel-Leiter */
-  const MAXBET = 500, MAXPOT = 10000;
+  /* Deckel für die Würfel-Leiter */
+  const MAXPOT = 10000;
   /* Bonus-Regel: fair = Auszahlung ohne Bonus, plus = Gewinn ohne Bonus der Treffer. Wer (fast) nicht verlieren kann, bekommt keinen Bonus.
      Bei einem einzelnen Feld bleibt die Quote genau wie vorher. */
   const mitBonus = (fair, plus, bonus, einsatz) => Math.floor(fair + bonus * (plus > 0 ? Math.max(0, Math.min(1, (fair - einsatz) / plus)) : 0) + 1e-6);
@@ -260,7 +260,7 @@ const Casino = (() => {
 
   function render() {
     sync().forEach(toast);
-    bet = Math.min(bet, S.chips, MAXBET);
+    bet = Math.min(bet, S.chips);
     ({ lobby, bj: rBj, pk: rPk, rl: rRl, kf: rKf, dc: rDc, rang: rRang })[view]();
     const d = $("detail"); d.scrollTop = view === "lobby" ? d.scrollTop : 0;
   }
@@ -520,7 +520,7 @@ const Casino = (() => {
       <div class="cs-row cs-fuss"><button type="button" class="cs-btn" id="csRegel">Regeln</button>${teamKnopf}</div>
       <div class="cs-pop" id="csRegeln" hidden><div class="cs-glass cs-anm adv-form"><b>So läuft’s</b>
         <p class="cs-dim">Start: Abzeichen zählen grün 10, blau 25, rot 50, lila 100, gold 250 – mindestens 100 Chips. Neue Abzeichen bringen ihren Wert dazu. Wer unter 100 fällt, bekommt am nächsten Tag wieder 100.</p>
-        <p class="cs-dim">Pro Runde kannst du höchstens ${fmt(MAXBET)} Chips setzen (Doppeln und Teilen kommen obendrauf), die Würfel-Leiter endet bei ${fmt(MAXPOT)}. Den Bonus auf die Quote gibt es nur mit echtem Risiko: Wer fast alle Felder abdeckt, bekommt ihn nicht.</p>
+        <p class="cs-dim">Du kannst alles setzen. Beim Roulette musst du aber verlieren können, und den Bonus auf die Quote gibt es nur mit echtem Risiko: Wer fast alle Felder abdeckt, bekommt ihn nicht. Die Würfel-Leiter endet bei ${fmt(MAXPOT)}, mehr als 1.000.000 Chips gehen nicht.</p>
         <p class="cs-dim">Bei Gleichstand liegt vorn, wer den Stand zuerst hatte. Das Clubteam spielt außer Konkurrenz.</p>
         <button type="button" class="adv-btn" id="csRegelZu">Alles klar</button></div></div>
       ${beta() ? testLeiste() : ""}`);
@@ -558,12 +558,12 @@ const Casino = (() => {
       <div class="cs-chips">${[10, 25, 50, 100, 250].map((v) => `<button type="button" class="cs-chip" data-add="${v}" aria-label="${v} Chips" ${lock ? "disabled" : ""}>${ch(FARBE[v], v)}</button>`).join("")}</div>
       <div class="cs-row"><button type="button" class="cs-btn" data-bet="0" ${lock ? "disabled" : ""}>Neu</button><button type="button" class="cs-btn" data-bet="h" ${lock ? "disabled" : ""}>Hälfte</button><button type="button" class="cs-btn" data-bet="a" ${lock ? "disabled" : ""}>Max</button></div></div>`;
   }
-  function wireSetz(max = () => Math.min(S.chips, MAXBET)) {
+  function wireSetz(max = () => S.chips) {
     const upd = () => { $("csBet").textContent = fmt(bet); };
     document.querySelectorAll("[data-add]").forEach((b) => b.addEventListener("click", () => { bet = Math.min(max(), bet + +b.dataset.add); upd(); }));
     document.querySelectorAll("[data-bet]").forEach((b) => b.addEventListener("click", () => { const m = max(); bet = b.dataset.bet === "a" ? m : b.dataset.bet === "h" ? Math.floor(m / 2) : 0; upd(); }));
   }
-  function nimm(n) { if (n <= 0) { say("Erst Chips setzen.", "lose"); return false; } if (n > S.chips) { say("So viele Chips hast du nicht.", "lose"); return false; } if (n > MAXBET) { say(`Höchstens ${fmt(MAXBET)} Chips pro Runde.`, "lose"); return false; } chips(-n); return true; }
+  function nimm(n) { if (n <= 0) { say("Erst Chips setzen.", "lose"); return false; } if (n > S.chips) { say("So viele Chips hast du nicht.", "lose"); return false; } chips(-n); return true; }
 
   /* ---------- Karten ---------- */
   const cardHtml = (c, extra = "", attr = "") => c ? `<button type="button" class="cs-card${c.s === 1 || c.s === 2 ? " red" : ""} ${extra}" ${attr}><b>${RANKS[c.r]}</b><i>${SUITS[c.s]}</i></button>` : `<span class="cs-card back"></span>`;
@@ -1018,6 +1018,24 @@ const Casino = (() => {
     const t = a >= 1000 ? (a / 1000).toFixed(a % 1000 ? 1 : 0).replace(".", ",") + "k" : a;
     return `<span class="rl-m${v === 250 ? " gd" : ""}${String(t).length >= 4 ? " w4" : String(t).length === 3 ? " w3" : ""}">${ch(FARBE[v])}<b>${t}</b></span>`;
   }
+  /* Auswertung je Feld: faire Auszahlung und Bonus getrennt, siehe mitBonus */
+  function rlZahlt(bets, z) {
+    const einsatz = Object.values(bets).reduce((a, b) => a + b, 0);
+    let fair = 0, plus = 0, bonus = 0; const gew = [];
+    for (const [k2, a] of Object.entries(bets)) {
+      if (k2[0] === "z") {
+        if (+k2.slice(1) !== z) continue;
+        fair += a * 36; plus += a * 35; bonus += Math.floor(a * 36 * 1.1 * (z === 0 ? 37 / 36 : 1)) - a * 36; gew.push(k2);
+      } else {
+        const o = OUT[+k2.slice(1)];
+        if (o[1](z)) { fair += a * (o[2] + 1); plus += a * o[2]; bonus += a * (o[2] + 1) * 0.1; gew.push(k2); }
+        else if (z === 0) fair += a;
+      }
+    }
+    return { zurueck: mitBonus(fair, plus, bonus, einsatz), gew };
+  }
+  /* Tischregel: Es muss mindestens eine Zahl geben, bei der man Chips verliert */
+  const rlOhneRisiko = (bets) => { const e = Object.values(bets).reduce((a, b) => a + b, 0); return KESSEL.every((z) => rlZahlt(bets, z).zurueck >= e); };
   function rRl() {
     const sum = rlSumme(), dis = busy ? "disabled" : "";
     const feld = (k, cls, area, label) => `<button type="button" class="rl-f ${cls}${rl.bets[k] ? " has" : ""}${rl.gew && rl.gew.includes(k) ? " win" : ""}" data-k="${k}" style="grid-area:${area}" ${dis}>${label}${rlMarke(k)}</button>`;
@@ -1042,7 +1060,6 @@ const Casino = (() => {
     document.querySelectorAll("[data-k]").forEach((b) => b.addEventListener("click", () => {
       if (busy) return;
       if (rlSumme() + rl.wert > S.chips) { say("So viele Chips hast du nicht.", "lose"); return rRl(); }
-      if (rlSumme() + rl.wert > MAXBET) { say(`Höchstens ${fmt(MAXBET)} Chips pro Runde.`, "lose"); return rRl(); }
       const k = b.dataset.k; rl.bets[k] = (rl.bets[k] || 0) + rl.wert; rl.hist.push([k, rl.wert]); rl.gew = null; say(""); rRl();
     }));
     document.querySelectorAll("[data-w]").forEach((b) => b.addEventListener("click", () => { if (busy) return; rl.wert = +b.dataset.w; say(""); rRl(); }));
@@ -1052,6 +1069,7 @@ const Casino = (() => {
       if (busy) return;
       const einsatz = rlSumme();
       if (!einsatz) { say("Erst Chips auf den Tisch legen.", "lose"); return rRl(); }
+      if (rlOhneRisiko(rl.bets)) { say("So kannst du nicht verlieren – nimm ein Feld weg.", "lose"); return rRl(); }
       if (!nimm(einsatz)) return rRl();
       const bets = { ...rl.bets };
       const z = rnd(37), i = KESSEL.indexOf(z); busy = true; say(""); rl.gew = null;
@@ -1072,19 +1090,7 @@ const Casino = (() => {
         }
         if (p < 1) return requestAnimationFrame(schritt);
         rl.rot = bis; busy = false; rl.last = z; rl.recent = [z, ...rl.recent].slice(0, 8);
-        /* Auswertung je Feld: faire Auszahlung und Bonus getrennt, siehe mitBonus */
-        let fair = 0, plus = 0, bonus = 0; const gew = [];
-        for (const [k2, a] of Object.entries(bets)) {
-          if (k2[0] === "z") {
-            if (+k2.slice(1) !== z) continue;
-            fair += a * 36; plus += a * 35; bonus += Math.floor(a * 36 * 1.1 * (z === 0 ? 37 / 36 : 1)) - a * 36; gew.push(k2);
-          } else {
-            const o = OUT[+k2.slice(1)];
-            if (o[1](z)) { fair += a * (o[2] + 1); plus += a * o[2]; bonus += a * (o[2] + 1) * 0.1; gew.push(k2); }
-            else if (z === 0) fair += a;
-          }
-        }
-        const zurueck = mitBonus(fair, plus, bonus, einsatz);
+        const { zurueck, gew } = rlZahlt(bets, z);
         rl.gew = gew;
         const netto = zurueck - einsatz, farbe = rlName(z);
         if (zurueck) chips(zurueck);
@@ -1166,7 +1172,7 @@ const Casino = (() => {
       $("dcTake").onclick = () => { chips(dc.pot); say(`Mitgenommen: +${fmt(dc.pot)}`, "win"); dc.pot = 0; dc.stufe = 0; rDc(); };
     } else {
       document.querySelectorAll("[data-d]").forEach((b) => b.addEventListener("click", () => { const i = +b.dataset.d; dc.sel = dc.sel.includes(i) ? dc.sel.filter((x) => x !== i) : [...dc.sel, i]; dc.hit = null; say(""); rDc(); }));
-      wireSetz(() => Math.floor(Math.min(S.chips, MAXBET) / Math.max(1, dc.sel.length)));
+      wireSetz(() => Math.floor(S.chips / Math.max(1, dc.sel.length)));
       $("dcGo").onclick = () => {
         if (!dc.sel.length) { say("Erst ein Feld wählen.", "lose"); return rDc(); }
         if (!dcBereit()) return;

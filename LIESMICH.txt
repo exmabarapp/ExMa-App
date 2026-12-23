@@ -477,3 +477,6 @@ Version 242
 - Testknöpfe (?beta) nur noch lokal oder mit Team-Login.
 - Alle Tische und die Lobby passen ohne Scrollen auf Handy (hoch und quer), Tablet und PC.
 - Neue Casino-Kachel auf der Startseite (nur im Zeitraum).
+
+Version 243
+- Casino: kein Höchsteinsatz mehr. Beim Roulette wird ein Einsatz abgelehnt, mit dem man nicht verlieren kann.
