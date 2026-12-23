@@ -487,6 +487,9 @@ Version 244
 Version 245
 - Casino: Diamantenfeld-Quote zwischen alt und v244 (0,97 × faire Quote^0,6).
 
+Version 252
+- Casino: Regel-Fenster scrollbar, große Guthaben passen neben das Glücksrad, Doppelt-Uhr unter der iPhone-Aussparung
+
 Version 251
 - Casino: Glücksrad (ein Dreh pro Tag) mit Chips, Doppelt, Rettungsring, Radar, Extra-Tausch, Zweiter Wurf, Spion
 

@@ -616,7 +616,7 @@ const Casino = (() => {
     shell("ExMa Royale", `
       ${anm}${ende}
       <div class="cs-hero">
-        <span><span class="cs-kick">DEIN GUTHABEN</span><b class="cs-num">${fmt(S.chips)}</b>
+        <span><span class="cs-kick">DEIN GUTHABEN</span><b class="cs-num${S.chips >= 1000000 ? " lang2" : S.chips >= 100000 ? " lang1" : ""}">${fmt(S.chips)}</b>
           <span class="cs-dim" style="display:block;margin-top:2px;font-size:11px">Platz ${platz()} von ${anzahl()} \u00b7 ${vorbei() ? "Spielschluss" : "noch " + Math.max(0, Math.ceil((ENDE - now()) / 864e5)) + " Tage"}</span>${extras.length ? `<span class="cs-extras">${extras.join(" · ")}</span>` : ""}</span>
         ${S.name && !vorbei() ? `<button type="button" class="cs-radknopf${darfDrehen() ? " bereit" : ""}" id="csRadAuf" ${darfDrehen() ? "" : "disabled"} aria-label="Glücksrad">${radBild()}<b>${darfDrehen() ? "Drehen!" : "Morgen"}</b></button>`
           : `<span class="cs-stack"><i>${ch(FARBE[250])}</i><i>${ch(FARBE[100])}</i><i>${ch(FARBE[50])}</i></span>`}

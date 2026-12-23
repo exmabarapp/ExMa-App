@@ -3803,3 +3803,8 @@ s.abg { text-decoration-color: #ff3b3b; text-decoration-thickness: 2px; opacity:
 .cs-btn.cs-exknopf.on { outline: 2px solid #fff; }
 .cs-v-lobby.quer .cs-radknopf { width: 52px; height: 52px; } .cs-v-lobby.quer .cs-radknopf b { font-size: 9px; padding: 1px 6px; } .cs-v-lobby.quer .cs-hero { gap: 6px; } .cs-v-lobby.quer .cs-extras { font-size: 9px; }
 .cs-v-lobby.quer .cs-hero .cs-num { font-size: 26px; }
+.cs-dop { padding-top: calc(7px + env(safe-area-inset-top, 0px)); height: calc(56px + env(safe-area-inset-top, 0px)); }
+.cs-v-lobby.quer .cs-kick { white-space: nowrap; letter-spacing: .08em; font-size: 9px; }
+#csRegeln .cs-anm { max-height: calc(100vh - 40px); max-height: calc(100dvh - 40px - env(safe-area-inset-top, 0px)); overflow-y: auto; overscroll-behavior: contain; }
+.cs-v-lobby .cs-hero .cs-num.lang1 { font-size: 34px; } .cs-v-lobby .cs-hero .cs-num.lang2 { font-size: 26px; }
+.cs-v-lobby.quer .cs-hero .cs-num.lang1 { font-size: 21px; } .cs-v-lobby.quer .cs-hero .cs-num.lang2 { font-size: 18px; }
