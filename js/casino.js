@@ -252,7 +252,7 @@ const Casino = (() => {
       <header class="cs-head"><button class="cs-back" id="backBtn" type="button" aria-label="Zurück"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><b>${title}</b><span class="cs-bal" id="csBal">${fmt(S.chips)}</span></header>
       <span class="cs-dop" id="csDop" hidden><small>DOPPELT</small><b></b></span>
       ${inner}</div>`;
-    { const rest = radDreht ? 0 : Math.ceil(((rad().dop || 0) - now().getTime()) / 1000); if (rest > 0) { const el = $("csDop"); el.hidden = false; el.parentNode.classList.add("dop-an"); el.lastElementChild.textContent = `${Math.floor(rest / 60)}:${String(rest % 60).padStart(2, "0")}`; } }
+    uhr();
     fit();
     $("backBtn").addEventListener("click", () => { if (radOffen) return radZu(); if (rangOffen) return rangZu(); if (view !== "lobby" && !busy) { view = "lobby"; tip = ""; render(); } else if (!busy) closeDetail(); });
   }
@@ -680,7 +680,7 @@ const Casino = (() => {
   const CHANCEN = { 100: 60, 150: 40, 250: 20, 1000: 4, rettung: 18, dop: 18, radar: 10, tausch: 10, wurf: 10, spion: 10 };
   const DAUER = [[30, 8], [60, 4], [90, 2], [120, 2], [150, 1], [300, 1]];          /* Doppelt: Sekunden, Gewicht (zusammen 18) */
   const DREH_MS = 3800;
-  let radOffen = false, radDreht = false;
+  let radOffen = false, radDreht = false, radPause = 0;
   const rad = () => S.rad || (S.rad = {});
   const hat = (k) => (k === "rettung" ? rad().rettung === tag() : (rad()[k] || 0) > now().getTime());
   const dopAn = () => hat("dop");
@@ -697,21 +697,51 @@ const Casino = (() => {
     return { zurueck, netto: zurueck - einsatz, txt };
   }
 
+  /* Jedes Extra hat eine eigene Farbe und ein eigenes Zeichen (gleich auf dem Rad und im Erklärfenster) */
+  const EXF = { rettung: "#1f6fa8", dop: "#0d0f14", radar: "#0d5c36", tausch: "#5b2a86", wurf: "#b8520f", spion: "#3b4252" };
+  const zeichen = (k) => ({
+    rettung: `<circle r="10" fill="none" stroke="#fff" stroke-width="7.5"/><circle r="10" fill="none" stroke="#e0313f" stroke-width="7.5" stroke-dasharray="7.854 7.854" stroke-dashoffset="3.93"/><circle r="13.75" fill="none" stroke="#8d1a24" stroke-width=".8"/><circle r="6.25" fill="none" stroke="#8d1a24" stroke-width=".8"/>`,
+    dop: `<circle r="13.5" fill="#f6c344" stroke="#fff1c2" stroke-width="1.5"/><text y=".8" text-anchor="middle" dominant-baseline="central" font-family="Dela Gothic One, Arial Black, sans-serif" font-size="13" fill="#241604">×2</text>`,
+    radar: `<circle r="13.5" fill="#06351f" stroke="#7dffb0" stroke-width="1.4"/><circle r="8" fill="none" stroke="#7dffb0" stroke-width=".8" opacity=".6"/><path d="M0 0 L0 -13 A13 13 0 0 1 11.3 -6.5Z" fill="#7dffb0" opacity=".75"/><circle cx="-5" cy="4" r="2.2" fill="#eaffef"/><circle r="1.6" fill="#7dffb0"/>`,
+    tausch: `<rect x="-12" y="-11" width="13" height="18" rx="2.5" fill="#fbf1d4" transform="rotate(-14 -5 -2)"/><rect x="-1" y="-7" width="13" height="18" rx="2.5" fill="#fff" stroke="#5b2a86" stroke-width="1" transform="rotate(12 5 2)"/><path d="M1 -13 Q10 -15 12 -8 M12 -8 l-4 -1 M12 -8 l1.5 -4" fill="none" stroke="#ffd98a" stroke-width="2" stroke-linecap="round"/>`,
+    wurf: `<rect x="-9" y="-9" width="18" height="18" rx="4" fill="#fff8e6" transform="rotate(-12)"/><g fill="#b8520f"><circle cx="-4.5" cy="-3" r="2"/><circle r="2"/><circle cx="4.5" cy="3" r="2"/></g><path d="M-13 3 A13.5 13.5 0 0 0 8 11 M8 11 l-4.5 .3 M8 11 l-1.5 -4.2" fill="none" stroke="#ffd98a" stroke-width="2" stroke-linecap="round"/>`,
+    spion: `<path d="M4 4 L12 12" stroke="#e3ae45" stroke-width="5" stroke-linecap="round"/><circle cx="-2.5" cy="-2.5" r="9.5" fill="#cfe6f5" stroke="#e3ae45" stroke-width="3"/><text x="-2.5" y="-2" text-anchor="middle" dominant-baseline="central" font-family="Arial Black, sans-serif" font-size="11" fill="#1f2430">?</text>`
+  })[k];
   function radBild() {
     const xy = (w, r) => `${(r * Math.sin(w * Math.PI / 180)).toFixed(2)} ${(-r * Math.cos(w * Math.PI / 180)).toFixed(2)}`;
-    const text = { rettung: "Ring", dop: "×2", radar: "Radar", tausch: "Tausch", wurf: "Wurf", spion: "Spion" };
     return `<svg viewBox="-104 -104 208 208" aria-hidden="true"><circle r="102" fill="#e3ae45"/>${RAD.map((k, i) => {
-      const zahl = !isNaN(+k), f = k === "1000" ? "#f6c344" : k === "dop" ? "#0d0f14" : zahl ? (i % 4 ? "#8a1230" : "#a3163a") : "#1d5b4a";
-      return `<path d="M0 0 L${xy(i * 30, 96)} A96 96 0 0 1 ${xy(i * 30 + 30, 96)}Z" fill="${f}" stroke="#f3d488" stroke-width="1"/>
-        <text transform="rotate(${i * 30 + 15}) translate(0 -66) rotate(-90)" text-anchor="middle" dominant-baseline="central" font-family="Dela Gothic One, Arial Black, sans-serif" font-size="${zahl ? 16 : 12}" fill="${k === "1000" ? "#241604" : "#fff3d6"}">${zahl ? fmt(+k) : text[k]}</text>`;
+      const zahl = !isNaN(+k), f = k === "1000" ? "#f6c344" : zahl ? (i % 4 ? "#8a1230" : "#a3163a") : EXF[k];
+      return `<path d="M0 0 L${xy(i * 30, 96)} A96 96 0 0 1 ${xy(i * 30 + 30, 96)}Z" fill="${f}" stroke="#f3d488" stroke-width="1"/>` + (zahl
+        ? `<text transform="rotate(${i * 30 + 15}) translate(0 -66) rotate(-90)" text-anchor="middle" dominant-baseline="central" font-family="Dela Gothic One, Arial Black, sans-serif" font-size="16" fill="${k === "1000" ? "#241604" : "#fff3d6"}">${fmt(+k)}</text>`
+        : `<g transform="rotate(${i * 30 + 15}) translate(0 -73)">${zeichen(k)}</g>`);
     }).join("")}${Array.from({ length: 12 }, (_, i) => `<circle cx="${xy(i * 30, 99).split(" ")[0]}" cy="${xy(i * 30, 99).split(" ")[1]}" r="2.2" fill="#fff8e6"/>`).join("")}
       <circle r="17" fill="#fbf1d4" stroke="#7a5210" stroke-width="3"/></svg>`;
+  }
+  /* Erklärfenster nach dem Dreh: Extra in einer Blase im Look des Radfelds */
+  const dauerText = (sek) => (sek < 300 ? `${sek} Sekunden` : "5 Minuten");
+  function info(k, sek) {
+    const titel = k === "dop" ? "Doppelt" : EX[k];
+    const text = {
+      rettung: "Fällst du heute auf 0 Chips, bekommst du deinen Einsatz zurück, höchstens 1.000. Gilt bis Mitternacht.",
+      dop: `Deine Gewinne zählen ${dauerText(sek)} lang doppelt, höchstens +1.000 je Runde. Die Uhr läuft, sobald du auf „Verstanden“ drückst.`,
+      radar: "Diamantenfeld: Tippe auf „Radar“ und dann auf eine Reihe. Du siehst, wie viele Bomben darin liegen.",
+      tausch: "Bilderpoker: Du darfst einmal zusätzlich Karten tauschen.",
+      wurf: "Würfel: Schalte „Zweiter Wurf“ ein. Triffst du gar nichts, wird noch einmal gewürfelt.",
+      spion: "Blackjack: Du darfst dir die verdeckte Karte der Bank ansehen."
+    }[k];
+    const klein = k === "rettung" || k === "dop" ? "" : `<small>Einmal nutzbar · 24 Stunden haltbar · bis ${fmt(EXTRA_MAX)} Einsatz</small>`;
+    return `<div class="cs-blase" style="--f:${EXF[k]}"><svg viewBox="-17 -17 34 34" aria-hidden="true">${zeichen(k)}</svg></div><b>${titel}</b><p>${text}</p>${klein}<button type="button" id="radOk">Verstanden</button>`;
   }
   function radAuf() {
     const el = $("csRad"); if (!el || !darfDrehen()) return;
     radOffen = true; el.hidden = false;
   }
-  function radZu() { if (radDreht) return; radOffen = false; render(); }
+  function radZu() {
+    if (radDreht) return;
+    /* Die Doppelt-Zeit beginnt erst, wenn das Erklärfenster zu ist */
+    if (radPause) { rad().dop = now().getTime() + radPause * 1000; radPause = 0; save(); }
+    radOffen = false; render();
+  }
   function radDrehen() {
     if (radDreht || !darfDrehen()) return;
     const k = gewichtet(Object.entries(CHANCEN));
@@ -720,7 +750,7 @@ const Casino = (() => {
     const r = rad(); r.letzt = tag();
     let text;
     if (!isNaN(+k)) { chips(+k); text = `+${fmt(+k)} Chips!`; }
-    else if (k === "dop") { r.dop = now().getTime() + DREH_MS + sek * 1000; text = `Doppelt! ${sek < 300 ? sek + " Sekunden" : "5 Minuten"} lang – los!`; }
+    else if (k === "dop") { r.dop = now().getTime() + DREH_MS + sek * 1000; text = `Doppelt! ${dauerText(sek)}`; }
     else if (k === "rettung") { r.rettung = tag(); text = "Rettungsring! Gilt heute."; }
     else { r[k] = now().getTime() + 864e5; text = `${EX[k]}! 24 Stunden haltbar.`; }
     save();
@@ -736,16 +766,44 @@ const Casino = (() => {
       if (!$("radText")) return;
       $("radText").textContent = text; $("radText").classList.add("da");
       knopf.disabled = false; knopf.textContent = "Super!"; knopf.onclick = radZu;
+      if (isNaN(+k)) {
+        radPause = sek;
+        const feld = $("csRad").querySelector(".cs-radfeld");
+        knopf.disabled = true;
+        setTimeout(() => {
+          if (!feld.isConnected || !radOffen) return;
+          feld.hidden = true;
+          $("csRad").insertAdjacentHTML("beforeend", `<div class="cs-info cs-anm" role="dialog" aria-label="Extra erhalten">${info(k, sek)}</div>`);
+          $("radOk").onclick = radZu;
+        }, 900);
+      }
     }, ruhig ? 300 : DREH_MS);
   }
-  /* Doppelt-Uhr im Halbkreis oben (Lobby und Spiele) */
-  setInterval(() => {
+  /* Uhr im Halbkreis oben: Doppelt in Minuten:Sekunden, sonst das passende Extra in Stunden:Minuten */
+  const SPIEL_EX = { bj: "spion", pk: "tausch", kf: "radar", dc: "wurf" };
+  const zwei = (n) => String(n).padStart(2, "0");
+  function restMs(k) {
+    if (!hat(k)) return 0;
+    if (k !== "rettung") return rad()[k] - now().getTime();
+    const ende = now(); ende.setHours(24, 0, 0, 0); return ende - now();
+  }
+  function uhr() {
     const el = $("csDop"); if (!el || !S) return;
-    const rest = radDreht ? 0 : Math.ceil(((rad().dop || 0) - now().getTime()) / 1000);
-    el.hidden = rest <= 0;
-    el.parentNode.classList.toggle("dop-an", rest > 0);
-    if (rest > 0) el.lastElementChild.textContent = `${Math.floor(rest / 60)}:${String(rest % 60).padStart(2, "0")}`;
-  }, 250);
+    let k = null, ms = 0;
+    if (!radDreht && !radPause) {
+      if (hat("dop")) k = "dop";
+      else if (view === "lobby") k = Object.keys(EX).filter(hat).sort((x, y) => restMs(x) - restMs(y))[0];
+      else k = [SPIEL_EX[view], "rettung"].find((x) => x && hat(x));
+      if (k) ms = restMs(k);
+    }
+    el.hidden = ms <= 0;
+    el.parentNode.classList.toggle("dop-an", ms > 0);
+    if (ms <= 0) return;
+    const sek = Math.ceil(ms / 1000), min = Math.ceil(ms / 60000);
+    el.firstElementChild.textContent = k === "dop" ? "DOPPELT" : EX[k].toUpperCase();
+    el.lastElementChild.textContent = k === "dop" ? `${Math.floor(sek / 60)}:${zwei(sek % 60)}` : `${zwei(Math.floor(min / 60))}:${zwei(min % 60)}`;
+  }
+  setInterval(uhr, 250);
 
   /* ---------- Einsatz ---------- */
   function setz(lock, label = "Einsatz") {
