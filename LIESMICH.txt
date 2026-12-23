@@ -483,3 +483,6 @@ Version 243
 
 Version 244
 - Casino: alle fünf Würfel-Felder bringen höchstens den Einsatz zurück. Diamantenfeld: Quote steigt deutlich flacher (0,97 × Wurzel der fairen Quote).
+
+Version 245
+- Casino: Diamantenfeld-Quote zwischen alt und v244 (0,97 × faire Quote^0,6).

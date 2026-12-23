@@ -1101,10 +1101,10 @@ const Casino = (() => {
     };
   }
 
-  /* Diamantenfeld: 25 Felder, 1–5 Bomben. Quote steigt flach: 0,97 × Wurzel aus der fairen Quote, mindestens ×1, bei ×100 wird automatisch ausgezahlt. */
+  /* Diamantenfeld: 25 Felder, 1–5 Bomben. Quote steigt flach: 0,97 × (faire Quote)^0,6, mindestens ×1, bei ×100 wird automatisch ausgezahlt. */
   const KF_DIA = `<svg viewBox="-8 -8 16 16" width="26" height="26" aria-hidden="true"><path d="M-6 -3 L-3 -6 H3 L6 -3 L0 6Z" fill="#2fbf71" stroke="#0f5132" stroke-width="1"/><path d="M-6 -3 H6 M-3 -6 L-1.5 -3 L0 6 L1.5 -3 L3 -6" fill="none" stroke="#c9f7dc" stroke-width=".7"/></svg>`, KF_BOM = `<svg viewBox="-8 -9 16 16" width="26" height="26" aria-hidden="true"><circle cy="1.2" r="4.6" fill="#15171c"/><rect x="-1.6" y="-5.4" width="3.2" height="2.6" rx=".6" fill="#3a3f4a"/><path d="M0 -5.4 q1.5-2.2 3.4-1.6" fill="none" stroke="#C8A951" stroke-width=".9"/><circle cx="3.8" cy="-7.2" r="1.1" fill="#f28c28"/><circle cx="-1.6" cy="-.4" r="1.1" fill="#fff" opacity=".5"/></svg>`;
   const binom = (n, k) => { let r = 1; for (let i = 0; i < k; i++) r = r * (n - i) / (i + 1); return r; };
-  const kfMult = (k, m) => (k ? Math.min(100, Math.max(1, .97 * Math.sqrt(binom(25, k) / binom(25 - m, k)))) : 0);
+  const kfMult = (k, m) => (k ? Math.min(100, Math.max(1, .97 * Math.pow(binom(25, k) / binom(25 - m, k), .6))) : 0);
   function rKf() {
     const n = kf ? kf.n : (rKf.n || 3), play = kf && !kf.done, k = kf ? kf.open.length : 0;
     const m = kf ? kfMult(k, n) : 0, next = kfMult(k + 1, n);
