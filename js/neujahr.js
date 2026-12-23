@@ -78,11 +78,27 @@ window.NJ = (() => {
     /* ---- Flaschen: je Pixel schattiertes Glas (Fresnel, raues Glanzlicht), matte Folie ---- */
     function prof(v) { if (v < 0.02) return 0.13 + v * 2; if (v < 0.52) return 0.17; if (v < 0.74) { const u = (v - 0.52) / 0.22; return 0.17 - 0.11 * u * u * (3 - 2 * u); } if (v < 0.95) return 0.06 - (v - 0.74) * 0.05; return 0.063; }
     const noise = (() => { const R = rng(17), N = 64, a = Float32Array.from({ length: N * N }, R); return (x, y) => { const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi, at = (i, j) => a[((j & 63) << 6) + (i & 63)], sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy); return (at(xi, yi) * (1 - sx) + at(xi + 1, yi) * sx) * (1 - sy) + (at(xi, yi + 1) * (1 - sx) + at(xi + 1, yi + 1) * sx) * sy; }; })();
-    function bottle(h, seed) {
+    /* Limoncello-Flasche: klares Glas, gelber Inhalt, Etikett mit Zitrone */
+    function profL(v) { if (v < 0.02) return 0.135 + v * 0.75; if (v < 0.56) return 0.15; if (v < 0.71) { const u = (v - 0.56) / 0.15; return 0.15 - 0.098 * u * u * (3 - 2 * u); } if (v < 0.92) return 0.052; return 0.064; }
+    function etikett(x, h) {
+      x.save(); x.scale(S, S);
+      const cx = x.canvas.width / S / 2, w = h * 0.27, y = h * 0.55, hh = h * 0.3;
+      const gr = x.createLinearGradient(cx - w / 2, 0, cx + w / 2, 0); gr.addColorStop(0, "#d9cfae"); gr.addColorStop(0.35, "#fffaea"); gr.addColorStop(1, "#c4b78f");
+      x.fillStyle = gr; x.beginPath(); x.roundRect(cx - w / 2, y, w, hh, 3); x.fill();
+      x.strokeStyle = "#2f7a46"; x.lineWidth = 0.8; x.strokeRect(cx - w / 2 + 1.5, y + 1.5, w - 3, hh - 3);
+      const ly = y + hh * 0.34, r = h * 0.052;
+      x.fillStyle = "#ffcf1f"; x.beginPath(); x.ellipse(cx, ly, r * 1.3, r, -0.35, 0, TAU); x.fill();
+      x.beginPath(); x.arc(cx + r * 1.22, ly - r * 0.45, r * 0.28, 0, TAU); x.arc(cx - r * 1.22, ly + r * 0.45, r * 0.22, 0, TAU); x.fill();
+      x.fillStyle = "#2f8a4a"; x.beginPath(); x.ellipse(cx - r * 0.5, ly - r * 1.15, r * 0.75, r * 0.34, 0.45, 0, TAU); x.fill();
+      x.fillStyle = "#1d3f8a"; x.textAlign = "center"; x.textBaseline = "alphabetic"; x.font = "400 20px 'Yellowtail'";
+      const f = (w - 5) / x.measureText("Limoncello").width; x.translate(cx, y + hh * 0.82); x.scale(f, f * 1.25); x.fillText("Limoncello", 0, 0);
+      x.restore();
+    }
+    function bottle(h, seed, limo) {
       const wd = Math.ceil(h * 0.4 * S), ht = Math.ceil(h * S), [c] = make(wd, ht, 1), [rimC] = make(wd, ht, 1);
       const x = c.getContext("2d"), rx = rimC.getContext("2d"), im = x.createImageData(wd, ht), rm = rx.createImageData(wd, ht), d = im.data, m = rm.data;
       for (let py = 0; py < ht; py++) {
-        const v = 1 - py / ht, foil = v > 0.755, r = prof(v) * h * S * (foil && v < 0.775 ? 1.1 : 1);
+        const v = 1 - py / ht, foil = limo ? v > 0.9 : v > 0.755, r = (limo ? profL(v) : prof(v)) * h * S * (!limo && foil && v < 0.775 ? 1.1 : 1);
         for (let px = 0; px < wd; px++) {
           const u = (px - wd / 2 + 0.5) / r, e = cl((1 - Math.abs(u)) * r + 0.5); if (e <= 0 || Math.abs(u) > 1) continue;
           const n = Math.sqrt(Math.max(0, 1 - u * u)), fr = Math.pow(1 - n, 2.4), rough = noise(px / 3 + seed, py / 9), grain = noise(px / 1.4, py / 1.4 + seed);
@@ -92,6 +108,13 @@ window.NJ = (() => {
             const lit = cl(0.42 * n - 0.3 * u + fold * 0.85 + 0.12), sp = Math.pow(cl(1 - Math.abs(u + 0.4 + fold * 0.5) * 3), 2) * 0.6;
             cr = 58 + 168 * lit + 70 * sp + grain * 22; cg = 38 + 128 * lit + 70 * sp + grain * 18; cb = 12 + 52 * lit + 46 * sp + grain * 8;
             if (Math.abs(v - 0.778) < 0.006 || Math.abs(v - 0.94) < 0.008) { cr *= 0.55; cg *= 0.55; cb *= 0.55; }
+          } else if (limo) {
+            const full = v < 0.66, thick = 1 - n;
+            const brk = 0.6 + 0.4 * sm((noise(px / 30 + seed, py / (14 * S)) - 0.3) * 3);
+            const hl = (Math.exp(-Math.pow((u + 0.56) / 0.07, 2)) * 0.85 + Math.exp(-Math.pow((u + 0.36) / 0.025, 2)) * 0.5) * brk * sm((v - 0.04) / 0.08);
+            if (full) { const glowin = Math.exp(-Math.pow((u - 0.2) / 0.55, 2)); cr = 168 + 82 * glowin - 40 * thick; cg = 118 + 90 * glowin - 45 * thick; cb = 6 + 22 * glowin; if (v > 0.645) { cr += 30; cg += 40; cb += 40; } }
+            else { cr = 40 + 90 * thick; cg = 58 + 105 * thick; cb = 82 + 115 * thick; }
+            cr += hl * 120 + fr * 60; cg += hl * 130 + fr * 90; cb += hl * 140 + fr * 110;
           } else {
             const wine = v < 0.6 ? 1 : 0, thick = 1 - n; /* am Rand viel Glas, in der Mitte dunkler Inhalt */
             cr = 4 + 10 * thick * thick + (1 - wine) * 6; cg = 20 + 62 * Math.pow(thick, 1.5) + (1 - wine) * 16; cb = 16 + 34 * thick + (1 - wine) * 10;
@@ -108,6 +131,7 @@ window.NJ = (() => {
         }
       }
       x.putImageData(im, 0, 0); rx.putImageData(rm, 0, 0);
+      if (limo) etikett(x, h);
       const tint = PAL.map(([col]) => { const [t, z] = make(wd, ht, 1); z.drawImage(rimC, 0, 0); z.globalCompositeOperation = "source-in"; z.fillStyle = col; z.fillRect(0, 0, wd, ht); return t; });
       return { c, tint };
     }
@@ -174,7 +198,7 @@ window.NJ = (() => {
       const ao = co.createRadialGradient(b.x, b.y - 10 * k, 0, b.x, b.y - 10 * k, b.h * 0.17); ao.addColorStop(0, "rgba(4,14,30,.6)"); ao.addColorStop(1, "rgba(4,14,30,0)"); co.fillStyle = ao; co.fillRect(b.x - rw, b.y - 20 * k, rw * 2, 16 * k);
       sn.restore(); co.restore();
     }
-    const BOTS = BOT.map((b, i) => bottle(b.h, i * 11 + 1));
+    const BOTS = BOT.map((b, i) => bottle(b.h, i * 11 + 1, i === 1));
     const [TITLE, ti] = full();
     ti.textAlign = "center"; ti.shadowColor = "rgba(0,5,20,.95)"; ti.shadowBlur = 18 * S; ti.fillStyle = "#fdf7ea"; ti.font = "400 50px 'Gloock'"; ti.fillText("Vorsätze?", W / 2, 55);
     { const gr = ti.createLinearGradient(60, 0, 300, 0); gr.addColorStop(0, "#ffd27a"); gr.addColorStop(0.5, "#fff1c6"); gr.addColorStop(1, "#ffbf5a"); ti.fillStyle = gr; ti.font = "400 43px 'Gloock'"; ti.fillText("Erst morgen!", W / 2, 100);

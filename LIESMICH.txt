@@ -468,3 +468,5 @@ Version 238 – Silvester (js/silvester.js, 27.12.–1.1.): goldene Deko, Countd
 Version 239 – Drinks-Seite: „Special“-Schild verdeckt keine langen Namen mehr. Neujahrsparty: 0:00–0:10 ein Shot pro Person aufs Haus im Programm, Punkt „23:00 Anstoßen“ entfernt.
 
 Version 240 – Neujahrs-Kachel: „Neujahrsparty“ in roter Schreibschrift unter dem Motto.
+
+Version 241 – Neujahrs-Kachel: mittlere Flasche ist jetzt eine Limoncello-Flasche.
