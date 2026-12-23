@@ -518,3 +518,6 @@ Version 253
 
 Version 254
 - Glücksrad: Radar heißt jetzt Blindgänger (eine Bombe wird verziehen, Einsatz zurück, einmal in 24 Std).
+
+Version 255
+- Glücksrad neu gestaltet: detaillierte Felder, Medaillons, Goldrand; Erklärfenster passend.

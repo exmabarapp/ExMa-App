@@ -3819,3 +3819,11 @@ s.abg { text-decoration-color: #ff3b3b; text-decoration-thickness: 2px; opacity:
 .cs-info small { font-size: 11.5px; opacity: .75; }
 .cs-info button { width: 100%; border: 0; border-radius: 14px; padding: 13px; margin-top: 4px; background: #ffd23f; color: #241604; font: 800 15px var(--f-body); cursor: pointer; }
 .cs-dop { width: 124px; } .cs-dop small { letter-spacing: .08em; white-space: nowrap; }
+
+/* Rad und Blase detaillierter (v255) */
+.casino-page .cs-radfeld { width: min(350px, 94vw); padding-left: 8px; padding-right: 8px; }
+.cs-radhalter { width: min(316px, 82vw, 52vh); filter: drop-shadow(0 10px 16px rgba(0,0,0,.55)); }
+.cs-radhalter .zeiger { top: -9px; margin-left: -15px; width: 30px; height: 38px; border: 0; background: linear-gradient(135deg, #fff6d2, #e3ae45 45%, #8a5a12); clip-path: polygon(50% 100%, 4% 26%, 14% 6%, 50% 0, 86% 6%, 96% 26%); filter: drop-shadow(0 3px 3px rgba(0,0,0,.7)); }
+.cs-radhalter .zeiger::after { content: ""; position: absolute; left: 50%; top: 7px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #ff8d9d, #a30f2d 70%); box-shadow: 0 0 0 1.5px #5a3a06; }
+.cs-blase { width: 112px; height: 112px; border: 0; background: none; box-shadow: 0 10px 22px rgba(0,0,0,.45); }
+.cs-blase svg { width: 100%; height: 100%; }

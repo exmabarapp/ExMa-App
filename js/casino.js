@@ -700,22 +700,59 @@ const Casino = (() => {
   /* Jedes Extra hat eine eigene Farbe und ein eigenes Zeichen (gleich auf dem Rad und im Erklärfenster) */
   const EXF = { rettung: "#1f6fa8", dop: "#0d0f14", blind: "#0d5c36", tausch: "#5b2a86", wurf: "#b8520f", spion: "#3b4252" };
   const zeichen = (k) => ({
-    rettung: `<circle r="10" fill="none" stroke="#fff" stroke-width="7.5"/><circle r="10" fill="none" stroke="#e0313f" stroke-width="7.5" stroke-dasharray="7.854 7.854" stroke-dashoffset="3.93"/><circle r="13.75" fill="none" stroke="#8d1a24" stroke-width=".8"/><circle r="6.25" fill="none" stroke="#8d1a24" stroke-width=".8"/>`,
-    dop: `<circle r="13.5" fill="#f6c344" stroke="#fff1c2" stroke-width="1.5"/><text y=".8" text-anchor="middle" dominant-baseline="central" font-family="Dela Gothic One, Arial Black, sans-serif" font-size="13" fill="#241604">×2</text>`,
-    blind: `<circle cx="-1" cy="3" r="10" fill="#0b0d10" stroke="#cfd6de" stroke-width="1.2"/><rect x="-5" y="-10.5" width="8" height="5" rx="1.2" fill="#0b0d10" stroke="#cfd6de" stroke-width="1"/><path d="M-1 -10.5 Q0 -15 6 -13 Q9 -12 9 -8" fill="none" stroke="#e3ae45" stroke-width="1.6" stroke-linecap="round"/><path d="M-5 -1 l8 8 M3 -1 l-8 8" stroke="#7dffb0" stroke-width="2.6" stroke-linecap="round"/><g fill="#cfd6de" opacity=".85"><circle cx="11" cy="-6" r="2.6"/><circle cx="13" cy="-10.5" r="1.8"/></g>`,
-    tausch: `<rect x="-12" y="-11" width="13" height="18" rx="2.5" fill="#fbf1d4" transform="rotate(-14 -5 -2)"/><rect x="-1" y="-7" width="13" height="18" rx="2.5" fill="#fff" stroke="#5b2a86" stroke-width="1" transform="rotate(12 5 2)"/><path d="M1 -13 Q10 -15 12 -8 M12 -8 l-4 -1 M12 -8 l1.5 -4" fill="none" stroke="#ffd98a" stroke-width="2" stroke-linecap="round"/>`,
-    wurf: `<rect x="-9" y="-9" width="18" height="18" rx="4" fill="#fff8e6" transform="rotate(-12)"/><g fill="#b8520f"><circle cx="-4.5" cy="-3" r="2"/><circle r="2"/><circle cx="4.5" cy="3" r="2"/></g><path d="M-13 3 A13.5 13.5 0 0 0 8 11 M8 11 l-4.5 .3 M8 11 l-1.5 -4.2" fill="none" stroke="#ffd98a" stroke-width="2" stroke-linecap="round"/>`,
-    spion: `<path d="M4 4 L12 12" stroke="#e3ae45" stroke-width="5" stroke-linecap="round"/><circle cx="-2.5" cy="-2.5" r="9.5" fill="#cfe6f5" stroke="#e3ae45" stroke-width="3"/><text x="-2.5" y="-2" text-anchor="middle" dominant-baseline="central" font-family="Arial Black, sans-serif" font-size="11" fill="#1f2430">?</text>`
+    /* Rettungsring mit Leine */
+    rettung: `<circle r="13.6" fill="none" stroke="#f3e2b8" stroke-width="1.3"/><circle r="9.6" fill="none" stroke="#fff" stroke-width="6.8"/><circle r="9.6" fill="none" stroke="#e0313f" stroke-width="6.8" stroke-dasharray="7.54 7.54" stroke-dashoffset="3.77"/><circle r="13" fill="none" stroke="#7d1420" stroke-width=".6"/><circle r="6.2" fill="none" stroke="#7d1420" stroke-width=".6"/><path d="M-9 -6.6 A11.2 11.2 0 0 1 -2 -11" fill="none" stroke="#fff" stroke-width="1.3" stroke-linecap="round" opacity=".85"/>${[45, 135, 225, 315].map((w) => `<g transform="rotate(${w})"><rect x="-1.2" y="-14.4" width="2.4" height="8.6" rx=".9" fill="#c99a45" stroke="#6e4a12" stroke-width=".5"/></g>`).join("")}`,
+    /* Goldmünze ×2 mit Uhrstrichen */
+    dop: `<circle r="14" fill="#a8741a"/><circle r="12.6" fill="#f6c344" stroke="#fff1c2" stroke-width=".9"/>${Array.from({ length: 12 }, (_, i) => `<path d="M0 -11.6 V-9.8" stroke="#8a5a0c" stroke-width="${i % 3 ? .6 : 1.3}" transform="rotate(${i * 30})"/>`).join("")}<circle r="8.6" fill="#ffdf7e"/><text y=".7" text-anchor="middle" dominant-baseline="central" font-family="Dela Gothic One, Arial Black, sans-serif" font-size="10.5" fill="#241604">×2</text><path d="M-9.5 -5 A11 11 0 0 1 -3 -10.4" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round"/>`,
+    /* Blindgänger: Bombe mit erloschener Lunte und Rauch */
+    blind: `<ellipse cx="-1" cy="13" rx="9" ry="1.6" fill="#000" opacity=".35"/><circle cx="-1.5" cy="3" r="9.8" fill="#14171c" stroke="#9aa5b1" stroke-width=".9"/><path d="M-8.5 1 A7.5 7.5 0 0 1 -3.5 -4.5" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity=".55"/><rect x="-5.5" y="-9.8" width="8" height="4.4" rx="1" fill="#566270" stroke="#c6cfd8" stroke-width=".7"/><path d="M-1.5 -9.8 Q-1 -14 4 -13 Q8.5 -12 8 -8" fill="none" stroke="#d8a44a" stroke-width="1.5" stroke-linecap="round"/><circle cx="8" cy="-7.6" r="1.1" fill="#3a2a14"/><g fill="#dfe6ee"><circle cx="10.5" cy="-3.5" r="2.2" opacity=".9"/><circle cx="12.5" cy="-7" r="1.7" opacity=".7"/><circle cx="11" cy="-10.8" r="1.2" opacity=".5"/></g><path d="M-5 0 l7 7 M2 0 l-7 7" stroke="#7dffb0" stroke-width="2.2" stroke-linecap="round"/>`,
+    /* Zwei Karten mit Tauschpfeilen */
+    tausch: `<g transform="rotate(-16 -4 0)"><rect x="-11" y="-8.5" width="11" height="16" rx="1.8" fill="#fbf1d4" stroke="#7a5210" stroke-width=".6"/><text x="-5.5" y="0" text-anchor="middle" dominant-baseline="central" font-size="9" fill="#14171c">♠</text></g><g transform="rotate(13 4 1)"><rect x="-1" y="-7" width="11" height="16" rx="1.8" fill="#fff" stroke="#7a5210" stroke-width=".6"/><text x="4.5" y="1.5" text-anchor="middle" dominant-baseline="central" font-size="9" fill="#d01c3a">♥</text></g><g fill="none" stroke="#ffd98a" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M-8 -10 Q0 -15.5 8 -10.5 M8.5 -14 L8 -10.3 L4.5 -10.6"/><path d="M8 11.5 Q0 15.5 -8 10.5 M-8.5 14 L-8 10.3 L-4.5 10.6"/></g>`,
+    /* Zwei Würfel */
+    wurf: `<g transform="translate(-4 -3) rotate(-14)"><rect x="-7" y="-7" width="14" height="14" rx="3" fill="#fff8e6" stroke="#6b2c05" stroke-width=".7"/><g fill="#b8520f"><circle cx="-3.4" cy="-3.4" r="1.6"/><circle r="1.6"/><circle cx="3.4" cy="3.4" r="1.6"/></g></g><g transform="translate(5.5 5) rotate(17)"><rect x="-6.5" y="-6.5" width="13" height="13" rx="2.8" fill="#ffd98a" stroke="#6b2c05" stroke-width=".7"/><g fill="#5a2302"><circle cx="-3" cy="-3" r="1.4"/><circle cx="3" cy="-3" r="1.4"/><circle cx="-3" cy="3" r="1.4"/><circle cx="3" cy="3" r="1.4"/></g></g><g stroke="#fff1c2" stroke-width="1.3" stroke-linecap="round"><path d="M7 -12 l2.5 -2 M10 -7.5 l3 -.8 M-12 9 l-2 1.8"/></g>`,
+    /* Lupe, die eine verdeckte Karte zeigt */
+    spion: `<g transform="rotate(-12)"><rect x="-10" y="-12" width="14" height="20" rx="2" fill="#8d1a2c" stroke="#fff1c2" stroke-width=".9"/><path d="M-3 -7 l4 5 -4 5 -4 -5Z" fill="none" stroke="#f3d488" stroke-width=".9"/></g><path d="M7 7 L13 13" stroke="#7a5210" stroke-width="5" stroke-linecap="round"/><path d="M7.5 7.5 L12.8 12.8" stroke="#e3ae45" stroke-width="2.6" stroke-linecap="round"/><circle cx="2" cy="2" r="8.2" fill="#cfe9fb" stroke="#e3ae45" stroke-width="2.2"/><circle cx="2" cy="2" r="9.5" fill="none" stroke="#7a5210" stroke-width=".5"/><text x="2" y="2.6" text-anchor="middle" dominant-baseline="central" font-family="Arial Black, sans-serif" font-size="9.5" fill="#1f2430">A♠</text><path d="M-3.5 0 A6 6 0 0 1 0 -3.6" fill="none" stroke="#fff" stroke-width="1.3" stroke-linecap="round"/>`
   })[k];
+  /* Medaillon: Zeichen im Goldring mit Lämpchen (Radfeld und Erklärfenster) */
+  const medaillon = (k) => `<circle r="17.6" fill="#7a5210"/><circle r="16.8" fill="#f0c25a"/><circle r="15.1" fill="${EXF[k]}" stroke="#fff1c2" stroke-width=".6"/>${Array.from({ length: 16 }, (_, i) => `<circle cy="-16" r=".65" fill="#fff8e6" transform="rotate(${i * 22.5})"/>`).join("")}<g transform="scale(.9)">${zeichen(k)}</g>`;
+  const NAME = { rettung: "RETTUNG", dop: "DOPPELT", blind: "BLINDGÄNGER", tausch: "TAUSCH", wurf: "2. WURF", spion: "SPION" };
+  let radNr = 0;
   function radBild() {
-    const xy = (w, r) => `${(r * Math.sin(w * Math.PI / 180)).toFixed(2)} ${(-r * Math.cos(w * Math.PI / 180)).toFixed(2)}`;
-    return `<svg viewBox="-104 -104 208 208" aria-hidden="true"><circle r="102" fill="#e3ae45"/>${RAD.map((k, i) => {
-      const zahl = !isNaN(+k), f = k === "1000" ? "#f6c344" : zahl ? (i % 4 ? "#8a1230" : "#a3163a") : EXF[k];
-      return `<path d="M0 0 L${xy(i * 30, 96)} A96 96 0 0 1 ${xy(i * 30 + 30, 96)}Z" fill="${f}" stroke="#f3d488" stroke-width="1"/>` + (zahl
-        ? `<text transform="rotate(${i * 30 + 15}) translate(0 -66) rotate(-90)" text-anchor="middle" dominant-baseline="central" font-family="Dela Gothic One, Arial Black, sans-serif" font-size="16" fill="${k === "1000" ? "#241604" : "#fff3d6"}">${fmt(+k)}</text>`
-        : `<g transform="rotate(${i * 30 + 15}) translate(0 -73)">${zeichen(k)}</g>`);
-    }).join("")}${Array.from({ length: 12 }, (_, i) => `<circle cx="${xy(i * 30, 99).split(" ")[0]}" cy="${xy(i * 30, 99).split(" ")[1]}" r="2.2" fill="#fff8e6"/>`).join("")}
-      <circle r="17" fill="#fbf1d4" stroke="#7a5210" stroke-width="3"/></svg>`;
+    const u = `rad${++radNr}`;                       /* eigene IDs, weil das Rad zweimal im Dokument steht */
+    const pt = (w, r) => [+(r * Math.sin(w * Math.PI / 180)).toFixed(2), +(-r * Math.cos(w * Math.PI / 180)).toFixed(2)];
+    const xy = (w, r) => pt(w, r).join(" ");
+    const keil = (r1, r2, w) => `M${xy(-w, r1)} A${r1} ${r1} 0 0 1 ${xy(w, r1)} L${xy(w, r2)} A${r2} ${r2} 0 0 0 ${xy(-w, r2)}Z`;
+    const stern = (x, y, r, f) => `<path transform="translate(${x} ${y}) scale(${r})" d="M0 -1 L.24 -.24 L1 0 L.24 .24 L0 1 L-.24 .24 L-1 0 L-.24 -.24Z" fill="${f}"/>`;
+    const verlauf = (id, innen, aussen) => `<radialGradient id="${u}${id}" cx="0" cy="0" r="96" gradientUnits="userSpaceOnUse"><stop offset=".18" stop-color="${innen}"/><stop offset="1" stop-color="${aussen}"/></radialGradient>`;
+    const FARBEN = { rot: ["#4d0718", "#b81b45"], dunkel: ["#2c040f", "#80112c"], gold: ["#b7790f", "#ffe28a"],
+      rettung: ["#0b2f4d", "#2a86c4"], dop: ["#000000", "#2b2f3d"], blind: ["#04301b", "#14824a"], tausch: ["#280f42", "#7a3ab3"], wurf: ["#5a2302", "#de6a18"], spion: ["#171b24", "#57617a"] };
+    const chip = (farbe) => `<circle r="8.2" fill="${farbe}" stroke="#fff6df" stroke-width=".7"/><circle r="6.9" fill="none" stroke="#fff" stroke-width="2.3" stroke-dasharray="3.6 3.63"/><circle r="4.6" fill="#fff6df"/><text y=".3" text-anchor="middle" dominant-baseline="central" font-size="6.5" fill="#2a1a04">♦</text>`;
+    const bogen = (text, farbe, gr) => `<text font-family="Dela Gothic One, Arial Black, sans-serif" font-size="${gr}" fill="${farbe}" letter-spacing="0"><textPath href="#${u}b" startOffset="50%" text-anchor="middle">${text}</textPath></text>`;
+    const feld = (k, i) => {
+      const zahl = !isNaN(+k), gross = k === "1000", vk = gross ? "gold" : zahl ? (i % 4 ? "dunkel" : "rot") : k;
+      let in_;
+      if (!zahl) in_ = `${bogen(NAME[k], "#fff3d6", k === "blind" ? 4.2 : 6)}<g transform="translate(0 -65)">${medaillon(k)}</g>
+        ${stern(-8, -42, 3, "#ffe6a3")}${stern(7, -34, 2.2, "#ffe6a3")}<circle cy="-29" r="1.2" fill="#ffe6a3" opacity=".7"/>`;
+      else in_ = `${gross ? [-10, -5, 0, 5, 10].map((w) => `<path d="M0 -22 L${xy(w - 1.6, 83)} L${xy(w + 1.6, 83)}Z" fill="#fff8d8" opacity=".55"/>`).join("") : ""}
+        ${bogen(gross ? "★ JACKPOT ★" : "CHIPS", gross ? "#3a2303" : "#f3d488", gross ? 5.4 : 6)}
+        <g transform="translate(0 -59) rotate(-90)"><text text-anchor="middle" dominant-baseline="central" font-family="Dela Gothic One, Arial Black, sans-serif" font-size="${gross ? 12.5 : 15}" fill="${gross ? "#3a0d14" : "#ffe9ad"}" stroke="${gross ? "#fff3c4" : "#3a0510"}" stroke-width="2.4" paint-order="stroke">${fmt(+k)}</text></g>
+        <g transform="translate(0 -29) scale(.82)">${chip(gross ? "#8a1230" : k === "250" ? "#c9930f" : k === "150" ? "#6b3fa8" : "#1f7a52")}</g>`;
+      return `<g transform="rotate(${i * 30 + 15})"><path d="M0 0 L${xy(-15, 94)} A94 94 0 0 1 ${xy(15, 94)}Z" fill="url(#${u}${vk})"/>
+        <path d="${keil(91.5, 22, 13.2)}" fill="none" stroke="${gross ? "#7a4a06" : "#f3d488"}" stroke-width=".6" opacity=".6"/>
+        <path d="${keil(83.5, 82.5, 13.2)}" fill="${gross ? "#7a4a06" : "#f3d488"}" opacity=".55"/>${in_}</g>`;
+    };
+    return `<svg viewBox="-104 -104 208 208" aria-hidden="true"><defs>${Object.entries(FARBEN).map(([id, f]) => verlauf(id, f[0], f[1])).join("")}
+      <linearGradient id="${u}m" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0bd"/><stop offset=".3" stop-color="#e3ae45"/><stop offset=".52" stop-color="#8a5a12"/><stop offset=".74" stop-color="#f2c760"/><stop offset="1" stop-color="#9a6814"/></linearGradient>
+      <radialGradient id="${u}k" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff8dc"/><stop offset=".55" stop-color="#e6b24a"/><stop offset="1" stop-color="#7a5010"/></radialGradient>
+      <path id="${u}b" d="M${xy(-15, 86)} A86 86 0 0 1 ${xy(15, 86)}"/></defs>
+      <circle r="103.5" fill="#4a2f06"/><circle r="102.6" fill="url(#${u}m)"/><circle r="95.6" fill="#3b2504"/>
+      ${RAD.map(feld).join("")}
+      ${RAD.map((_, i) => `<g transform="rotate(${i * 30})"><path d="M0 -20 V-94" stroke="url(#${u}m)" stroke-width="1.7"/><circle cy="-92" r="2.3" fill="url(#${u}k)" stroke="#4a2f06" stroke-width=".5"/></g>`).join("")}
+      <circle r="94.6" fill="none" stroke="#fff1c2" stroke-width=".8"/>
+      ${Array.from({ length: 36 }, (_, i) => { const [x, y] = pt(i * 10, 99.1); return `<circle cx="${x}" cy="${y}" r="2.5" fill="#ffd24a" opacity=".3"/><circle cx="${x}" cy="${y}" r="1.45" fill="${i % 2 ? "#fff" : "#ffe38a"}"/>`; }).join("")}
+      <circle r="22" fill="#3b2504"/><circle r="20.8" fill="url(#${u}m)"/><circle r="16.5" fill="#6a0f26" stroke="#3b2504" stroke-width=".8"/>
+      ${Array.from({ length: 12 }, (_, i) => `<circle cy="-18.6" r=".9" fill="#fff8e6" transform="rotate(${i * 30 + 15})"/>`).join("")}
+      <circle r="13" fill="url(#${u}k)"/>${stern(0, 0, 10.5, "#6a0f26")}${stern(0, 0, 5.5, "#ffe9ad")}</svg>`;
   }
   /* Erklärfenster nach dem Dreh: Extra in einer Blase im Look des Radfelds */
   const dauerText = (sek) => (sek < 300 ? `${sek} Sekunden` : "5 Minuten");
@@ -730,7 +767,7 @@ const Casino = (() => {
       spion: "Blackjack: Du darfst dir die verdeckte Karte der Bank ansehen."
     }[k];
     const klein = k === "rettung" || k === "dop" ? "" : `<small>Einmal nutzbar · 24 Stunden haltbar · bis ${fmt(EXTRA_MAX)} Einsatz</small>`;
-    return `<div class="cs-blase" style="--f:${EXF[k]}"><svg viewBox="-17 -17 34 34" aria-hidden="true">${zeichen(k)}</svg></div><b>${titel}</b><p>${text}</p>${klein}<button type="button" id="radOk">Verstanden</button>`;
+    return `<div class="cs-blase"><svg viewBox="-18 -18 36 36" aria-hidden="true">${medaillon(k)}</svg></div><b>${titel}</b><p>${text}</p>${klein}<button type="button" id="radOk">Verstanden</button>`;
   }
   function radAuf() {
     const el = $("csRad"); if (!el || !darfDrehen()) return;
