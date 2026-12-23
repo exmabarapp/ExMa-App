@@ -1640,8 +1640,8 @@ body.fg-open { overflow: hidden; }
 .drinks-page .drink::before { content: "Special"; position: absolute; right: 14px; top: 12px; padding: 3px 9px; border-radius: 999px; font: 800 10px var(--f-body); letter-spacing: .12em; text-transform: uppercase; background: color-mix(in srgb, var(--c) 85%, #fff); color: var(--night); }
 .drinks-page .drink-pic { height: 156px; aspect-ratio: auto; max-height: none; background: radial-gradient(60% 55% at 50% 50%, color-mix(in srgb, var(--c) 60%, transparent), transparent 72%); }
 .drinks-page .drink-pic::after { display: none; }
-.drinks-page .drink-body { padding: 16px 16px 16px 4px; gap: 6px; }
-.drinks-page .drink h3 { font-size: 22px; padding-right: 64px; color: #fff; text-shadow: 0 0 12px color-mix(in srgb, var(--c) 70%, transparent); }
+.drinks-page .drink-body { padding: 36px 16px 16px 4px; gap: 6px; }
+.drinks-page .drink h3 { font-size: 22px; color: #fff; text-shadow: 0 0 12px color-mix(in srgb, var(--c) 70%, transparent); }
 .drinks-page .drink p { font-size: 13px; }
 .drinks-page .drink .price { font-size: 18px; padding: 7px 16px; background: linear-gradient(90deg, var(--c), color-mix(in srgb, var(--c) 60%, #fff)); color: var(--night); box-shadow: 0 4px 14px color-mix(in srgb, var(--c) 45%, transparent); }
 

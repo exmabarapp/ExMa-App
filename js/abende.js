@@ -113,7 +113,7 @@ const EVENTS = [
     ablauf: [
       { zeit: "21:00", was: "Türen auf · Limoncello Spritz zum Start", kurz: "Türen auf" },
       { zeit: "22:00", was: "Happy Hour · Vorsatzabbruch", kurz: "Happy Hour" },
-      { zeit: "23:00", was: "Das erste Mal Anstoßen im neuen Jahr … na ja, fast", kurz: "Anstoßen" },
+      { zeit: "0:00", was: "Ein Shot pro Person aufs Haus · wir feiern in den Tag rein (bis 0:10)", kurz: "Shot aufs Haus" },
       { zeit: "1:30", was: "Letzte Runde · die Vorsätze fangen morgen an", kurz: "Letzte Runde" }
     ],
     kachelInfo: { zeit: "Happy Hour 22–23 Uhr", text: "Limoncello Spritz" },
