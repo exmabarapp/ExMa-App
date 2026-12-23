@@ -524,3 +524,6 @@ Version 255
 
 Version 256
 - Glücksrad ruhiger: gedeckte Farben, ohne Glitzer und Chips.
+
+Version 257
+- Casino ruhiger: nichts springt oder ändert die Größe während einer Runde, Animationen starten nicht mehr bei jedem Tippen neu.

@@ -242,16 +242,30 @@ const Casino = (() => {
       document.body.appendChild(el); setTimeout(() => el.remove(), 2400);
     }, spaeter);
   }
+  let letzterSpruch = "";
+  const ZOOM = {};
+  const UNTEN = {};                      /* Höhe des Bedienbereichs je Spiel und Bildschirm */
   function shell(title, inner) {
     const d = $("detail");
     d.className = "view view-detail casino-page";
     /* Während eines Spiels: Tab-Leiste ausblenden und alles kompakter, damit der Tisch ohne Scrollen aufs Handy passt */
     document.documentElement.classList.toggle("cs-spiel", location.hash === "#casino");
     d.style.cssText = "";
-    d.innerHTML = `${wheel("cs-bgw")}${luft()}<div class="cs-wrap cs-v-${view}">
+    const html = `<div class="cs-wrap cs-v-${view}">
       <header class="cs-head"><button class="cs-back" id="backBtn" type="button" aria-label="Zurück"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><b>${title}</b><span class="cs-bal" id="csBal">${fmt(S.chips)}</span></header>
       <span class="cs-dop" id="csDop" hidden><small>DOPPELT</small><b></b></span>
       ${inner}</div>`;
+    /* Erklärfenster weg (z. B. Zurück im Browser): wartende Doppelt-Zeit jetzt starten */
+    if (!radDreht) { if (radPause) { rad().dop = now().getTime() + radPause * 1000; radPause = 0; save(); } radOffen = false; }
+    /* Hintergrund (Rad, Funken) bleibt stehen, sonst springt er bei jedem Tippen */
+    const alt = d.querySelector(":scope > .cs-wrap");
+    if (alt && d.querySelector(":scope > .cs-bgw")) alt.outerHTML = html; else d.innerHTML = `${wheel("cs-bgw")}${luft()}${html}`;
+    /* Atmen und Blinzeln laufen weiter statt neu anzufangen; die Sprechblase ploppt nur bei neuem Spruch */
+    const t = performance.now() / 1000;
+    d.querySelectorAll(".cr-atem").forEach((e) => (e.style.animationDelay = `${-(t % 4.2)}s`));
+    d.querySelectorAll(".cr-lid").forEach((e) => (e.style.animationDelay = `${-(t % 5.3)}s`));
+    const blase = d.querySelector(".pk-sprech");
+    if (blase) { if (blase.textContent === letzterSpruch) blase.style.animation = "none"; letzterSpruch = blase.textContent; }
     uhr();
     fit();
     $("backBtn").addEventListener("click", () => { if (radOffen) return radZu(); if (rangOffen) return rangZu(); if (view !== "lobby" && !busy) { view = "lobby"; tip = ""; render(); } else if (!busy) closeDetail(); });
@@ -269,10 +283,19 @@ const Casino = (() => {
     }
     w.style.zoom = ""; w.style.maxWidth = "";
     if (view === "lobby") return;          /* die Lobby teilt sich die Höhe selbst auf (CSS) */
-    const hoehe = d.clientHeight; if (!hoehe || w.scrollHeight <= hoehe) return;
+    const unten = w.querySelector(".cs-unten");
+    if (unten) {
+      const k = `${view}:${innerWidth}x${innerHeight}`;
+      UNTEN[k] = Math.max(UNTEN[k] || 0, unten.offsetHeight);
+      unten.style.minHeight = `${UNTEN[k]}px`;
+    }
+    const k = `${view}:${innerWidth}x${innerHeight}`;
+    const hoehe = d.clientHeight; if (!hoehe || (w.scrollHeight <= hoehe && !ZOOM[k])) return;
     w.style.maxWidth = w.offsetWidth + "px";
-    let z = Math.max(.5, hoehe / w.scrollHeight);
+    /* einmal verkleinert bleibt verkleinert: der Tisch soll während der Runde nicht die Größe wechseln */
+    let z = Math.min(ZOOM[k] || 1, Math.max(.5, hoehe / w.scrollHeight));
     for (let i = 0; i < 8; i++) { w.style.zoom = z; if (d.scrollHeight <= d.clientHeight + 1 || z <= .5) break; z -= .025; }
+    ZOOM[k] = +w.style.zoom;
   }
   let warQuer = quer();
   addEventListener("resize", () => {
@@ -947,9 +970,9 @@ const Casino = (() => {
         ${pill(pv, z && z.pv, "du")}
         <div class="bj-kreis" id="bjKreis">${kreis}</div>
       </div>
-      ${play ? `${zwei ? `<p class="cs-val">HAND ${bj.h + 1} VON 2</p>` : ""}<div class="cs-row"><button type="button" class="cs-btn" id="bjHit" ${sperr ? "disabled" : ""}>Karte</button><button type="button" class="cs-btn gd" id="bjStand" ${sperr ? "disabled" : ""}>Halten</button></div>
+      <div class="cs-unten">${play ? `${zwei ? `<p class="cs-val">HAND ${bj.h + 1} VON 2</p>` : ""}<div class="cs-row"><button type="button" class="cs-btn" id="bjHit" ${sperr ? "disabled" : ""}>Karte</button><button type="button" class="cs-btn gd" id="bjStand" ${sperr ? "disabled" : ""}>Halten</button></div>
         <div class="cs-row"><button type="button" class="cs-btn" id="bjDbl" ${!sperr && kannDbl ? "" : "disabled"}>Doppeln</button><button type="button" class="cs-btn" id="bjSplit" ${!sperr && kannSplit ? "" : "disabled"}>Teilen</button>${spionKnopf}</div>`
-        : `${setz(sperr)}<button type="button" class="cs-go" id="bjGo" ${sperr ? "disabled" : ""}>${bj ? "Neue Runde" : "Geben"}</button>`}`);
+        : `${setz(sperr)}<button type="button" class="cs-go" id="bjGo" ${sperr ? "disabled" : ""}>${bj ? "Neue Runde" : "Geben"}</button>`}</div>`);
     if (pl) {
       if (pl.bal != null) { const b = $("csBal"); if (b) b.textContent = fmt(pl.bal); }
       busy = true; clearTimeout(bjTimer);
@@ -1279,10 +1302,10 @@ const Casino = (() => {
       <div class="pk-hand">${pKarten}</div>
       <p class="cs-msg ${tipCls}${sp}" id="csMsg"${sd}>${tip}</p>
       <div class="pk-tab">${PK.map(([n, m], i) => `<span class="${res === PKKAT[i] ? "hit" : ""}">${n}<b>×${String(m).replace(".", ",")}</b></span>`).join("")}${pkRang()}</div>
-      ${draw ? `<div class="cs-glass" style="padding:11px 14px;display:flex;justify-content:space-between;align-items:center">
+      <div class="cs-unten">${draw ? `<div class="cs-glass" style="padding:11px 14px;display:flex;justify-content:space-between;align-items:center">
           <span class="cs-dim">Einsatz</span>${hat("tausch") ? `<button type="button" class="cs-btn gd cs-exklein" id="pkExtra" ${!pl && pk.bet <= EXTRA_MAX ? "" : "disabled"}>Extra-Tausch</button>` : ""}<b style="font-family:var(--f-display);font-size:20px">${fmt(pk.bet)}</b></div>
         <button type="button" class="cs-go" id="pkDraw"${pl ? " disabled" : ""}>Tauschen</button>`
-        : `${setz(!!pl)}<button type="button" class="cs-go" id="pkGo"${pl ? " disabled" : ""}>${pk ? "Neue Runde" : "Geben"}</button>`}`);
+        : `${setz(!!pl)}<button type="button" class="cs-go" id="pkGo"${pl ? " disabled" : ""}>${pk ? "Neue Runde" : "Geben"}</button>`}</div>`);
     if (pl) {
       if (pl.bal != null) { const b = $("csBal"); if (b) b.textContent = fmt(pl.bal); }
       busy = true; clearTimeout(pkTimer);
@@ -1454,14 +1477,14 @@ const Casino = (() => {
       <div class="cs-glass"><div style="display:flex;justify-content:space-between;align-items:baseline"><span class="cs-big" style="color:#C8A951">×${(play || (kf && kf.cash) ? m : 0).toFixed(2).replace(".", ",")}</span><span class="cs-dim">${n} ${n === 1 ? "Bombe" : "Bomben"} versteckt</span></div>
         <div class="cs-feld" style="margin-top:12px">${Array.from({ length: 25 }, (_, i) => {
           const o = kf && kf.open.includes(i), kat = kf && kf.done && kf.kat.includes(i);
-          return `<button type="button" data-f="${i}" class="${o ? "ok" : kat ? "kat" : ""}" ${play && !o ? "" : "disabled"} aria-label="Feld ${i + 1}">${o ? KF_DIA : kat ? KF_BOM : ""}</button>`;
+          return `<button type="button" data-f="${i}" class="${o ? "ok" : kat ? "kat" : ""}${(o && kf.neu === i) || (kat && !kf.gezeigt) ? " neu" : ""}" ${play && !o ? "" : "disabled"} aria-label="Feld ${i + 1}">${o ? KF_DIA : kat ? KF_BOM : ""}</button>`;
         }).join("")}</div>
-        ${play ? `<div class="cs-stats"><div><b>${fmt(kf.bet)}</b><span>Einsatz</span></div><div><b>${fmt(kf.bet * m)}</b><span>Jetzt sicher</span></div><div><b>×${next.toFixed(2).replace(".", ",")}</b><span>Nächstes Feld</span></div></div>` : ""}
       </div>
       ${msg()}
-      ${play ? `<div class="cs-row"><button type="button" class="cs-go" id="kfCash" ${k ? "" : "disabled"}>${k ? fmt(kf.bet * m) + " mitnehmen" : "Feld aufdecken"}</button></div>`
+      <div class="cs-unten">${play ? `<div class="cs-glass cs-kfstand"><div class="cs-stats"><div><b>${fmt(kf.bet)}</b><span>Einsatz</span></div><div><b>${fmt(kf.bet * m)}</b><span>Jetzt sicher</span></div><div><b>×${next.toFixed(2).replace(".", ",")}</b><span>Nächstes Feld</span></div></div></div><div class="cs-row"><button type="button" class="cs-go" id="kfCash" ${k ? "" : "disabled"}>${k ? fmt(kf.bet * m) + " mitnehmen" : "Feld aufdecken"}</button></div>`
         : `<div class="cs-glass"><p class="cs-dim" style="margin-bottom:8px">Wie viele Bomben?</p><div class="cs-anz">${[1, 2, 3, 4, 5].map((x) => `<button type="button" class="cs-btn${x === n ? " on" : ""}" data-n="${x}">${x}</button>`).join("")}</div></div>
-           ${setz(false)}<button type="button" class="cs-go" id="kfGo">Los</button>`}`);
+           ${setz(false)}<button type="button" class="cs-go" id="kfGo">Los</button>`}</div>`);
+    if (kf) { kf.neu = null; if (kf.done) kf.gezeigt = true; }
     if (play) {
       document.querySelectorAll("[data-f]").forEach((b) => b.addEventListener("click", () => {
         const i = +b.dataset.f;
@@ -1471,7 +1494,7 @@ const Casino = (() => {
           if (hat("blind") && kf.bet <= EXTRA_MAX) { delete rad().blind; chips(kf.bet); save(); say("Blindgänger! Bombe hochgegangen, Einsatz zurück.", ""); return rKf(); }
           const z = abrechnen(kf.bet, 0, kf.dop); if (z.zurueck) chips(z.zurueck); say("Bombe! Einsatz weg." + z.txt, "lose"); return rKf();
         }
-        kf.open.push(i); const mm = kfMult(kf.open.length, kf.n);
+        kf.open.push(i); kf.neu = i; const mm = kfMult(kf.open.length, kf.n);
         if (mm >= 100 || kf.open.length === 25 - kf.n) return kfCash();
         rKf();
       }));
@@ -1499,13 +1522,13 @@ const Casino = (() => {
     shell(`LUCK↑7↓ DICE`, `
       <div class="cs-dice">${die(dc.w[0], roll)}${die(dc.w[1], roll)}</div>
       <p class="cs-val">SUMME ${sum}</p>
-      ${msg()}
+      ${roll ? `<p class="cs-msg ${tipCls} spaet" style="--d:450ms" id="csMsg">${tip}</p>` : msg()}
       <div class="cs-fields">${DC.map(([n, , m], i) => `<button type="button" data-d="${i}" class="${dc.sel.includes(i) ? "sel" : ""}${dc.hit && dc.hit.includes(i) ? " hit" : ""}" ${leiter ? "disabled" : ""}><span>${n}</span><span>×${String(m).replace(".", ",")}</span></button>`).join("")}</div>
-      ${leiter ? `<div class="cs-glass"><div class="cs-stats" style="margin:0 0 12px"><div><b>${dc.stufe}</b><span>Leiter-Stufe</span></div><div><b>${fmt(dc.pot)}</b><span>Sicher</span></div><div><b>${fmt(Math.min(MAXPOT, dc.pot * DC[dc.sel[0]][2]))}</b><span>Nächste Stufe</span></div></div>
+      <div class="cs-unten">${leiter ? `<div class="cs-glass"><div class="cs-stats" style="margin:0 0 12px"><div><b>${dc.stufe}</b><span>Leiter-Stufe</span></div><div><b>${fmt(dc.pot)}</b><span>Sicher</span></div><div><b>${fmt(Math.min(MAXPOT, dc.pot * DC[dc.sel[0]][2]))}</b><span>Nächste Stufe</span></div></div>
           <div class="cs-row"><button type="button" class="cs-btn gd" id="dcUp">Weiter würfeln</button><button type="button" class="cs-btn" id="dcTake">Mitnehmen</button></div></div>`
         : `${setz(false, dc.sel.length > 1 ? `Einsatz je Feld (${dc.sel.length} Felder)` : "Einsatz")}<button type="button" class="cs-go" id="dcGo">Würfeln</button>
-           ${hat("wurf") ? `<button type="button" class="cs-btn${dc.nochmal ? " gd" : ""}" id="dcNochmal" aria-pressed="${!!dc.nochmal}">Zweiter Wurf bei Niete: ${dc.nochmal ? "an" : "aus"}</button>`
-             : `<p class="cs-dim" style="text-align:center">Nur ein Feld gesetzt? Dann darfst du nach einem Treffer auf der Leiter weiter würfeln.</p>`}`}`);
+           ${hat("wurf") ? `<button type="button" class="cs-btn cs-note${dc.nochmal ? " gd" : ""}" id="dcNochmal" aria-pressed="${!!dc.nochmal}">Zweiter Wurf bei Niete: ${dc.nochmal ? "an" : "aus"}</button>`
+             : `<p class="cs-dim cs-note" style="text-align:center">Nur ein Feld gesetzt? Dann darfst du nach einem Treffer auf der Leiter weiter würfeln.</p>`}`}</div>`);
     if (leiter) {
       $("dcUp").onclick = () => {
         if (!dcBereit()) return;
