@@ -3827,3 +3827,8 @@ s.abg { text-decoration-color: #ff3b3b; text-decoration-thickness: 2px; opacity:
 .cs-radhalter .zeiger::after { content: ""; position: absolute; left: 50%; top: 7px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #ff8d9d, #a30f2d 70%); box-shadow: 0 0 0 1.5px #5a3a06; }
 .cs-blase { width: 112px; height: 112px; border: 0; background: none; box-shadow: 0 10px 22px rgba(0,0,0,.45); }
 .cs-blase svg { width: 100%; height: 100%; }
+
+/* Rad ruhiger (v256) */
+.cs-radhalter { width: min(292px, 76vw, 50vh); }
+.cs-radhalter .zeiger { width: 24px; height: 30px; margin-left: -12px; top: -7px; background: #e6d3a3; }
+.cs-radhalter .zeiger::after { display: none; }

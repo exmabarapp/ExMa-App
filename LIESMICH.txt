@@ -521,3 +521,6 @@ Version 254
 
 Version 255
 - Glücksrad neu gestaltet: detaillierte Felder, Medaillons, Goldrand; Erklärfenster passend.
+
+Version 256
+- Glücksrad ruhiger: gedeckte Farben, ohne Glitzer und Chips.
