@@ -486,3 +486,8 @@ Version 244
 
 Version 245
 - Casino: Diamantenfeld-Quote zwischen alt und v244 (0,97 × faire Quote^0,6).
+
+Version 246
+- Casino-Optik: Licht von oben, Filzfarbe je Tisch, Messing-Knöpfe, Gewinn-Moment mit hochzählendem Guthaben und Goldregen.
+- Lobby: Spieltische statt Kacheln, Rangliste als Ecke, die aufklappt.
+- Bilderpoker: Croupier und Karten neu gezeichnet.

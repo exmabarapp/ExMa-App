@@ -109,7 +109,7 @@ const Casino = (() => {
       const [top, n, ueber] = await Promise.all([c.orderBy("chips", "desc").limit(10).get(), c.count().get(), c.where("chips", ">", S.chips).count().get()]);
       live.top = top.docs.map((d) => ({ id: d.id, n: d.get("name"), v: d.get("chips"), at: d.get("at") ? d.get("at").toMillis() : 0 }));
       live.n = n.data().count; live.ueber = ueber.data().count; live.ok = true;
-      if ((view === "lobby" || view === "rang") && offen() && !stoert()) render();
+      if (view === "lobby" && offen()) { if (rangOffen && $("csRang") && !$("csRang").hidden) rangFuellen(); else if (!stoert()) render(); }
     } catch (e) { console.warn("Casino Rangliste", e); }
   }
   function rangliste() {
@@ -217,17 +217,38 @@ const Casino = (() => {
   }
 
   /* ---------- Seite ---------- */
+  function luft() {
+    const t = performance.now() / 1000;
+    return `<span class="cs-luft" aria-hidden="true"><b style="animation-delay:${(-(t % 6)).toFixed(2)}s"></b>${Array.from({ length: 12 }, (_, i) => {
+      const d = 9 + (i % 5) * 2;
+      return `<i style="left:${(i * 37 + 7) % 96}%;animation-duration:${d}s;animation-delay:${(-((t + i * 3.1) % d)).toFixed(2)}s"></i>`;
+    }).join("")}</span>`;
+  }
+  /* Gewinn-Moment: Guthaben zählt hoch, ab dem Vierfachen vom Einsatz regnet es Gold. Liegt über der Seite und stört nichts. */
+  function feier(gewinn, einsatz, spaeter = 0) {
+    if (gewinn <= 0) return;
+    setTimeout(() => {
+      if (location.hash !== "#casino" || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const gross = gewinn >= einsatz * 4 || gewinn >= 5000, ziel = S.chips, von = Math.max(0, ziel - gewinn), t0 = performance.now();
+      const zaehl = (t) => { const b = $("csBal"); if (!b || S.chips !== ziel) return; const p = Math.min(1, (t - t0) / 700); b.textContent = fmt(von + (ziel - von) * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(zaehl); };
+      requestAnimationFrame(zaehl);
+      const el = document.createElement("div"); el.className = "cs-regen" + (gross ? " gross" : ""); el.setAttribute("aria-hidden", "true");
+      el.innerHTML = (gross ? `<b>+${fmt(gewinn)}</b>` : "") + Array.from({ length: gross ? 36 : 10 }, (_, i) =>
+        `<i style="left:${(i * 29 + rnd(9)) % 100}%;--x:${rnd(80) - 40}px;--r:${rnd(540) - 270}deg;animation-delay:${rnd(gross ? 600 : 250)}ms">${gross && i % 3 === 0 ? ch(FARBE[250]) : ""}</i>`).join("");
+      document.body.appendChild(el); setTimeout(() => el.remove(), 2400);
+    }, spaeter);
+  }
   function shell(title, inner) {
     const d = $("detail");
     d.className = "view view-detail casino-page";
     /* Während eines Spiels: Tab-Leiste ausblenden und alles kompakter, damit der Tisch ohne Scrollen aufs Handy passt */
     document.documentElement.classList.toggle("cs-spiel", location.hash === "#casino");
     d.style.cssText = "";
-    d.innerHTML = `${wheel("cs-bgw")}<div class="cs-wrap cs-v-${view}">
+    d.innerHTML = `${wheel("cs-bgw")}${luft()}<div class="cs-wrap cs-v-${view}">
       <header class="cs-head"><button class="cs-back" id="backBtn" type="button" aria-label="Zurück"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><b>${title}</b><span class="cs-bal" id="csBal">${fmt(S.chips)}</span></header>
       ${inner}</div>`;
     fit();
-    $("backBtn").addEventListener("click", () => { if (view !== "lobby" && !busy) { view = "lobby"; tip = ""; render(); } else if (!busy) closeDetail(); });
+    $("backBtn").addEventListener("click", () => { if (rangOffen) return rangZu(); if (view !== "lobby" && !busy) { view = "lobby"; tip = ""; render(); } else if (!busy) closeDetail(); });
   }
   /* Alles auf einen Bildschirm: quer auf flachen Handys zwei Spalten, sonst bei Bedarf das Ganze kleiner zoomen */
   const LINKS = { lobby: ".cs-hero,.cs-fuss", bj: ".bj-tisch", pk: ".pk-buehne,.cs-val,.pk-hand,.cs-msg", rl: ".rl-top,.cs-msg,.rl-chips,.cs-row", kf: ".cs-glass:first-of-type", dc: ".cs-dice,.cs-val,.cs-msg" };
@@ -261,7 +282,7 @@ const Casino = (() => {
   function render() {
     sync().forEach(toast);
     bet = Math.min(bet, S.chips);
-    ({ lobby, bj: rBj, pk: rPk, rl: rRl, kf: rKf, dc: rDc, rang: rRang })[view]();
+    ({ lobby, bj: rBj, pk: rPk, rl: rRl, kf: rKf, dc: rDc })[view]();
     const d = $("detail"); d.scrollTop = view === "lobby" ? d.scrollTop : 0;
   }
 
@@ -461,9 +482,34 @@ const Casino = (() => {
     </div>`;
   }
 
-  /* ---------- Rangliste als eigene Seite ---------- */
-  function rRang() {
-    ladeRang();
+  /* ---------- Spieltische in der Lobby: von schräg oben, Lampe darüber, weicher Schatten darunter ---------- */
+  const TFARBE = { bj: ["#b81c46", "#4a0719"], pk: ["#1f8a63", "#06291d"], rl: ["#12817a", "#04282a"], kf: ["#2d69b8", "#081c40"], dc: ["#8f3a9e", "#280b34"] };
+  function tisch([k, n, , m]) {
+    const [a, b] = TFARBE[k], q = `tf-${k}`;
+    return `<button type="button" class="cs-ti ti-${k}" data-go="${k}" ${vorbei() ? "disabled" : ""}>
+      <span class="ti-bild">
+        <svg class="ti-tisch" viewBox="0 0 200 140" aria-hidden="true">
+          <defs><radialGradient id="${q}" cx="50%" cy="34%" r="68%"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></radialGradient>
+            <radialGradient id="${q}s"><stop offset=".55" stop-color="#000" stop-opacity=".75"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+            <linearGradient id="${q}h" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1c0a05"/><stop offset=".3" stop-color="#7a3a1c"/><stop offset=".55" stop-color="#4a1f0e"/><stop offset="1" stop-color="#150703"/></linearGradient>
+            <linearGradient id="${q}r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b96a38"/><stop offset=".35" stop-color="#5e2a13"/><stop offset="1" stop-color="#2a1007"/></linearGradient></defs>
+          <ellipse cx="103" cy="104" rx="100" ry="38" fill="url(#${q}s)"/>
+          <path d="M5 66 a95 54 0 0 0 190 0 v13 a95 54 0 0 1 -190 0Z" fill="url(#${q}h)"/>
+          <ellipse cx="100" cy="66" rx="95" ry="54" fill="url(#${q}r)"/>
+          <path d="M12 56 C28 28 62 14 100 14 C138 14 172 28 188 56" fill="none" stroke="#ffd9a0" stroke-width="1.6" opacity=".6" stroke-linecap="round"/>
+          <ellipse cx="100" cy="66" rx="83" ry="44" fill="#1a0904"/>
+          <ellipse cx="100" cy="67" rx="81" ry="42.5" fill="url(#${q})"/>
+          <ellipse cx="100" cy="67" rx="72" ry="36" fill="none" stroke="#e8c46a" stroke-width="1" opacity=".75"/>
+          <ellipse cx="100" cy="54" rx="52" ry="22" fill="#ffe2ae" opacity=".09"/>
+        </svg>
+        <span class="ti-kunst">${FILZ[k]()}</span>
+      </span>
+      <span class="ti-schild"><b>${n}</b><span>${m}</span></span></button>`;
+  }
+
+  /* ---------- Rangliste: Ecke in der Lobby, klappt als Fenster auf ---------- */
+  const POKAL = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v6a5 5 0 0 1-10 0Z" fill="currentColor"/><path d="M7 5H3.500v2A4 4 0 0 0 8 11M17 5h3.500v2A4 4 0 0 1 16 11M12 14v4M8 21h8M9.500 18h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`;
+  function rangInhalt() {
     const r = rangliste(), me = r.findIndex((x) => x.me);
     const pod = [1, 0, 2].map((idx) => {
       const x = r[idx]; if (!x) return "";
@@ -476,7 +522,7 @@ const Casino = (() => {
       <span class="av" style="background:${AV[(i + 3) % AV.length]}"></span><span class="nm">${esc(x.n)}</span>
       <b>${fmt(x.v)}</b></div>`).join("");
     const fehlt = me > 0 ? r[me - 1].v - S.chips + 10 : 0;
-    shell("Rangliste", `
+    return `
       <div class="cs-pod">${pod}</div>
       <div class="cs-glass cs-rang">${liste}</div>
       <div class="cs-glass" style="display:flex;align-items:center;gap:12px">
@@ -484,18 +530,35 @@ const Casino = (() => {
         <b style="font-family:var(--f-display);font-size:20px;color:#C8A951">${me > 0 ? fmt(fehlt) + " Chips" : fmt(S.chips) + " Chips"}</b></span>
         <button type="button" class="cs-btn gd" id="rgGo" style="flex:0 0 108px">Spielen</button></div>
       <p class="cs-dim" style="text-align:center;font-size:11px">Spielschluss 20.1., 22 Uhr · bei Gleichstand zählt, wer zuerst da war
-        · das Clubteam spielt außer Konkurrenz</p>`);
-    $("rgGo").addEventListener("click", () => { view = "lobby"; render(); });
+        · das Clubteam spielt außer Konkurrenz</p>`;
+  }
+  let rangOffen = false;
+  function rangFuellen() {
+    const el = $("csRang"); if (!el) return;
+    el.querySelector(".rg-in").innerHTML = rangInhalt();
+    $("rgGo").addEventListener("click", rangZu);
+  }
+  function rangAuf() {
+    const k = $("csEcke").getBoundingClientRect(), el = $("csRang");
+    el.style.setProperty("--x", (k.left + k.width / 2) + "px"); el.style.setProperty("--y", (k.top + k.height / 2) + "px");
+    rangOffen = true; ladeRang(); rangFuellen();
+    el.hidden = false; void el.offsetWidth; el.classList.add("auf");
+    $("rgZu").focus({ preventScroll: true });
+  }
+  function rangZu() {
+    const el = $("csRang"); if (!el) return;
+    rangOffen = false; el.classList.remove("auf");
+    setTimeout(() => { if (!rangOffen) el.hidden = true; }, 480);
   }
 
   function lobby() {
     const r = rangliste(), me = r.findIndex((x) => x.me), zeig = r.slice(0, 5);
     if (me >= 5) zeig.push(r[me]);
     const rows = zeig.map((x) => `<div class="${x.me ? "me" : ""}"><span class="n">${x.me ? platz() : r.indexOf(x) + 1}</span><span class="av" style="background:${AV[r.indexOf(x) % AV.length]}"></span><span class="nm">${esc(x.n)}</span><b>${fmt(x.v)}</b></div>`).join("");
+    rangOffen = false;
     const T = [["bj", "Blackjack", "Bank zieht bis 16", "3:2"], ["pk", "Bilderpoker", "Schlag den Croupier", "bis ×5"],
       ["rl", "Roulette", "Chips auf Zahlen &amp; Felder", "bis ×39"], ["kf", "Diamantenfeld", "Diamanten finden, 1–5 Bomben", "bis ×100"],
-      ["dc", "LUCK↑7↓ DICE", "Drüber, drunter, Leiter", "bis ×4"],
-      ["rang", "Rangliste", "Wer liegt vorn?", `Platz ${platz()} von ${anzahl()}`]];
+      ["dc", "LUCK↑7↓ DICE", "Drüber, drunter, Leiter", "bis ×4"]];
     const ende = vorbei() ? endeKarte(r, me) : "";
     ladeRang();
     /* Neu im Casino: Fenster mit Name und Matrikel (Felder im Stil der Adventskalender-Anmeldung) */
@@ -508,7 +571,7 @@ const Casino = (() => {
         <button type="submit" class="adv-btn">Los geht’s</button>
         <small>In der Rangliste sehen andere nur deinen Namen.</small></form></div>`;
     /* Nur fürs Clubteam (Team-Login): Chips zum Testen. Team steht ab dem Start ohnehin nicht in der Rangliste. */
-    const teamKnopf = istTeam() && !vorbei() ? `<button type="button" class="cs-btn gd" id="csTeam1000">Team: +1.000 Chips</button>` : "";
+    const teamKnopf = istTeam() && !vorbei() ? `<button type="button" class="cs-btn gd" id="csTeam1000">Team +1.000</button>` : "";
     shell("ExMa Royale", `
       ${anm}${ende}
       <div class="cs-hero">
@@ -516,14 +579,18 @@ const Casino = (() => {
           <span class="cs-dim" style="display:block;margin-top:2px;font-size:11px">Platz ${platz()} von ${anzahl()} \u00b7 ${vorbei() ? "Spielschluss" : "noch " + Math.max(0, Math.ceil((ENDE - now()) / 864e5)) + " Tage"}</span></span>
         <span class="cs-stack"><i>${ch(FARBE[250])}</i><i>${ch(FARBE[100])}</i><i>${ch(FARBE[50])}</i></span>
       </div>
-      ${TL === "4" ? `<div class="cs-bento${vorbei() ? " ende" : ""}">${(vorbei() ? [T[5]] : T).map(kachel).join("")}</div>` : TL === "3" ? saal() : `<div class="cs-tbs ${TL === "2" ? "zwei" : "eins"}">${T.map(TL === "2" ? tischRund : tischLang).join("")}</div>`}
-      <div class="cs-row cs-fuss"><button type="button" class="cs-btn" id="csRegel">Regeln</button>${teamKnopf}</div>
+      ${vorbei() ? "" : `<div class="cs-saalneu">${T.map(tisch).join("")}</div>`}
+      <div class="cs-row cs-fuss"><button type="button" class="cs-btn" id="csRegel">Regeln</button>${teamKnopf}
+        <button type="button" class="cs-ecke" id="csEcke" aria-label="Rangliste öffnen">${POKAL}<span><b>Rangliste</b><small>Platz ${platz()} von ${anzahl()}</small></span></button></div>
+      <div class="cs-rangfeld" id="csRang" role="dialog" aria-label="Rangliste" hidden><div class="rg-kopf"><b>Rangliste</b><button type="button" id="rgZu" aria-label="Schließen">✕</button></div><div class="rg-in"></div></div>
       <div class="cs-pop" id="csRegeln" hidden><div class="cs-glass cs-anm adv-form"><b>So läuft’s</b>
         <p class="cs-dim">Start: Abzeichen zählen grün 10, blau 25, rot 50, lila 100, gold 250 – mindestens 100 Chips. Neue Abzeichen bringen ihren Wert dazu. Wer unter 100 fällt, bekommt am nächsten Tag wieder 100.</p>
         <p class="cs-dim">Du kannst alles setzen. Beim Roulette musst du aber verlieren können, und den Bonus auf die Quote gibt es nur mit echtem Risiko: Wer fast alle Felder abdeckt, bekommt ihn nicht. Wer alle fünf Würfel-Felder setzt, bekommt höchstens den Einsatz zurück. Die Würfel-Leiter endet bei ${fmt(MAXPOT)}, mehr als 1.000.000 Chips gehen nicht.</p>
         <p class="cs-dim">Bei Gleichstand liegt vorn, wer den Stand zuerst hatte. Das Clubteam spielt außer Konkurrenz.</p>
         <button type="button" class="adv-btn" id="csRegelZu">Alles klar</button></div></div>
       ${beta() ? testLeiste() : ""}`);
+    $("csEcke").addEventListener("click", rangAuf);
+    $("rgZu").addEventListener("click", rangZu);
     $("csRegel").addEventListener("click", () => { $("csRegeln").hidden = false; });
     $("csRegelZu").addEventListener("click", () => { $("csRegeln").hidden = true; });
     document.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => { view = b.dataset.go; say(""); reset(); render(); }));
@@ -699,6 +766,7 @@ const Casino = (() => {
           if (bjVal(bj.d) === 21) { bj.erg = "push"; chips(P.bet); say("Beide Blackjack – Einsatz zurück."); }
           else { bj.erg = "win"; bj.plus = Math.floor(P.bet * 1.5); chips(P.bet + bj.plus); say(`Blackjack! +${fmt(bj.plus)}`, "win"); }
           Object.assign(bjPlan, { flip: 4 * T, wert: 4 * T + 500, ende: 4 * T + 500, bal });
+          if (bj.erg === "win") feier(bj.plus, P.bet, 4 * T + 500);
         }
         rBj(); nachOben();
       };
@@ -742,6 +810,7 @@ const Casino = (() => {
     else if (txt[0] === "unentschieden") say("Unentschieden – Einsatz zurück.");
     else say("Die Bank gewinnt.", "lose");
     bjPlan = { p: pNeu, d, flip, wert: ende, ende, bal };
+    feier(netto, einsatz, ende);
     rBj();
   }
 
@@ -830,49 +899,59 @@ const Casino = (() => {
   const SPRUCH = { start: "Setz was – ich gebe.", draw: "Welche behältst du?",
     gewinnt: "Respekt. Das Haus zahlt.", verliert: "Mein Blatt. Danke sehr." };
 
-  /* ---------- Dealer beim Bilderpoker: Croupier mit Schnauzbart, grüner Mütze, schwarzer Weste und grüner Fliege (Standard; ?dealer=kater für den Kater) ---------- */
-  const HAUTF = "#e8b98f", HAAR = "#3b2a1c", MUETZE = "#2f7a46";   /* grüne Mütze */
+  /* ---------- Dealer beim Bilderpoker: Croupier mit Schnauzbart, schwarzer Weste und Bordeaux-Fliege (Standard; ?dealer=kater für den Kater) ---------- */
+  const HAAR = "#2a1b12";
+  /* Gemeinsame Verläufe einmal im Dokument (nicht in jeder Karte, sonst gelten sie in ausgeblendeten Teilen nicht) */
+  function defs() {
+    if ($("csDefs")) return;
+    const v = (id, a, b, c) => `<linearGradient id="${id}" x1="0" y1="0" x2="${c ? 1 : 0}" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
+    const el = document.createElement("div"); el.id = "csDefs";
+    el.innerHTML = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+      <radialGradient id="crLicht"><stop offset="0" stop-color="#ffd19a" stop-opacity=".34"/><stop offset="1" stop-color="#ffd19a" stop-opacity="0"/></radialGradient>
+      <radialGradient id="crHaut" cx="42%" cy="34%" r="72%"><stop offset="0" stop-color="#ffdcb8"/><stop offset=".62" stop-color="#eab184"/><stop offset="1" stop-color="#b8754c"/></radialGradient>
+      ${v("crHaar", "#5a3d29", "#1c110a")}${v("crWeste", "#2b2f3b", "#0b0d13", 1)}${v("crSatin", "#7b8097", "#14161e", 1)}${v("crHemd", "#ffffff", "#c9c6d4")}${v("crRot", "#c01c4a", "#5c0620")}
+      ${v("syWolke", "#ffffff", "#b9c9e8")}${v("syPilz", "#ee2f45", "#8c0716")}${v("syBlatt", "#ffb23e", "#e05a12")}${v("syGold", "#ffeb9a", "#b07a16", 1)}${v("syBier", "#ffd04d", "#cf7d0a")}
+    </defs></svg>`;
+    document.body.appendChild(el);
+  }
   function croupier(stimmung) {
-    const aug = stimmung === "win"
-      ? `<path d="M-13 -4 q4.5 -5 9 0" stroke="${HAAR}" stroke-width="2.6" fill="none" stroke-linecap="round"/>
-         <path d="M4 -4 q4.5 -5 9 0" stroke="${HAAR}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`
-      : stimmung === "lose"
-      ? `<path d="M-13 -2 q4.5 4 9 0" stroke="${HAAR}" stroke-width="2.6" fill="none" stroke-linecap="round"/>
-         <path d="M4 -2 q4.5 4 9 0" stroke="${HAAR}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`
-      : `<circle cx="-8.5" cy="-3" r="3" fill="${HAAR}"/><circle cx="8.5" cy="-3" r="3" fill="${HAAR}"/>
-         <circle cx="-9.6" cy="-4.2" r="1" fill="${aCR}"/><circle cx="7.4" cy="-4.2" r="1" fill="${aCR}"/>`;
-    const mund = stimmung === "lose"
-      ? `<path d="M-6 17 q6 -4 12 0" stroke="${HAAR}" stroke-width="2" fill="none" stroke-linecap="round"/>`
-      : `<path d="M-6 15 q6 5 12 0" stroke="${HAAR}" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+    defs();
+    const strich = (d, w = 2.2) => `<path d="${d}" stroke="${HAAR}" stroke-width="${w}" fill="none" stroke-linecap="round"/>`;
+    const auge = (x) => `<ellipse cx="${x}" cy="-1" rx="5" ry="3.7" fill="#fffaf2"/><circle cx="${x + .4}" cy="-.8" r="2.7" fill="#4a2c18"/><circle cx="${x + .4}" cy="-.8" r="1.3" fill="#0d0705"/><circle cx="${x - .7}" cy="-2" r=".9" fill="#fff"/>${strich(`M${x - 5.4} -2.6 q5.4 -4 10.8 0`, 1.6)}`;
+    const augen = stimmung === "win" ? strich("M-14 0 q5 -5.5 10 0", 2.4) + strich("M4 0 q5 -5.5 10 0", 2.4) : `<g class="cr-lid">${auge(-9)}${auge(9)}</g>`;
+    const brauen = stimmung === "lose" ? strich("M-15 -8 q6 0 11 -4", 2.6) + strich("M15 -8 q-6 0 -11 -4", 2.6)
+      : stimmung === "draw" ? strich("M-15 -9 q6 -3 11 0", 2.6) + strich("M4 -12 q6 -5 11 -1", 2.6)
+      : strich("M-15 -9 q6 -4 11 -1", 2.6) + strich("M15 -9 q-6 -4 -11 -1", 2.6);
+    const mund = stimmung === "lose" ? strich("M-6 20 q6 -3.6 12 0", 2)
+      : stimmung === "win" ? `<path d="M-8 16 q8 12 16 0 q-8 3 -16 0Z" fill="#6e1c22"/><path d="M-6 17.4 q6 2.4 12 0" stroke="#fff" stroke-width="1.8" fill="none"/>`
+      : strich("M-6 18 q6 4 12 -1", 2);
     return `<svg viewBox="0 0 200 150" class="pk-kater" aria-hidden="true">
-      <g transform="translate(100 98)">
-        <path d="M-54 52 L-42 4 Q-21 -8 0 -8 Q21 -8 42 4 L54 52Z" fill="#fbfaf6" stroke="${aOL}" stroke-width="2.6" stroke-linejoin="round"/>
-        <path d="M-46 52 L-38 6 L-12 2 L0 30 L12 2 L38 6 L46 52Z" fill="#15171c" stroke="${aOL}" stroke-width="2.2" stroke-linejoin="round"/>
-        
-        <path d="M-12 -2 L-1 3 L-12 8Z M12 -2 L1 3 L12 8Z" fill="#2f7a46" stroke="${aOL}" stroke-width="1.8" stroke-linejoin="round"/><circle cy="3" r="2.6" fill="#2f7a46" stroke="${aOL}" stroke-width="1.6"/>
-        <circle cx="0" cy="38" r="2.4" fill="${aGD}" stroke="${aOL}" stroke-width="1.4"/>
-        <circle cx="0" cy="46" r="2.4" fill="${aGD}" stroke="${aOL}" stroke-width="1.4"/>
-      </g>
-      <g transform="translate(100 56)">
-        <ellipse cx="-27" cy="2" rx="5" ry="7" fill="${HAUTF}" stroke="${aOL}" stroke-width="2"/>
-        <ellipse cx="27" cy="2" rx="5" ry="7" fill="${HAUTF}" stroke="${aOL}" stroke-width="2"/>
-        <ellipse rx="26" ry="29" fill="${HAUTF}" stroke="${aOL}" stroke-width="2.4"/>
-        <path d="M-26 -4 q6 -12 26 -12 q20 0 26 12 q-10 -4 -26 -4 q-16 0 -26 4Z" fill="${HAAR}"/>
-        <g transform="translate(0 -6)">
-        <path d="M-26 -8 q0-22 26-22 q26 0 26 22Z" fill="${MUETZE}" stroke="${aOL}" stroke-width="2.2" stroke-linejoin="round"/>
-        <path d="M-27 -8 q27 -6 54 0 v4 q-27 -6 -54 0Z" fill="#256338" stroke="${aOL}" stroke-width="1.8" stroke-linejoin="round"/>
-        <path d="M-6 -6 q20 -4 34 4 q-14 4 -34 0Z" fill="#256338" stroke="${aOL}" stroke-width="1.8" stroke-linejoin="round"/>
+      <ellipse cx="100" cy="66" rx="92" ry="72" fill="url(#crLicht)"/>
+      <g class="cr-atem">
+        <path d="M34 150 C36 112 54 95 80 90 L100 96 L120 90 C146 95 164 112 166 150Z" fill="url(#crHemd)"/>
+        <path d="M58 150 C58 118 66 99 80 93 L100 134 L120 93 C134 99 142 118 142 150Z" fill="url(#crWeste)"/>
+        <path d="M80 93 L100 134 L91 137 L73 106 L80 104Z M120 93 L100 134 L109 137 L127 106 L120 104Z" fill="url(#crSatin)"/>
+        <path d="M80 90 L100 96 L90 107Z M120 90 L100 96 L110 107Z" fill="#fff" stroke="#b9b5c6" stroke-width=".8" stroke-linejoin="round"/>
+        <path d="M89 82 h22 v12 q-11 8 -22 0Z" fill="#c98a5e"/>
+        <path d="M98 100 L82 92 q-4 8 0 16Z M102 100 L118 92 q4 8 0 16Z" fill="url(#crRot)"/><rect x="95.5" y="95.5" width="9" height="9" rx="3" fill="url(#crRot)"/>
+        <path d="M117 126 q12 9 20 1" stroke="url(#syGold)" stroke-width="1.8" fill="none"/>
+        <circle cx="100" cy="142" r="2.6" fill="url(#syGold)"/>
+        <rect x="68" y="107" width="18" height="8" rx="2" fill="url(#syGold)"/><text x="77" y="113.2" text-anchor="middle" font-size="5.6" font-weight="800" fill="#3a2404">ExMa</text>
+        <g transform="translate(100 55)">
+          <ellipse cx="-26" cy="3" rx="5" ry="7.5" fill="url(#crHaut)"/><ellipse cx="26" cy="3" rx="5" ry="7.5" fill="url(#crHaut)"/>
+          <path d="M-25 -8 C-25 -28 -13 -33 0 -33 C13 -33 25 -28 25 -8 C25 14 15 33 0 33 C-15 33 -25 14 -25 -8Z" fill="url(#crHaut)"/>
+          <path d="M-27 4 C-32 -26 -18 -41 3 -40 C22 -39 31 -26 27 4 L23 -6 C23 -14 21 -18 17 -21 C6 -17 -6 -18 -13 -25 C-18 -20 -22 -14 -23 -5Z" fill="url(#crHaar)"/>
+          <path d="M-13 -25 C-4 -36 14 -37 23 -26" stroke="#8a6446" stroke-width="1.4" fill="none" stroke-linecap="round" opacity=".8"/>
+          ${brauen}${augen}
+          <path d="M1 2 q4 8 -3 10" stroke="#a9653f" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+          <circle cx="-15" cy="9" r="4.5" fill="#e0705a" opacity=".2"/><circle cx="15" cy="9" r="4.5" fill="#e0705a" opacity=".2"/>
+          <path d="M0 14.5 C-4 12 -9 17 -14 15 C-16 14 -17 12 -16 11 C-18 18 -8 20 0 16 C8 20 18 18 16 11 C17 12 16 14 14 15 C9 17 4 12 0 14.5Z" fill="${HAAR}"/>
+          ${mund}
         </g>
-        ${aug}
-        <ellipse cy="6" rx="4.6" ry="3.6" fill="${HAUTF}" stroke="${aOL}" stroke-width="1.6"/>
-        <path d="M0 10 q-5 -3 -11 1 q-4 3 -2 5 q6 3 13 -3Z" fill="${HAAR}"/>
-        <path d="M0 10 q5 -3 11 1 q4 3 2 5 q-6 3 -13 -3Z" fill="${HAAR}"/>
-        ${mund}
       </g>
-      <g transform="translate(44 120) rotate(-12)">
-        <ellipse rx="14" ry="10" fill="${HAUTF}" stroke="${aOL}" stroke-width="2.2"/></g>
-      <g transform="translate(156 120) rotate(12)">
-        <ellipse rx="14" ry="10" fill="${HAUTF}" stroke="${aOL}" stroke-width="2.2"/></g>
+      <path d="M38 150 C40 134 46 124 56 120 L70 132 L62 150Z M162 150 C160 134 154 124 144 120 L130 132 L138 150Z" fill="url(#crHemd)"/>
+      <g transform="translate(64 128)"><path d="M-12 -6 q10 -8 22 -2 l2 10 h-24Z" fill="url(#crHaut)" stroke="#a9653f" stroke-width="1"/>${[-12, -5.6, 0.8, 7.2].map((x) => `<rect x="${x}" y="-1" width="6" height="15" rx="3" fill="url(#crHaut)" stroke="#a9653f" stroke-width="1"/>`).join("")}<path d="M11 -5 q9 1 8 9 q-3 3 -6 -2" fill="url(#crHaut)" stroke="#a9653f" stroke-width="1"/></g>
+      <g transform="translate(136 128) scale(-1 1)"><path d="M-12 -6 q10 -8 22 -2 l2 10 h-24Z" fill="url(#crHaut)" stroke="#a9653f" stroke-width="1"/>${[-12, -5.6, 0.8, 7.2].map((x) => `<rect x="${x}" y="-1" width="6" height="15" rx="3" fill="url(#crHaut)" stroke="#a9653f" stroke-width="1"/>`).join("")}<path d="M11 -5 q9 1 8 9 q-3 3 -6 -2" fill="url(#crHaut)" stroke="#a9653f" stroke-width="1"/></g>
     </svg>`;
   }
   const DEALERWAHL = (/[?&]dealer=(kater|mann)/.exec(location.search) || [])[1] || "mann";
@@ -882,21 +961,25 @@ const Casino = (() => {
   /* ---------- Bilderpoker: sechs Symbole statt Kartenwerte ---------- */
   const PSYM = [{ n: "Wolke" }, { n: "Fliegenpilz" }, { n: "Blume" }, { n: "Stern" }, { n: "Bierkrug" }, { n: "ExMa" }];
   function symBild(i, sz) {
-    const o = "#1f2a44", c = "#EFE3C1", g = "#C8A951";
+    defs();
+    const o = "#1f2a44", c = "#EFE3C1";
     /* Rangfolge von unten nach oben: Wolke, Fliegenpilz, Blume, Stern, Bierkrug, ExMa */
     const inner = [
-      `<path d="M-13 7 a6 6 0 0 1 1-11.6 a8 8 0 0 1 14.6-3.6 a7 7 0 0 1 11 6.4 a5.4 5.4 0 0 1-0.6 8.8Z" fill="#f4f6fb" stroke="${o}" stroke-width="2" stroke-linejoin="round"/>
+      `<path d="M-13 7 a6 6 0 0 1 1-11.6 a8 8 0 0 1 14.6-3.6 a7 7 0 0 1 11 6.4 a5.4 5.4 0 0 1-0.6 8.8Z" fill="url(#syWolke)" stroke="${o}" stroke-width="2" stroke-linejoin="round"/>
         <path d="M-7 1 q3-3 6 0" fill="none" stroke="#b8c3d6" stroke-width="1.6" stroke-linecap="round"/>`,
-      `<path d="M-16 1 q0-15 16-15 q16 0 16 15Z" fill="#C01028" stroke="${o}" stroke-width="2" stroke-linejoin="round"/>
+      `<path d="M-16 1 q0-15 16-15 q16 0 16 15Z" fill="url(#syPilz)" stroke="${o}" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M-12 -3 q3 -8 11 -9" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".55"/>
         <circle cx="-8" cy="-5" r="2.6" fill="#fff"/><circle cx="1" cy="-9" r="2.2" fill="#fff"/><circle cx="8.6" cy="-3.6" r="2.4" fill="#fff"/><circle cx="-1.6" cy="-2" r="1.6" fill="#fff"/>
         <path d="M-6 1 h12 l1.4 12 q-7.4 3 -14.8 0Z" fill="${c}" stroke="${o}" stroke-width="2" stroke-linejoin="round"/>`,
       `<path d="M0 3 v13" stroke="#2f7a46" stroke-width="2.4" stroke-linecap="round"/>
         <path d="M0 11 q7-6 10-2 q-4 5-10 2Z" fill="#3f9a5c" stroke="${o}" stroke-width="1.4" stroke-linejoin="round"/>
-        ${[0, 60, 120, 180, 240, 300].map((w) => `<ellipse cx="0" cy="-12" rx="4" ry="6.4" transform="rotate(${w} 0 -5)" fill="#f28c28" stroke="${o}" stroke-width="1.4"/>`).join("")}
+        ${[0, 60, 120, 180, 240, 300].map((w) => `<ellipse cx="0" cy="-12" rx="4" ry="6.4" transform="rotate(${w} 0 -5)" fill="url(#syBlatt)" stroke="${o}" stroke-width="1.4"/>`).join("")}
         <circle cy="-5" r="4.6" fill="#f2b632" stroke="${o}" stroke-width="1.6"/>`,
-      `<path d="M0 -16 L4.6 -5.4 L16 -4.4 L7.4 3.2 L10 14 L0 8.2 L-10 14 L-7.4 3.2 L-16 -4.4 L-4.6 -5.4Z" fill="${g}" stroke="${o}" stroke-width="2" stroke-linejoin="round"/>`,
+      `<path d="M0 -16 L4.6 -5.4 L16 -4.4 L7.4 3.2 L10 14 L0 8.2 L-10 14 L-7.4 3.2 L-16 -4.4 L-4.6 -5.4Z" fill="url(#syGold)" stroke="${o}" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M0 -16 L0 8.2 M16 -4.4 L0 0 M-16 -4.4 L0 0 M10 14 L0 0 M-10 14 L0 0" stroke="#8a5c0c" stroke-width=".8" opacity=".55"/>
+        <path d="M0 -13 L-3.4 -4.6 L-11 -3.8" fill="none" stroke="#fff" stroke-width="1.3" stroke-linecap="round" opacity=".8"/>`,
       `<path d="M8 -6 h3.6 a4.6 4.6 0 0 1 4.6 4.6 v4.6 a4.6 4.6 0 0 1-4.6 4.6 h-3.6" fill="none" stroke="${o}" stroke-width="2.6"/>
-        <rect x="-12" y="-8" width="20" height="23" rx="3" fill="#f2b632" stroke="${o}" stroke-width="2"/>
+        <rect x="-12" y="-8" width="20" height="23" rx="3" fill="url(#syBier)" stroke="${o}" stroke-width="2"/>
         <path d="M-7 -2 v13 M-2 -2 v13 M3 -2 v13" stroke="#d48f1c" stroke-width="1.6" stroke-linecap="round"/>
         <path d="M-14 -8 q-1-8 6-7 q2-5 8-3 q5-3 8 2 q4 0 4 8Z" fill="#fffaf0" stroke="${o}" stroke-width="1.8" stroke-linejoin="round"/>`,
       `<text x="0" y="-3" text-anchor="middle" font-family="Gloock, Georgia, serif" font-size="16" fill="#12151A">EX</text>
@@ -918,7 +1001,7 @@ const Casino = (() => {
   function pkKarte(sym, cls, attr, d, f) {
     const btn = !!attr, tag = btn ? "button" : "span";
     return `<${tag}${btn ? ' type="button"' : ""} class="pk-k3 ${cls || ""}" ${attr || ""} style="--d:${d || 0}ms;--f:${f || 0}ms"${sym !== null ? ` aria-label="${PSYM[sym].n}"` : ""}>`
-      + `<span class="pk-in"><span class="v">${sym === null ? "" : symBild(sym, 36)}</span><span class="h"></span></span></${tag}>`;
+      + `<span class="pk-in"><span class="v">${sym === null ? "" : symBild(sym, 38) + `<em>${sym === 1 ? "Pilz" : sym === 4 ? "Bier" : PSYM[sym].n}</em>`}</span><span class="h"></span></span></${tag}>`;
   }
   const pkRang = () => `<div class="pk-rang"><span>Bei gleichem Blatt zählt das Symbol</span><span class="sy">${PSYM.map((s, i) => `${i ? "<em>‹</em>" : ""}<span class="sy-k">${symBild(i, 20)}</span>`).join("")}</span></div>`;
 
@@ -986,6 +1069,7 @@ const Casino = (() => {
         else if (v === 0) { chips(pk.bet); say("Gleichstand – Einsatz zurück."); }
         else say(`${DNAME === "Kater" ? "Der Kater" : "Der Croupier"} hat das bessere Blatt.`, "lose");
         pkPlan = { p: pNeu, d: dNeu, auf, ende, bal };
+        if (v > 0 && kat) feier(pk.bet * pkQuote(kat) - pk.bet, pk.bet, ende);
         rPk(); nachOben();
       };
     } else {
@@ -1096,6 +1180,7 @@ const Casino = (() => {
         if (zurueck) chips(zurueck);
         say(netto > 0 ? `${z} · ${farbe} – gewonnen! +${fmt(netto)}` : netto === 0 ? `${z} · ${farbe} – Einsatz zurück.` : zurueck ? `${z} · ${farbe} – ${fmt(zurueck)} zurück (−${fmt(-netto)})` : `${z} · ${farbe} – leider nicht.`, netto > 0 ? "win" : netto < 0 ? "lose" : "");
         if (view === "rl" && $("detail").classList.contains("casino-page")) rRl();
+        feier(netto, einsatz);
       };
       requestAnimationFrame(schritt);
     };
@@ -1139,7 +1224,7 @@ const Casino = (() => {
       };
     }
   }
-  function kfCash() { const m = kfMult(kf.open.length, kf.n); chips(kf.bet * m); kf.done = true; kf.cash = true; say(`Mitgenommen: +${fmt(kf.bet * m - kf.bet)}${m >= 100 ? " (×100 erreicht)" : ""}`, "win"); rKf(); }
+  function kfCash() { const m = kfMult(kf.open.length, kf.n); chips(kf.bet * m); kf.done = true; kf.cash = true; say(`Mitgenommen: +${fmt(kf.bet * m - kf.bet)}${m >= 100 ? " (×100 erreicht)" : ""}`, "win"); rKf(); feier(Math.floor(kf.bet * m - kf.bet), kf.bet); }
 
   /* LUCK↑7↓ DICE: Felder mehrfach setzen (Einsatz je Feld). Mit genau einem Feld gibt es nach einem Treffer die Leiter. */
   const DC = [["unter 7", (s) => s < 7, 2.65, 2.4], ["über 7", (s) => s > 7, 2.65, 2.4], ["2–5", (s) => s <= 5, 4, 3.6], ["6–8", (s) => s >= 6 && s <= 8, 2.5, 2.25], ["9–12", (s) => s >= 9, 4, 3.6]];   /* 4. Wert: faire Quote */   /* ~110 %: Quote ≈ 1,1 / Wahrscheinlichkeit */
@@ -1165,11 +1250,11 @@ const Casino = (() => {
         dc.hit = f[1](s) ? [dc.sel[0]] : [];
         if (dc.hit.length) {
           dc.pot = Math.min(MAXPOT, Math.floor(dc.pot * f[2])); dc.stufe++; say(`Treffer! Stufe ${dc.stufe}`, "win");
-          if (dc.pot >= MAXPOT) { chips(dc.pot); say(`Ganz oben! +${fmt(dc.pot)} sind auf deinem Konto.`, "win"); dc.pot = 0; dc.stufe = 0; }
+          if (dc.pot >= MAXPOT) { chips(dc.pot); say(`Ganz oben! +${fmt(dc.pot)} sind auf deinem Konto.`, "win"); feier(dc.pot, dc.pot / 5, 500); dc.pot = 0; dc.stufe = 0; }
         } else { dc.pot = 0; dc.stufe = 0; say("Daneben – die Leiter ist weg.", "lose"); }
         rDc(true);
       };
-      $("dcTake").onclick = () => { chips(dc.pot); say(`Mitgenommen: +${fmt(dc.pot)}`, "win"); dc.pot = 0; dc.stufe = 0; rDc(); };
+      $("dcTake").onclick = () => { const p = dc.pot; chips(p); say(`Mitgenommen: +${fmt(p)}`, "win"); dc.pot = 0; dc.stufe = 0; rDc(); feier(p, p / Math.pow(2.5, 1)); };
     } else {
       document.querySelectorAll("[data-d]").forEach((b) => b.addEventListener("click", () => { const i = +b.dataset.d; dc.sel = dc.sel.includes(i) ? dc.sel.filter((x) => x !== i) : [...dc.sel, i]; dc.hit = null; say(""); rDc(); }));
       wireSetz(() => Math.floor(S.chips / Math.max(1, dc.sel.length)));
@@ -1184,7 +1269,7 @@ const Casino = (() => {
           const sum = (fn) => dc.hit.reduce((a, i) => a + bet * fn(DC[i]), 0), einsatz = bet * dc.sel.length;
           let w = mitBonus(sum((d) => d[3]), sum((d) => d[3] - 1), sum((d) => d[2] - d[3]), einsatz);
           if (dc.sel.length === DC.length) w = Math.min(w, einsatz);   /* alle Felder: höchstens der Einsatz zurück */
-          const netto = w - einsatz; chips(w);
+          const netto = w - einsatz; chips(w); feier(netto, einsatz, 500);
           say(netto > 0 ? `Gewonnen: +${fmt(netto)}` : netto === 0 ? "Einsatz zurück." : `${fmt(w)} zurück (−${fmt(-netto)})`, netto > 0 ? "win" : netto < 0 ? "lose" : "");
         }
         else say(`${s} – leider nicht.`, "lose");
