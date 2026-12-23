@@ -21,12 +21,13 @@ const Casino = (() => {
     const dunkel = CDUNKEL[c] || "#141a26";
     /* wie im Pokerkoffer, nur schlicht: sechs weiße Randfelder, vier Tropfen mit den Kartenfarben, Wert in der Mitte */
     const rand = [0, 60, 120, 180, 240, 300].map((w) => `<g transform="rotate(${w})"><path d="M-10.5 -47.6 A48.7 48.7 0 0 1 -2.5 -48.7 L-2 -39.5 A39.5 39.5 0 0 0 -8.5 -38.6Z M2.5 -48.7 A48.7 48.7 0 0 1 10.5 -47.6 L8.5 -38.6 A39.5 39.5 0 0 0 2 -39.5Z" fill="#fff"/></g>`).join("");
-    const farben = [["♦", 0, "#c4122f"], ["♥", 90, "#c4122f"], ["♣", 180, "#151515"], ["♠", 270, "#151515"]].map(([z, w, f]) =>
+    const farben = [["♦", 0, "#c4122f"], ["♥", 90, "#c4122f"], ["♣", 180, "#151515"], ["♠", 270, "#151515"]].filter(([, w]) => !t || w % 180 === 0).map(([z, w, f]) =>
       `<path d="M0 -12 C-6 -18 -16 -23 -12 -31 C-8 -37 8 -37 12 -31 C16 -23 6 -18 0 -12Z" fill="#fff" transform="rotate(${w})"/>
        <text x="${[0, 25, 0, -25][w / 90]}" y="${[-25, 0, 25, 0][w / 90]}" text-anchor="middle" dominant-baseline="central" font-size="15" fill="${f}">${z}\uFE0E</text>`).join("");
+    if (wert === null) return `<circle r="49" fill="${c}" stroke="${dunkel}" stroke-width="2"/>${rand}<circle r="36" fill="#fffdf6" stroke="${dunkel}" stroke-width="2.5"/>`;
     return `<circle r="49" fill="${c}" stroke="${dunkel}" stroke-width="1.6"/>${rand}
       <circle r="39.5" fill="${dunkel}" stroke="#fff" stroke-width="1.4"/>${farben}
-      <circle r="${t ? 17 : 11}" fill="#fffdf6" stroke="${c}" stroke-width="2.6"/>
+      <circle r="${t ? 20 : 11}" fill="#fffdf6" stroke="${c}" stroke-width="2.6"/>
       ${t ? `<text y=".8" text-anchor="middle" dominant-baseline="central" font-family="Dela Gothic One, Arial Black, sans-serif" font-size="${fs}" fill="#141a26">${t}</text>` : ""}
       <path d="M-35 -26 A44 44 0 0 1 -9 -43" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" opacity=".35"/>`;
   };
@@ -511,10 +512,10 @@ const Casino = (() => {
   const ECKE = `<svg viewBox="0 0 120 120" aria-hidden="true">
     <path d="M120 2 A118 118 0 0 0 2 120 H120Z" fill="url(#ecGold)"/>
     <path d="M120 9 A111 111 0 0 0 9 120" fill="none" stroke="#5a3d08" stroke-width="1" stroke-dasharray="3 3" opacity=".7"/>
-    <path d="M120 36 A84 84 0 0 0 36 120 H120Z" fill="#0d0f14"/>
+    <path d="M120 36 A84 84 0 0 0 36 120 H120Z" fill="#fbf1d4" stroke="#0d0f14" stroke-width="3"/>
     <path id="ecBogen" d="M22 120 A98 98 0 0 1 120 22" fill="none"/>
     <text font-family="Dela Gothic One, Arial Black, sans-serif" font-size="13" fill="#241604" letter-spacing="1"><textPath href="#ecBogen" startOffset="50%" text-anchor="middle">RANGLISTE</textPath></text>
-    <g transform="translate(62 66)" fill="#f2cd70"><path d="M2 24h14v14H2Z M17 14h14v24H17Z M32 28h14v10H32Z"/><path d="M24 1l2.200 4.500 4.800.7-3.500 3.400.8 4.900-4.300-2.300-4.300 2.300.8-4.900-3.500-3.400 4.800-.7Z"/></g>
+    <g transform="translate(62 66)" fill="#0d0f14"><path d="M2 24h14v14H2Z M17 14h14v24H17Z M32 28h14v10H32Z"/><path d="M24 1l2.200 4.500 4.800.7-3.500 3.400.8 4.900-4.300-2.300-4.300 2.300.8-4.900-3.500-3.400 4.800-.7Z"/></g>
     <defs><linearGradient id="ecGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe9a6"/><stop offset=".55" stop-color="#e3ae45"/><stop offset="1" stop-color="#b9791f"/></linearGradient></defs></svg>`;
   function rangInhalt() {
     const r = rangliste(), me = r.findIndex((x) => x.me);
@@ -644,6 +645,7 @@ const Casino = (() => {
         if (stg.length < 2) return toast("Bitte deinen Studiengang eintragen.");
         if (!["24", "25", "26"].includes(mat)) return toast("Bitte deine Matrikel wählen.");
         S.name = n; S.stg = stg; S.mat = mat; save(); gemeldet = -1; melden(true).then(() => { live.t = 0; ladeRang(); }); render();
+        if (rangDirekt) { rangDirekt = false; setTimeout(rangAuf, 250); }
       });
     }
     if (beta()) wireTest();
@@ -1154,7 +1156,7 @@ const Casino = (() => {
     const a = rl.bets[k]; if (!a) return "";
     const v = [250, 100, 50, 25, 10].find((x) => a >= x) || 10;
     const t = a >= 1000 ? (a / 1000).toFixed(a % 1000 ? 1 : 0).replace(".", ",") + "k" : a;
-    return `<span class="rl-m${v === 250 ? " gd" : ""}${String(t).length >= 4 ? " w4" : String(t).length === 3 ? " w3" : ""}">${ch(FARBE[v])}<b>${t}</b></span>`;
+    return `<span class="rl-m${v === 250 ? " gd" : ""}${String(t).length >= 4 ? " w4" : String(t).length === 3 ? " w3" : ""}">${ch(FARBE[v], null)}<b>${t}</b></span>`;
   }
   /* Auswertung je Feld: faire Auszahlung und Bonus getrennt, siehe mitBonus */
   function rlZahlt(bets, z) {
@@ -1355,10 +1357,10 @@ const Casino = (() => {
 
   /* Tipp auf den Balken der Start-Kachel: der Link führt ins Casino, dort geht die Rangliste gleich auf */
   let rangDirekt = false;
-  document.addEventListener("click", (e) => { rangDirekt = !!(e.target.closest && e.target.closest(".cs-royal .rbalken")); }, true);
+  document.addEventListener("click", (e) => { if (e.target.closest && e.target.closest(".cs-royal")) rangDirekt = !!e.target.closest(".rbalken"); }, true);
 
   return {
     tile, aktiv, render: () => { if (!$("detail").classList.contains("casino-page")) { view = "lobby"; reset(); say(""); } render(); },
-    open() { view = "lobby"; reset(); say(""); render(); if (rangDirekt) { rangDirekt = false; if (!$("csPop")) setTimeout(rangAuf, 250); } },
+    open() { view = "lobby"; reset(); say(""); render(); if (rangDirekt && !$("csPop")) { rangDirekt = false; setTimeout(rangAuf, 250); } },
   };
 })();

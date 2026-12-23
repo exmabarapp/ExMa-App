@@ -3757,4 +3757,6 @@ s.abg { text-decoration-color: #ff3b3b; text-decoration-thickness: 2px; opacity:
 .pk-kater .cr-wut { animation: crZorn .18s linear 6; }
 @keyframes crZorn { 25% { transform: translateX(-1.2px); } 75% { transform: translateX(1.2px); } }
 .rl-m.gd b { color: #141a26; }
+@media (max-width: 360px) { .cs-v-lobby .ti-schild { gap: 3px; padding: 3px 6px; } .cs-v-lobby .ti-schild b { font-size: 10px; } .cs-v-lobby .ti-schild span { font-size: 8.5px; } }
+.cs-v-lobby.quer .ti-schild b { font-size: 9.5px; } .cs-v-lobby.quer .ti-schild span { font-size: 8px; }
 @media (prefers-reduced-motion: reduce) { .pk-sprech, .pk-kater .cr-wut { animation: none !important; } }
