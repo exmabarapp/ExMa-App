@@ -3760,3 +3760,7 @@ s.abg { text-decoration-color: #ff3b3b; text-decoration-thickness: 2px; opacity:
 @media (max-width: 360px) { .cs-v-lobby .ti-schild { gap: 3px; padding: 3px 6px; } .cs-v-lobby .ti-schild b { font-size: 10px; } .cs-v-lobby .ti-schild span { font-size: 8.5px; } }
 .cs-v-lobby.quer .ti-schild b { font-size: 9.5px; } .cs-v-lobby.quer .ti-schild span { font-size: 8px; }
 @media (prefers-reduced-motion: reduce) { .pk-sprech, .pk-kater .cr-wut { animation: none !important; } }
+/* Größere Bilder auf den Tischen (dürfen über den Rand), Roulette bleibt */
+.cs-ti:not(.ti-rl) .ti-kunst { width: 70%; top: 46%; z-index: 1; pointer-events: none; }
+.cs-ti.ti-pk .ti-kunst { width: 86%; top: 40%; }
+.ti-schild { z-index: 2; }
