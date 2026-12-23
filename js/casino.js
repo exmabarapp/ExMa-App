@@ -4,10 +4,10 @@
    Beta: alles bleibt auf dem Handy (localStorage "exmaCasino"), nichts geht in die Datenbank.
    Chips: Abzeichen zählen grün 10, blau 25, rot 50, lila 100, gold 250 – mindestens 100.
    Unter 100? Am nächsten Tag wird auf 100 aufgefüllt. Neue Abzeichen bringen ihren Wert dazu.
-   Spielschluss 20.1.2027 um 23 Uhr. Gleichstand: wer den Stand zuerst hatte, liegt vorn. */
+   Spielschluss 20.1.2027 um 22 Uhr. Gleichstand: wer den Stand zuerst hatte, liegt vorn. */
 const BETA = /betaveraion/i.test(location.pathname) || /[?&]beta\b/.test(location.search);
 const Casino = (() => {
-  const ENDE = new Date("2027-01-20T23:00:00+01:00");
+  const ENDE = new Date("2027-01-20T22:00:00+01:00");
   const WERT = { 0: 250, 1: 10, 2: 25, 3: 50, 4: 100 };
   /* Chipfarben = Farben der Abzeichen-Stufen (grün, blau, rot, lila, gold) */
   const FARBE = { 10: "#7bc86c", 25: "#4f7fe0", 50: "#ef6b5b", 100: "#8a6cf0", 250: "#f6c344" };
@@ -54,15 +54,21 @@ const Casino = (() => {
     if (!S) S = read();
     if (!S) {
       const sum = Math.max(100, ids.reduce((a, i) => a + wert(i), 0));
-      S = { chips: sum, seen: ids, tag: tag(), qr: [], off: 0, at: Date.now() };
+      S = { chips: sum, seen: ids, tag: tag(), qr: [], off: 0, at: Date.now(), saison: !window.__zeitVorschau && now() >= START ? "27" : "" };
       save(); msgs.push(`Willkommen! Deine Abzeichen sind ${fmt(sum)} Chips wert.`); return msgs;
+    }
+    if (S.off && !beta()) S.off = 0;
+    /* Zum Start fangen alle neu an (Testchips verfallen). Nicht in der Zeit-Vorschau. */
+    if (!window.__zeitVorschau && now() >= START && S.saison !== "27") {
+      S.saison = "27"; S.chips = Math.max(100, ids.reduce((a, i) => a + wert(i), 0)); S.seen = ids; S.at = now().getTime(); save(); melden();
+      msgs.push(`ExMa Royale ist offen: du startest mit ${fmt(S.chips)} Chips.`);
     }
     const neu = ids.filter((i) => !S.seen.includes(i));
     if (neu.length) { S.seen.push(...neu); const plus = neu.reduce((a, i) => a + wert(i), 0); if (plus && !vorbei()) { chips(plus); msgs.push(`Neues Abzeichen: +${fmt(plus)} Chips`); } }
     if (S.tag !== tag()) { S.tag = tag(); if (S.chips < 100 && !vorbei()) { S.chips = 100; S.at = now().getTime(); msgs.push("Neuer Tag: wieder aufgefüllt auf 100 Chips"); } }
     save(); return msgs;
   }
-  function chips(d) { S.chips = Math.max(0, Math.floor(S.chips + d)); S.at = now().getTime(); save(); melden(); }
+  function chips(d) { S.chips = Math.min(1000000, Math.max(0, Math.floor(S.chips + d))); S.at = now().getTime(); save(); melden(); }
 
   /* ---------- Live-Rangliste über Firebase ----------
      Ein Dokument pro Gerät: casino/{uid} = { name, mat, chips, at }. Sparsam:
@@ -71,11 +77,17 @@ const Casino = (() => {
        + zwei Zählabfragen (je 1 Lesezugriff) für „Platz X von N“.
      Vor dem Start (4.1.) landet alles in „casinoTest“, damit Testläufe nicht in der echten Liste stehen.
      Ab dem Start spielt das Clubteam (Team-Login) außer Konkurrenz und wird nicht eingetragen. */
-  const START = new Date("2027-01-04T00:00:00+01:00");
+  const START = new Date("2027-01-04T20:00:00+01:00");
+  /* Schutz vor dem Explodieren: Höchsteinsatz pro Runde, Deckel für die Würfel-Leiter */
+  const MAXBET = 500, MAXPOT = 10000;
+  /* Bonus-Regel: fair = Auszahlung ohne Bonus, plus = Gewinn ohne Bonus der Treffer. Wer (fast) nicht verlieren kann, bekommt keinen Bonus.
+     Bei einem einzelnen Feld bleibt die Quote genau wie vorher. */
+  const mitBonus = (fair, plus, bonus, einsatz) => Math.floor(fair + bonus * (plus > 0 ? Math.max(0, Math.min(1, (fair - einsatz) / plus)) : 0) + 1e-6);
   const col = () => (now() < START ? "casinoTest" : "casino");
   const live = { top: [], n: 0, ueber: 0, t: 0, ok: false };
   const istTeam = () => !!(FB.user && !FB.user.isAnonymous);
-  const darfMelden = () => FB.ready && FB.user && S && S.name && !vorbei() && !(now() >= START && istTeam());
+  const beta = () => BETA && (location.hostname === "localhost" || istTeam());
+  const darfMelden = () => !window.__zeitVorschau && FB.ready && FB.user && S && S.name && !vorbei() && !(now() >= START && istTeam());
   let meldeT = 0, gemeldet = -1;
   async function melden(sofort) {
     clearTimeout(meldeT);
@@ -87,6 +99,8 @@ const Casino = (() => {
     } catch (e) { console.warn("Casino melden", e); }
   }
   document.addEventListener("visibilitychange", () => { if (document.hidden) melden(true); });
+  const offen = () => location.hash === "#casino" && $("detail").classList.contains("casino-page");
+  const stoert = () => !!($("csPop") || ($("csRegeln") && !$("csRegeln").hidden));
   async function ladeRang() {
     if (!FB.ready || Date.now() - live.t < 60000) return;
     live.t = Date.now();
@@ -95,7 +109,7 @@ const Casino = (() => {
       const [top, n, ueber] = await Promise.all([c.orderBy("chips", "desc").limit(10).get(), c.count().get(), c.where("chips", ">", S.chips).count().get()]);
       live.top = top.docs.map((d) => ({ id: d.id, n: d.get("name"), v: d.get("chips"), at: d.get("at") ? d.get("at").toMillis() : 0 }));
       live.n = n.data().count; live.ueber = ueber.data().count; live.ok = true;
-      if (view === "lobby" || view === "rang") render();
+      if ((view === "lobby" || view === "rang") && offen() && !stoert()) render();
     } catch (e) { console.warn("Casino Rangliste", e); }
   }
   function rangliste() {
@@ -166,8 +180,7 @@ const Casino = (() => {
     },
   };
 
-  /* ---------- Startseiten-Kachel ---------- */
-  const KACHEL = (/[?&]kachel=([1-5])/.exec(location.search) || [])[1] || "3";
+  /* ---------- Bausteine ---------- */
   /* Bausteine für die Kachel-Bühne */
   const oK = (r, su, rot, x, y, z, w) => {
     w = w || 52; const red = su === "♥" || su === "♦";
@@ -189,56 +202,18 @@ const Casino = (() => {
   const oIk = (k, x, y, rot, sz) => `<span class="obj" style="left:${x}px;top:${y}px;transform:rotate(${rot}deg);width:${sz}px;height:${sz}px;
     filter:drop-shadow(0 8px 16px rgba(0,0,0,.55))">${IK[k]().replace('class="cs-ic"', `style="width:${sz}px;height:${sz}px"`)}</span>`;
 
-  /* Die fünf Bühnen – alles im oberen rechten Feld, unten rechts bleibt für den Knopf frei */
-  const BUEHNE = {
-    /* 1 – alle fünf Spiele als Haufen */
-    1: () => `<span class="obj" style="right:-88px;top:-84px;width:196px;height:196px;z-index:0;opacity:.95">${wheel()}</span>
-      ${oK("A", "♠", -24, 188, 96, 4)}${oK("K", "♥", -3, 228, 88, 5)}${oK("D", "♦", 18, 268, 98, 6)}
-      ${oW(5, 206, 16, -16, 44)}${oW(2, 252, 44, 13, 34)}
-      ${oStack("#C8A951", 186, 170, 3, 30)}${oStack("#B00020", 300, 172, 2, 26)}${oStack("#243B53", 246, 178, 2, 24)}`,
-    /* 2 – großer Kartenfächer */
-    2: () => `<span class="obj" style="right:-116px;top:-104px;width:220px;height:220px;z-index:0;opacity:.5;filter:blur(1px)">${wheel()}</span>
-      ${oK("10", "♠", -36, 172, 84, 3, 54)}${oK("B", "♥", -18, 202, 66, 4, 54)}${oK("D", "♦", 0, 236, 60, 5, 54)}
-      ${oK("K", "♣", 18, 270, 66, 6, 54)}${oK("A", "♠", 36, 300, 84, 7, 54)}
-      ${oW(6, 300, 10, -14, 40)}${oStack("#5b2a5e", 190, 168, 3, 28)}${oStack("#C8A951", 292, 172, 2, 26)}`,
-    /* 3 – Chipturm */
-    3: () => `<span class="obj dreh" style="right:-104px;top:-70px;width:188px;height:188px;z-index:0;opacity:.35;filter:blur(2px)">${wheel()}</span>
-      ${oK("A", "♠", -16, 180, 60, 3, 48)}${oK("K", "♥", 14, 296, 66, 3, 48)}
-      ${oStack("#B00020", 188, 166, 4, 34, 60)}${oStack("#C8A951", 232, 158, 6, 40, 240)}${oStack("#243B53", 288, 164, 5, 34, 480)}
-      ${oW(4, 250, 20, 12, 38)}`,
-    /* 4 – Tischkante */
-    4: () => `<span class="obj" style="right:-96px;top:-96px;width:206px;height:206px;z-index:0;opacity:.8">${wheel()}</span>
-      <span class="obj" style="left:158px;top:104px;width:280px;height:170px;border-radius:50% 50% 0 0;z-index:1;
-        background:radial-gradient(ellipse at 40% 16%,#8d1733,#7A0C2E 62%);box-shadow:inset 0 3px 0 #C8A951"></span>
-      ${oK("A", "♠", -18, 186, 118, 4)}${oK("K", "♥", 2, 224, 112, 5)}${oK("D", "♦", 20, 262, 120, 6)}
-      ${oStack("#C8A951", 176, 176, 3, 30)}${oStack("#243B53", 300, 178, 3, 28)}${oW(3, 286, 58, -12, 32)}`,
-    /* 5 – die fünf Spiel-Medaillen */
-    5: () => `<span class="obj" style="right:-112px;top:-104px;width:200px;height:200px;z-index:0;opacity:.3;filter:blur(2px)">${wheel()}</span>
-      ${oIk("bj", 174, 48, -24, 66)}${oIk("pk", 222, 22, -9, 70)}${oIk("rl", 274, 32, 8, 72)}
-      ${oIk("kf", 196, 116, 6, 64)}${oIk("dc", 256, 126, 19, 64)}
-      ${oStack("#B00020", 310, 176, 2, 26)}${oStack("#C8A951", 180, 180, 2, 24)}`,
-  };
-  /* Die Tuerme bauen sich auf, sobald die Kachel ins Bild kommt - einmal pro Besuch */
-  let gelaufen = false;
-  function kachelBeleben() {
-    const el = document.querySelector(".cs-tile");
-    if (!el || gelaufen || !("IntersectionObserver" in window)) return;
-    const io = new IntersectionObserver((e) => {
-      if (e[0].isIntersecting) { gelaufen = true; el.classList.add("an"); io.disconnect(); }
-    }, { threshold: .35 });
-    io.observe(el);
-  }
+  /* ---------- Startseiten-Kachel: sichtbar vom Start bis Spielschluss ---------- */
+  const aktiv = () => { const t = new Date(); return t >= START && t < ENDE; };
   function tile() {
-    sync();
-    setTimeout(kachelBeleben, 60);
-    const bal = fmt(S.chips);
-    const v = KACHEL;
-    return `<a class="cs-tile b${v}" href="#casino" aria-label="ExMa Royale Casino">${BUEHNE[v]()}<span class="shade"></span>
-      <span class="inner"><span class="top"><span class="cs-kick">NEU &middot; 4.&ndash;20.1.</span><span class="live">LIVE</span></span>
-        <span class="cs-ttl">ExMa<br><em>Royale</em></span>
-        <span class="sub">5 Tische · deine Abzeichen sind die Chips</span>
-        <span class="foot"><span><span class="cs-kick">DEIN GUTHABEN</span><b class="cs-num">${bal}</b></span>
-        <span class="cs-cta">Spielen</span></span></span></a>`;
+    const lampen = Array.from({ length: 14 }, (_, i) => `<i style="left:${4 + i * 7.08}%;animation-delay:${(i % 3) * .4}s"></i>`).join("");
+    return `<a class="cs-royal" href="#casino" aria-label="ExMa Royale Casino öffnen">
+      <span class="strahlen" aria-hidden="true"></span>
+      <span class="rad" aria-hidden="true">${wheel()}<span class="kugel"><i></i></span></span>
+      <span class="chips" aria-hidden="true"><i>${ch(FARBE[250])}</i><i>${ch(FARBE[50])}</i><i>${ch(FARBE[100])}</i></span>
+      <span class="lampen oben" aria-hidden="true">${lampen}</span><span class="lampen unten" aria-hidden="true">${lampen}</span>
+      <span class="txt"><span class="kick">Das Casino ist offen</span><span class="ttl">ExMa<em>Royale</em></span>
+        <span class="sub">5 Tische. Deine Abzeichen sind die Chips.</span>
+        <span class="fuss"><span class="cta">Jetzt spielen</span><span class="bis">bis 20.1.</span></span></span></a>`;
   }
 
   /* ---------- Seite ---------- */
@@ -246,13 +221,38 @@ const Casino = (() => {
     const d = $("detail");
     d.className = "view view-detail casino-page";
     /* Während eines Spiels: Tab-Leiste ausblenden und alles kompakter, damit der Tisch ohne Scrollen aufs Handy passt */
-    document.documentElement.classList.toggle("cs-spiel", view !== "lobby" && view !== "rang");
+    document.documentElement.classList.toggle("cs-spiel", location.hash === "#casino");
     d.style.cssText = "";
-    d.innerHTML = `${wheel("cs-bgw")}<div class="cs-wrap">
+    d.innerHTML = `${wheel("cs-bgw")}<div class="cs-wrap cs-v-${view}">
       <header class="cs-head"><button class="cs-back" id="backBtn" type="button" aria-label="Zurück"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><b>${title}</b><span class="cs-bal" id="csBal">${fmt(S.chips)}</span></header>
       ${inner}</div>`;
+    fit();
     $("backBtn").addEventListener("click", () => { if (view !== "lobby" && !busy) { view = "lobby"; tip = ""; render(); } else if (!busy) closeDetail(); });
   }
+  /* Alles auf einen Bildschirm: quer auf flachen Handys zwei Spalten, sonst bei Bedarf das Ganze kleiner zoomen */
+  const LINKS = { lobby: ".cs-hero,.cs-fuss", bj: ".bj-tisch", pk: ".pk-buehne,.cs-val,.pk-hand,.cs-msg", rl: ".rl-top,.cs-msg,.rl-chips,.cs-row", kf: ".cs-glass:first-of-type", dc: ".cs-dice,.cs-val,.cs-msg" };
+  const quer = () => innerWidth > innerHeight && innerHeight <= 560;
+  function fit() {
+    const d = $("detail"), w = d.querySelector(".cs-wrap"); if (!w) return;
+    if (quer() && LINKS[view] && !w.classList.contains("quer")) {
+      const L = document.createElement("div"), R = document.createElement("div"); L.className = R.className = "cs-col";
+      const links = [...w.querySelectorAll(":scope > :is(" + LINKS[view] + ")")];
+      [...w.children].forEach((c) => { if (!c.matches(".cs-head,.cs-pop,.cs-test")) (links.includes(c) ? L : R).appendChild(c); });
+      w.append(L, R); w.classList.add("quer");
+    }
+    w.style.zoom = ""; w.style.maxWidth = "";
+    if (view === "lobby") return;          /* die Lobby teilt sich die Höhe selbst auf (CSS) */
+    const hoehe = d.clientHeight; if (!hoehe || w.scrollHeight <= hoehe) return;
+    w.style.maxWidth = w.offsetWidth + "px";
+    let z = Math.max(.5, hoehe / w.scrollHeight);
+    for (let i = 0; i < 8; i++) { w.style.zoom = z; if (d.scrollHeight <= d.clientHeight + 1 || z <= .5) break; z -= .025; }
+  }
+  let warQuer = quer();
+  addEventListener("resize", () => {
+    if (!offen()) return;
+    const q = quer();
+    if (q !== warQuer && !busy && !stoert()) { warQuer = q; render(); } else fit();
+  });
   let busy = false;
   function toast(t) { const el = document.createElement("div"); el.className = "cs-toast"; el.textContent = t; document.body.appendChild(el); setTimeout(() => el.remove(), 2800); }
   const msg = () => `<p class="cs-msg ${tipCls}" id="csMsg">${tip}</p>`;
@@ -260,7 +260,7 @@ const Casino = (() => {
 
   function render() {
     sync().forEach(toast);
-    if (bet > S.chips) bet = S.chips;
+    bet = Math.min(bet, S.chips, MAXBET);
     ({ lobby, bj: rBj, pk: rPk, rl: rRl, kf: rKf, dc: rDc, rang: rRang })[view]();
     const d = $("detail"); d.scrollTop = view === "lobby" ? d.scrollTop : 0;
   }
@@ -429,7 +429,7 @@ const Casino = (() => {
   /* Kacheln: große Tische als Ausschnitt, der aus der Kachel ragt (Standard-Lobby) */
   function kachel([k, n, sub, m]) {
     const breit = k === "bj" || k === "rang";
-    return `<button type="button" class="cs-kt ${breit ? "breit" : "halb"}${k === "rang" ? " rg" : ""}" data-go="${k}" ${vorbei() ? "disabled" : ""}>
+    return `<button type="button" class="cs-kt ${breit ? "breit" : "halb"}${k === "rang" ? " rg" : ""}" data-go="${k}" ${vorbei() && k !== "rang" ? "disabled" : ""}>
       <span class="art">${FILZ[k]()}</span>
       <span class="tx"><span class="mu">${m}</span><small>${k === "kf" ? "Diamanten statt Bomben" : sub}</small><b>${n}</b></span></button>`;
   }
@@ -483,7 +483,7 @@ const Casino = (() => {
         <span style="flex:1"><span style="font-size:11px;color:#b9b3a3;display:block">${me > 0 ? "Bis Platz " + me + " fehlen" : "Du liegst vorn"}</span>
         <b style="font-family:var(--f-display);font-size:20px;color:#C8A951">${me > 0 ? fmt(fehlt) + " Chips" : fmt(S.chips) + " Chips"}</b></span>
         <button type="button" class="cs-btn gd" id="rgGo" style="flex:0 0 108px">Spielen</button></div>
-      <p class="cs-dim" style="text-align:center;font-size:11px">Spielschluss 20.1., 23 Uhr · bei Gleichstand zählt, wer zuerst da war
+      <p class="cs-dim" style="text-align:center;font-size:11px">Spielschluss 20.1., 22 Uhr · bei Gleichstand zählt, wer zuerst da war
         · das Clubteam spielt außer Konkurrenz</p>`);
     $("rgGo").addEventListener("click", () => { view = "lobby"; render(); });
   }
@@ -510,17 +510,22 @@ const Casino = (() => {
     /* Nur fürs Clubteam (Team-Login): Chips zum Testen. Team steht ab dem Start ohnehin nicht in der Rangliste. */
     const teamKnopf = istTeam() && !vorbei() ? `<button type="button" class="cs-btn gd" id="csTeam1000">Team: +1.000 Chips</button>` : "";
     shell("ExMa Royale", `
-      ${anm}${ende}${teamKnopf}
+      ${anm}${ende}
       <div class="cs-hero">
         <span><span class="cs-kick">DEIN GUTHABEN</span><b class="cs-num">${fmt(S.chips)}</b>
-          <span class="cs-dim" style="display:block;margin-top:4px;font-size:11px">Platz ${platz()} von ${anzahl()} \u00b7 ${vorbei() ? "Spielschluss" : "noch " + Math.max(0, Math.ceil((ENDE - now()) / 864e5)) + " Tage"}</span></span>
+          <span class="cs-dim" style="display:block;margin-top:2px;font-size:11px">Platz ${platz()} von ${anzahl()} \u00b7 ${vorbei() ? "Spielschluss" : "noch " + Math.max(0, Math.ceil((ENDE - now()) / 864e5)) + " Tage"}</span></span>
         <span class="cs-stack"><i>${ch(FARBE[250])}</i><i>${ch(FARBE[100])}</i><i>${ch(FARBE[50])}</i></span>
       </div>
-      <div class="cs-h2row"><b>Die Tische</b><span>Einsatz ab 10 Chips</span></div>
-      ${TL === "4" ? `<div class="cs-bento">${[T[0], T[1], T[2], T[3], T[4], T[5]].map(kachel).join("")}</div>` : TL === "3" ? saal() : `<div class="cs-tbs ${TL === "2" ? "zwei" : "eins"}">${T.map(TL === "2" ? tischRund : tischLang).join("")}</div>`}
-      <p class="cs-h2">Regeln</p>
-      <div class="cs-glass"><p class="cs-dim">Start: Abzeichen zählen grün 10, blau 25, rot 50, lila 100, gold 250 – mindestens 100 Chips. Neue Abzeichen bringen ihren Wert dazu. Wer unter 100 fällt, bekommt am nächsten Tag wieder 100. Du kannst alles setzen – und alles verlieren. Bei Gleichstand liegt vorn, wer den Stand zuerst hatte. Das Clubteam spielt außer Konkurrenz.</p></div>
-      ${BETA ? testLeiste() : ""}`);
+      ${TL === "4" ? `<div class="cs-bento${vorbei() ? " ende" : ""}">${(vorbei() ? [T[5]] : T).map(kachel).join("")}</div>` : TL === "3" ? saal() : `<div class="cs-tbs ${TL === "2" ? "zwei" : "eins"}">${T.map(TL === "2" ? tischRund : tischLang).join("")}</div>`}
+      <div class="cs-row cs-fuss"><button type="button" class="cs-btn" id="csRegel">Regeln</button>${teamKnopf}</div>
+      <div class="cs-pop" id="csRegeln" hidden><div class="cs-glass cs-anm adv-form"><b>So läuft’s</b>
+        <p class="cs-dim">Start: Abzeichen zählen grün 10, blau 25, rot 50, lila 100, gold 250 – mindestens 100 Chips. Neue Abzeichen bringen ihren Wert dazu. Wer unter 100 fällt, bekommt am nächsten Tag wieder 100.</p>
+        <p class="cs-dim">Pro Runde kannst du höchstens ${fmt(MAXBET)} Chips setzen (Doppeln und Teilen kommen obendrauf), die Würfel-Leiter endet bei ${fmt(MAXPOT)}. Den Bonus auf die Quote gibt es nur mit echtem Risiko: Wer fast alle Felder abdeckt, bekommt ihn nicht.</p>
+        <p class="cs-dim">Bei Gleichstand liegt vorn, wer den Stand zuerst hatte. Das Clubteam spielt außer Konkurrenz.</p>
+        <button type="button" class="adv-btn" id="csRegelZu">Alles klar</button></div></div>
+      ${beta() ? testLeiste() : ""}`);
+    $("csRegel").addEventListener("click", () => { $("csRegeln").hidden = false; });
+    $("csRegelZu").addEventListener("click", () => { $("csRegeln").hidden = true; });
     document.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => { view = b.dataset.go; say(""); reset(); render(); }));
     if ($("csTeam1000")) $("csTeam1000").addEventListener("click", () => { if (!istTeam()) return; chips(1000); toast("+1.000 Chips"); render(); });
     if ($("csAnmForm")) {
@@ -536,7 +541,7 @@ const Casino = (() => {
         S.name = n; S.stg = stg; S.mat = mat; save(); gemeldet = -1; melden(true).then(() => { live.t = 0; ladeRang(); }); render();
       });
     }
-    if (BETA) wireTest();
+    if (beta()) wireTest();
   }
   function endeKarte(r, me) {
     const sieg = me === 0;
@@ -551,14 +556,14 @@ const Casino = (() => {
   function setz(lock, label = "Einsatz") {
     return `<div class="cs-glass cs-bet"><div class="cs-bet-top"><span class="cs-dim">${label}</span><b id="csBet">${fmt(bet)}</b></div>
       <div class="cs-chips">${[10, 25, 50, 100, 250].map((v) => `<button type="button" class="cs-chip" data-add="${v}" aria-label="${v} Chips" ${lock ? "disabled" : ""}>${ch(FARBE[v], v)}</button>`).join("")}</div>
-      <div class="cs-row"><button type="button" class="cs-btn" data-bet="0" ${lock ? "disabled" : ""}>Neu</button><button type="button" class="cs-btn" data-bet="h" ${lock ? "disabled" : ""}>Hälfte</button><button type="button" class="cs-btn" data-bet="a" ${lock ? "disabled" : ""}>Alles</button></div></div>`;
+      <div class="cs-row"><button type="button" class="cs-btn" data-bet="0" ${lock ? "disabled" : ""}>Neu</button><button type="button" class="cs-btn" data-bet="h" ${lock ? "disabled" : ""}>Hälfte</button><button type="button" class="cs-btn" data-bet="a" ${lock ? "disabled" : ""}>Max</button></div></div>`;
   }
-  function wireSetz(max = () => S.chips) {
+  function wireSetz(max = () => Math.min(S.chips, MAXBET)) {
     const upd = () => { $("csBet").textContent = fmt(bet); };
     document.querySelectorAll("[data-add]").forEach((b) => b.addEventListener("click", () => { bet = Math.min(max(), bet + +b.dataset.add); upd(); }));
     document.querySelectorAll("[data-bet]").forEach((b) => b.addEventListener("click", () => { const m = max(); bet = b.dataset.bet === "a" ? m : b.dataset.bet === "h" ? Math.floor(m / 2) : 0; upd(); }));
   }
-  function nimm(n) { if (n <= 0) { say("Erst Chips setzen.", "lose"); return false; } if (n > S.chips) { say("So viele Chips hast du nicht.", "lose"); return false; } chips(-n); return true; }
+  function nimm(n) { if (n <= 0) { say("Erst Chips setzen.", "lose"); return false; } if (n > S.chips) { say("So viele Chips hast du nicht.", "lose"); return false; } if (n > MAXBET) { say(`Höchstens ${fmt(MAXBET)} Chips pro Runde.`, "lose"); return false; } chips(-n); return true; }
 
   /* ---------- Karten ---------- */
   const cardHtml = (c, extra = "", attr = "") => c ? `<button type="button" class="cs-card${c.s === 1 || c.s === 2 ? " red" : ""} ${extra}" ${attr}><b>${RANKS[c.r]}</b><i>${SUITS[c.s]}</i></button>` : `<span class="cs-card back"></span>`;
@@ -1037,6 +1042,7 @@ const Casino = (() => {
     document.querySelectorAll("[data-k]").forEach((b) => b.addEventListener("click", () => {
       if (busy) return;
       if (rlSumme() + rl.wert > S.chips) { say("So viele Chips hast du nicht.", "lose"); return rRl(); }
+      if (rlSumme() + rl.wert > MAXBET) { say(`Höchstens ${fmt(MAXBET)} Chips pro Runde.`, "lose"); return rRl(); }
       const k = b.dataset.k; rl.bets[k] = (rl.bets[k] || 0) + rl.wert; rl.hist.push([k, rl.wert]); rl.gew = null; say(""); rRl();
     }));
     document.querySelectorAll("[data-w]").forEach((b) => b.addEventListener("click", () => { if (busy) return; rl.wert = +b.dataset.w; say(""); rRl(); }));
@@ -1066,15 +1072,19 @@ const Casino = (() => {
         }
         if (p < 1) return requestAnimationFrame(schritt);
         rl.rot = bis; busy = false; rl.last = z; rl.recent = [z, ...rl.recent].slice(0, 8);
-        /* Auswertung je Feld */
-        let zurueck = 0; const gew = [];
+        /* Auswertung je Feld: faire Auszahlung und Bonus getrennt, siehe mitBonus */
+        let fair = 0, plus = 0, bonus = 0; const gew = [];
         for (const [k2, a] of Object.entries(bets)) {
-          let x = 0;
-          if (k2[0] === "z") { if (+k2.slice(1) === z) x = Math.floor(a * 36 * 1.1 * (z === 0 ? 37 / 36 : 1)); }
-          else { const o = OUT[+k2.slice(1)]; if (o[1](z)) x = Math.floor(a * (o[2] + 1) * 1.1); else if (z === 0) x = a; }
-          if (x > a || (x && k2[0] === "z")) gew.push(k2);
-          zurueck += x;
+          if (k2[0] === "z") {
+            if (+k2.slice(1) !== z) continue;
+            fair += a * 36; plus += a * 35; bonus += Math.floor(a * 36 * 1.1 * (z === 0 ? 37 / 36 : 1)) - a * 36; gew.push(k2);
+          } else {
+            const o = OUT[+k2.slice(1)];
+            if (o[1](z)) { fair += a * (o[2] + 1); plus += a * o[2]; bonus += a * (o[2] + 1) * 0.1; gew.push(k2); }
+            else if (z === 0) fair += a;
+          }
         }
+        const zurueck = mitBonus(fair, plus, bonus, einsatz);
         rl.gew = gew;
         const netto = zurueck - einsatz, farbe = rlName(z);
         if (zurueck) chips(zurueck);
@@ -1126,9 +1136,11 @@ const Casino = (() => {
   function kfCash() { const m = kfMult(kf.open.length, kf.n); chips(kf.bet * m); kf.done = true; kf.cash = true; say(`Mitgenommen: +${fmt(kf.bet * m - kf.bet)}${m >= 100 ? " (×100 erreicht)" : ""}`, "win"); rKf(); }
 
   /* LUCK↑7↓ DICE: Felder mehrfach setzen (Einsatz je Feld). Mit genau einem Feld gibt es nach einem Treffer die Leiter. */
-  const DC = [["unter 7", (s) => s < 7, 2.65], ["über 7", (s) => s > 7, 2.65], ["2–5", (s) => s <= 5, 4], ["6–8", (s) => s >= 6 && s <= 8, 2.5], ["9–12", (s) => s >= 9, 4]];   /* ~110 %: Quote ≈ 1,1 / Wahrscheinlichkeit */
+  const DC = [["unter 7", (s) => s < 7, 2.65, 2.4], ["über 7", (s) => s > 7, 2.65, 2.4], ["2–5", (s) => s <= 5, 4, 3.6], ["6–8", (s) => s >= 6 && s <= 8, 2.5, 2.25], ["9–12", (s) => s >= 9, 4, 3.6]];   /* 4. Wert: faire Quote */   /* ~110 %: Quote ≈ 1,1 / Wahrscheinlichkeit */
   const PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
   const die = (v, roll) => `<span class="cs-die${roll ? " roll" : ""}" role="img" aria-label="${v}">${Array.from({ length: 9 }, (_, i) => `<i class="${PIPS[v].includes(i) ? "v" : ""}"></i>`).join("")}</span>`;
+  let dcZeit = 0;
+  const dcBereit = () => { if (Date.now() - dcZeit < 1200) return false; dcZeit = Date.now(); return true; };
   function rDc(roll) {
     const sum = dc.w[0] + dc.w[1], leiter = dc.pot > 0;
     shell(`LUCK↑7↓ DICE`, `
@@ -1136,28 +1148,37 @@ const Casino = (() => {
       <p class="cs-val">SUMME ${sum}</p>
       ${msg()}
       <div class="cs-fields">${DC.map(([n, , m], i) => `<button type="button" data-d="${i}" class="${dc.sel.includes(i) ? "sel" : ""}${dc.hit && dc.hit.includes(i) ? " hit" : ""}" ${leiter ? "disabled" : ""}><span>${n}</span><span>×${String(m).replace(".", ",")}</span></button>`).join("")}</div>
-      ${leiter ? `<div class="cs-glass"><div class="cs-stats" style="margin:0 0 12px"><div><b>${dc.stufe}</b><span>Leiter-Stufe</span></div><div><b>${fmt(dc.pot)}</b><span>Sicher</span></div><div><b>${fmt(dc.pot * DC[dc.sel[0]][2])}</b><span>Nächste Stufe</span></div></div>
+      ${leiter ? `<div class="cs-glass"><div class="cs-stats" style="margin:0 0 12px"><div><b>${dc.stufe}</b><span>Leiter-Stufe</span></div><div><b>${fmt(dc.pot)}</b><span>Sicher</span></div><div><b>${fmt(Math.min(MAXPOT, dc.pot * DC[dc.sel[0]][2]))}</b><span>Nächste Stufe</span></div></div>
           <div class="cs-row"><button type="button" class="cs-btn gd" id="dcUp">Weiter würfeln</button><button type="button" class="cs-btn" id="dcTake">Mitnehmen</button></div></div>`
         : `${setz(false, dc.sel.length > 1 ? `Einsatz je Feld (${dc.sel.length} Felder)` : "Einsatz")}<button type="button" class="cs-go" id="dcGo">Würfeln</button>
            <p class="cs-dim" style="text-align:center">Nur ein Feld gesetzt? Dann darfst du nach einem Treffer auf der Leiter weiter würfeln.</p>`}`);
     if (leiter) {
       $("dcUp").onclick = () => {
+        if (!dcBereit()) return;
         dc.w = [rnd(6) + 1, rnd(6) + 1]; const s = dc.w[0] + dc.w[1], f = DC[dc.sel[0]];
         dc.hit = f[1](s) ? [dc.sel[0]] : [];
-        if (dc.hit.length) { dc.pot = Math.floor(dc.pot * f[2]); dc.stufe++; say(`Treffer! Stufe ${dc.stufe}`, "win"); } else { dc.pot = 0; dc.stufe = 0; say("Daneben – die Leiter ist weg.", "lose"); }
+        if (dc.hit.length) {
+          dc.pot = Math.min(MAXPOT, Math.floor(dc.pot * f[2])); dc.stufe++; say(`Treffer! Stufe ${dc.stufe}`, "win");
+          if (dc.pot >= MAXPOT) { chips(dc.pot); say(`Ganz oben! +${fmt(dc.pot)} sind auf deinem Konto.`, "win"); dc.pot = 0; dc.stufe = 0; }
+        } else { dc.pot = 0; dc.stufe = 0; say("Daneben – die Leiter ist weg.", "lose"); }
         rDc(true);
       };
       $("dcTake").onclick = () => { chips(dc.pot); say(`Mitgenommen: +${fmt(dc.pot)}`, "win"); dc.pot = 0; dc.stufe = 0; rDc(); };
     } else {
       document.querySelectorAll("[data-d]").forEach((b) => b.addEventListener("click", () => { const i = +b.dataset.d; dc.sel = dc.sel.includes(i) ? dc.sel.filter((x) => x !== i) : [...dc.sel, i]; dc.hit = null; say(""); rDc(); }));
-      wireSetz(() => Math.floor(S.chips / Math.max(1, dc.sel.length)));
+      wireSetz(() => Math.floor(Math.min(S.chips, MAXBET) / Math.max(1, dc.sel.length)));
       $("dcGo").onclick = () => {
         if (!dc.sel.length) { say("Erst ein Feld wählen.", "lose"); return rDc(); }
+        if (!dcBereit()) return;
         if (!nimm(bet * dc.sel.length)) return rDc();
         dc.w = [rnd(6) + 1, rnd(6) + 1]; const s = dc.w[0] + dc.w[1];
         dc.hit = dc.sel.filter((i) => DC[i][1](s));
         if (dc.sel.length === 1 && dc.hit.length) { dc.pot = Math.floor(bet * DC[dc.sel[0]][2]); dc.stufe = 1; say(`Treffer! ${fmt(dc.pot)} – mitnehmen oder weiter?`, "win"); }
-        else if (dc.hit.length) { const w = dc.hit.reduce((a, i) => a + Math.floor(bet * DC[i][2]), 0); chips(w); say(`Gewonnen: +${fmt(w - bet * dc.sel.length)}`, w > bet * dc.sel.length ? "win" : ""); }
+        else if (dc.hit.length) {
+          const sum = (fn) => dc.hit.reduce((a, i) => a + bet * fn(DC[i]), 0), einsatz = bet * dc.sel.length;
+          const w = mitBonus(sum((d) => d[3]), sum((d) => d[3] - 1), sum((d) => d[2] - d[3]), einsatz), netto = w - einsatz; chips(w);
+          say(netto > 0 ? `Gewonnen: +${fmt(netto)}` : netto === 0 ? "Einsatz zurück." : `${fmt(w)} zurück (−${fmt(-netto)})`, netto > 0 ? "win" : netto < 0 ? "lose" : "");
+        }
         else say(`${s} – leider nicht.`, "lose");
         rDc(true);
       };
@@ -1168,7 +1189,7 @@ const Casino = (() => {
   function testLeiste() {
     return `<div class="cs-test"><p>BETA · TESTKNÖPFE</p><div>
       <button type="button" data-t="tag">Nächster Tag</button><button type="button" data-t="50">Chips auf 50</button>
-      <button type="button" data-t="abz">Neues Abzeichen (+50)</button><button type="button" data-t="ende">Zum 20.1. 23 Uhr</button>
+      <button type="button" data-t="abz">Neues Abzeichen (+50)</button><button type="button" data-t="ende">Zum 20.1. 22 Uhr</button>
       <button type="button" data-t="top">Auf Platz 1 setzen</button><button type="button" data-t="reset">Alles zurücksetzen</button></div>
       <p style="color:#b9b3a3;letter-spacing:0;font-weight:400">Testcodes: ROYALE (+100), JACKPOT (+250)</p></div>`;
   }
@@ -1186,7 +1207,7 @@ const Casino = (() => {
   }
 
   return {
-    tile, render: () => { if (!$("detail").classList.contains("casino-page")) { view = "lobby"; reset(); say(""); } render(); },
+    tile, aktiv, render: () => { if (!$("detail").classList.contains("casino-page")) { view = "lobby"; reset(); say(""); } render(); },
     open() { view = "lobby"; reset(); say(""); render(); },
   };
 })();

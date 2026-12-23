@@ -238,7 +238,7 @@ window.NJ = (() => {
       if (t > 5.8 && t < 10.1) {
         if (!WC) { WC = make(W, H, S); const z = WC[1]; for (const p of PTS) { const gr = z.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.top ? 1.5 : 2.3); gr.addColorStop(0, "rgba(255,184,39,.75)"); gr.addColorStop(1, "rgba(255,184,39,0)"); z.fillStyle = gr; z.fillRect(p.x - 2.3, p.y - 2.3, 4.6, 4.6); z.fillStyle = "#ffe9a0"; z.fillRect(p.x - 0.85, p.y - 0.85, 1.7, 1.7); } }
         const y0 = LY[0] - 40, hh = LY[2] + 20 - y0; g.drawImage(WC[0], 0, y0 * S, W * S, hh * S, 0, y0, W, hh);
-        const R = rng(3 + Math.floor(t * 9)); g.globalCompositeOperation = "lighter"; for (let i = 0; i < 20; i++) { const p = PTS[(R() * PTS.length) | 0]; glow("#ffd27a", p.x, p.y, p.top ? 2.6 : 4.2, 0.8); } g.globalCompositeOperation = "source-over";
+        const R = rng(3 + Math.floor(t * 9)); g.globalCompositeOperation = "lighter"; for (let i = 0; i < 20 && PTS.length; i++) { const p = PTS[(R() * PTS.length) | 0]; glow("#ffd27a", p.x, p.y, p.top ? 2.6 : 4.2, 0.8); } g.globalCompositeOperation = "source-over";
         return;
       }
       for (const p of PTS) {

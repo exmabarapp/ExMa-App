@@ -1313,7 +1313,7 @@ if (document.fonts) { document.fonts.ready.then(fitTileTitles); document.fonts.a
 window.addEventListener("resize", () => { clearTimeout(fitTileTitles.t); fitTileTitles.t = setTimeout(fitTileTitles, 150); });
 setInterval(phaseTick, 1000);
 /* Dezember-Look schaltet sich am 1.12. um 0:00 von selbst ein (und am 1.1. wieder aus) – auch wenn die App gerade offen ist */
-setInterval(() => { if (isDezember() !== app.classList.contains("dezember") || (window.Silvester && app.dataset.deko !== Silvester.state())) buildMenu(); }, 30000);
+setInterval(() => { if ((typeof Casino !== "undefined" && Casino.aktiv()) !== !!document.querySelector(".cs-royal") || isDezember() !== app.classList.contains("dezember") || (window.Silvester && app.dataset.deko !== Silvester.state())) buildMenu(); }, 30000);
 /* ================= Hauptmenü ================= */
 /* ================= Dezember-Look (1.–31.12.): Menü geschmückt, Schnee ================= */
 const isDezember = (d = new Date()) => berlin({ month: "numeric" }).format(d) === "12";
@@ -1371,7 +1371,7 @@ const animIO = "IntersectionObserver" in window ? new IntersectionObserver((es) 
   /* SVG-eigene Animationen (Beerpong-Ball) laufen sonst weiter */
   e.target.querySelectorAll("svg.game-demo").forEach((sv) => { if (sv.pauseAnimations) show && !app.classList.contains("is-scrolling") ? sv.unpauseAnimations() : sv.pauseAnimations(); });
 }), { threshold: [0, .3, .6, .9] }) : null;
-function watchAnim(root) { if (animIO) root.querySelectorAll(".mtile, .hm-card, .tile-btn, .hm-sign, .tp-hero, .drink").forEach((el) => animIO.observe(el)); }
+function watchAnim(root) { if (animIO) root.querySelectorAll(".mtile, .hm-card, .tile-btn, .hm-sign, .tp-hero, .drink, .cs-royal").forEach((el) => animIO.observe(el)); }
 function buildMenu() {
   const g = $("menuGrid");
   const now = startIndex();
@@ -1547,6 +1547,7 @@ function buildMenu() {
     html = !evA && pauseGross(tNow) ? `${advTile()}${heroH}${next}${games}${bar}${semester}${rest}`
       : `${heroH}${advTile()}${pauseKlein(tNow)}${next}${games}${bar}${semester}${rest}`;
   }
+  if (typeof Casino !== "undefined" && Casino.aktiv()) html = Casino.tile() + html;
   g.innerHTML = html;
   if (phSub) { phSub(); phSub = null; }
   if (ph && ph.phase !== "tag") phSub = Live.subscribe(phLive);

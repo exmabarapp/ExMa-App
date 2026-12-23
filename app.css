@@ -3532,3 +3532,73 @@ s.abg { text-decoration-color: #ff3b3b; text-decoration-thickness: 2px; opacity:
 .sv-main:disabled { opacity: .55; }
 .sv-teil { background: rgba(255,255,255,.12); color: #fff; }
 @media (prefers-reduced-motion: reduce) { .sv-band, .sv-gruss { animation: none; } }
+
+/* ===== Casino: alles auf einen Bildschirm ===== */
+.cs-spiel .cs-wrap { box-sizing: border-box; }
+.cs-spiel .cs-wrap.cs-v-lobby { display: flex; flex-direction: column; height: 100%; max-width: 620px; gap: 10px; }
+.cs-v-lobby .cs-hero { padding: 10px 14px; flex: none; }
+.cs-v-lobby .cs-bento { flex: 1; min-height: 0; grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.cs-v-lobby .cs-kt.halb, .cs-v-lobby .cs-kt.breit, .cs-v-lobby .cs-kt.rg { grid-column: auto; height: auto; min-height: 0; container-type: size; }
+.cs-v-lobby .cs-kt .art { left: auto; right: 6px; top: 6px; margin: 0; width: auto; height: min(52cqh, 46cqw); aspect-ratio: 1; }
+.cs-v-lobby .cs-kt .tx { left: 10px; right: 8px; bottom: 8px; gap: 1px; }
+.cs-v-lobby .cs-kt .tx b, .cs-v-lobby .cs-kt.breit .tx b { font-size: clamp(10px, 8cqw, 20px); }
+@container (max-height: 108px) { .cs-v-lobby .cs-kt .tx small { display: none; } .cs-v-lobby .cs-kt .mu { padding: 1px 7px; font-size: 10px; margin-bottom: 1px; } }
+.cs-fuss { flex: none; }
+.cs-pop[hidden] { display: none; }
+.cs-wrap.quer { display: grid !important; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-content: start; max-width: 940px; gap: 6px 14px; }
+.cs-wrap.quer > .cs-head { grid-column: 1 / -1; }
+.cs-wrap.quer > .cs-test { grid-column: 1 / -1; }
+.cs-col { display: grid; gap: 8px; align-content: start; min-width: 0; }
+.cs-wrap.quer.cs-v-lobby { grid-template-columns: minmax(0, 2.5fr) minmax(0, 5fr); grid-template-rows: auto minmax(0, 1fr); }
+.cs-v-lobby.quer .cs-col:last-child { display: flex; flex-direction: column; min-height: 0; }
+.cs-v-lobby.quer .cs-bento { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); }
+.cs-v-lobby.quer .cs-stack { display: none; }
+.cs-v-bj.quer .bj-tisch { width: 100%; max-width: min(100%, calc((100svh - 90px) * 360 / 430)); margin: 0 auto; }
+
+/* ===== Casino-Kachel auf der Startseite ===== */
+.cs-royal { position: relative; display: block; flex: none; overflow: hidden; min-height: 232px; border-radius: 24px; text-decoration: none; color: #EFE3C1; isolation: isolate;
+  background: radial-gradient(120% 130% at 82% 40%, #9c1638 0%, #5c0a25 45%, #17101f 100%); border: 1.5px solid rgba(232,196,106,.75); box-shadow: 0 14px 34px rgba(0,0,0,.45), inset 0 0 40px rgba(0,0,0,.35); }
+.cs-royal > span { position: absolute; }
+.cs-royal .strahlen { width: 560px; height: 560px; right: -240px; top: 50%; margin-top: -280px; border-radius: 50%; z-index: -1;
+  background: repeating-conic-gradient(rgba(255,214,120,.13) 0 9deg, transparent 9deg 24deg); -webkit-mask: radial-gradient(closest-side, #000 25%, transparent); mask: radial-gradient(closest-side, #000 25%, transparent); animation: csrDreh 40s linear infinite; }
+.cs-royal .rad { width: 224px; height: 224px; right: -68px; top: 50%; margin-top: -112px; filter: drop-shadow(0 12px 18px rgba(0,0,0,.55)); }
+.cs-royal .rad > svg { width: 100%; height: 100%; animation: csrDreh 26s linear infinite; }
+.cs-royal .kugel { position: absolute; inset: 0; animation: csrDreh 3.2s linear infinite reverse; }
+.cs-royal .kugel i { position: absolute; left: calc(50% - 5px); top: 12px; width: 10px; height: 10px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff, #c9c4b4); box-shadow: 0 0 8px rgba(255,255,255,.8); }
+.cs-royal .chips { inset: 0; }
+.cs-royal .chips i { position: absolute; width: 38px; height: 38px; filter: drop-shadow(0 6px 6px rgba(0,0,0,.5)); animation: csrSchweb 3.6s ease-in-out infinite; }
+.cs-royal .chips svg { width: 100%; height: 100%; }
+.cs-royal .chips i:nth-child(1) { right: 132px; top: 30px; }
+.cs-royal .chips i:nth-child(2) { right: 146px; bottom: 34px; width: 30px; height: 30px; animation-delay: -1.2s; }
+.cs-royal .chips i:nth-child(3) { right: 16px; bottom: 18px; animation-delay: -2.4s; }
+.cs-royal .lampen { left: 0; right: 0; height: 6px; }
+.cs-royal .lampen.oben { top: 7px; } .cs-royal .lampen.unten { bottom: 7px; }
+.cs-royal .lampen i { position: absolute; width: 5px; height: 5px; border-radius: 50%; background: #ffe3a1; box-shadow: 0 0 7px 2px rgba(255,200,90,.7); animation: csrLampe 1.2s ease-in-out infinite; }
+.cs-royal .txt { position: relative !important; display: flex; flex-direction: column; align-items: flex-start; padding: 24px 18px 22px; max-width: 72%; font-family: var(--f-body); }
+.cs-royal .kick { font-weight: 800; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: #ffd98a; }
+.cs-royal .ttl { display: flex; flex-direction: column; margin-top: 6px; font-family: var(--f-display); font-size: 30px; line-height: .98; text-transform: uppercase; }
+.cs-royal .ttl em { font-style: normal; font-size: 40px; background: linear-gradient(100deg, #b98a2e 20%, #ffeeb0 40%, #e8c46a 55%, #b98a2e 80%) 0 0 / 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: csrGlanz 3.8s linear infinite; }
+.cs-royal .sub { margin-top: 8px; font-size: 13px; line-height: 1.35; max-width: 190px; }
+.cs-royal .fuss { display: flex; align-items: center; gap: 10px; margin-top: 14px; }
+.cs-royal .cta { padding: 10px 18px; border-radius: 999px; background: linear-gradient(180deg, #ffe39a, #d9a83c); color: #2a1406; font-weight: 800; font-size: 14px; box-shadow: 0 6px 16px rgba(0,0,0,.4); }
+.cs-royal .bis { font-size: 12px; font-weight: 700; color: rgba(239,227,193,.75); white-space: nowrap; }
+.cs-royal:active { transform: scale(.98); }
+.cs-royal.anim-off * { animation-play-state: paused !important; }
+@keyframes csrDreh { to { transform: rotate(360deg); } }
+@keyframes csrSchweb { 50% { transform: translateY(-7px) rotate(14deg); } }
+@keyframes csrLampe { 50% { opacity: .25; } }
+@keyframes csrGlanz { to { background-position: -250% 0; } }
+@media (prefers-reduced-motion: reduce) { .cs-royal * { animation: none !important; } }
+@media (orientation: landscape) and (max-height: 560px) { html.cs-spiel .app { max-width: none; } }
+.cs-v-lobby.quer .cs-num { font-size: 30px; }
+/* Kachel: Rad weiter an den Rand, Text bleibt frei */
+.cs-royal .rad { width: 196px; height: 196px; right: -84px; margin-top: -98px; }
+.cs-royal .strahlen { right: -250px; }
+.cs-royal .chips i:nth-child(1) { right: 84px; top: 22px; width: 32px; height: 32px; }
+.cs-royal .chips i:nth-child(2) { right: 92px; bottom: 24px; width: 26px; height: 26px; }
+.cs-royal .chips i:nth-child(3) { right: 12px; bottom: 20px; width: 34px; height: 34px; }
+.cs-royal .txt { max-width: 70%; }
+.cs-royal .ttl { text-shadow: none; }
+.cs-royal .sub { max-width: 176px; }
+@media (max-width: 370px) { .cs-royal .ttl em { font-size: 30px; } .cs-royal .bis { display: none; } .cs-royal .chips i:nth-child(1), .cs-royal .chips i:nth-child(2) { display: none; } }
+.cs-v-lobby .cs-bento.ende, .cs-v-lobby.quer .cs-bento.ende { grid-template-columns: 1fr; grid-template-rows: minmax(0, 130px); align-content: start; }

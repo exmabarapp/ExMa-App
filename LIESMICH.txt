@@ -470,3 +470,10 @@ Version 239 – Drinks-Seite: „Special“-Schild verdeckt keine langen Namen m
 Version 240 – Neujahrs-Kachel: „Neujahrsparty“ in roter Schreibschrift unter dem Motto.
 
 Version 241 – Neujahrs-Kachel: mittlere Flasche ist jetzt eine Limoncello-Flasche.
+
+Version 242
+- Casino: höchstens 500 Chips pro Runde, Würfel-Leiter endet bei 10.000. Bonus nur mit echtem Risiko (Lücken bei Roulette und Würfeln zu).
+- Casino-Zeitraum: 4.1. 20 Uhr bis 20.1. 22 Uhr. Zum Start fangen alle mit ihren Abzeichen-Chips neu an. Die Zeit-Vorschau schreibt nichts in die Rangliste.
+- Testknöpfe (?beta) nur noch lokal oder mit Team-Login.
+- Alle Tische und die Lobby passen ohne Scrollen auf Handy (hoch und quer), Tablet und PC.
+- Neue Casino-Kachel auf der Startseite (nur im Zeitraum).
