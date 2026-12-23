@@ -17,16 +17,18 @@ const Casino = (() => {
      Scheibe mit Ring, Rauten und dem Wert (Gold: dunkle Mitte). Ohne Wert: nur das Muster. */
   const chipInner = (c, wert) => {
     c = CNEU[c] || c;
-    const gold = c === "#f6c344", mid = gold ? "#1f2a44" : "#EFE3C1", tx = gold ? "#f6c344" : "#1f2a44";
-    const t = wert === undefined || wert === null || wert === "" ? "" : String(wert), fs = t.length <= 2 ? 28 : t.length === 3 ? 21 : 16;
-    const raute = [45, 135, 225, 315].map((a) => `<path d="M0 -4.2 L2.6 0 L0 4.2 L-2.6 0Z" fill="${gold ? "#f6c344" : c}" stroke="#1f2a44" stroke-width=".9" transform="rotate(${a}) translate(0 -21)"/>`).join("");
-    return `<circle r="48" fill="${c}" stroke="#1f2a44" stroke-width="3"/>
-      <circle r="43" fill="none" stroke="#fff8e6" stroke-width="7.5" pathLength="32" stroke-dasharray="1.9 2.1" opacity=".97"/>
-      <circle r="37" fill="none" stroke="${CDUNKEL[c] || "#1f2a44"}" stroke-width="2.6"/>
-      <circle r="31" fill="${mid}" stroke="#1f2a44" stroke-width="2.4"/>
-      <circle r="26" fill="none" stroke="${gold ? "#f6c344" : c}" stroke-width="1.6" pathLength="40" stroke-dasharray="1.2 1.8"/>${raute}
-      ${t ? `<text y="1.5" text-anchor="middle" dominant-baseline="central" font-family="Dela Gothic One, Arial Black, sans-serif" font-size="${fs}" fill="${tx}">${t}</text>` : `<circle r="8" fill="${gold ? "#f6c344" : c}" stroke="#1f2a44" stroke-width="1.6"/>`}
-      <path d="M-33 -24 A41 41 0 0 1 -8 -40" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".38"/>`;
+    const t = wert === undefined || wert === null || wert === "" ? "" : String(wert), fs = t.length <= 2 ? 21 : t.length === 3 ? 16 : 12.5;
+    const dunkel = CDUNKEL[c] || "#141a26";
+    /* wie im Pokerkoffer, nur schlicht: sechs weiße Randfelder, vier Tropfen mit den Kartenfarben, Wert in der Mitte */
+    const rand = [0, 60, 120, 180, 240, 300].map((w) => `<g transform="rotate(${w})"><path d="M-10.5 -47.6 A48.7 48.7 0 0 1 -2.5 -48.7 L-2 -39.5 A39.5 39.5 0 0 0 -8.5 -38.6Z M2.5 -48.7 A48.7 48.7 0 0 1 10.5 -47.6 L8.5 -38.6 A39.5 39.5 0 0 0 2 -39.5Z" fill="#fff"/></g>`).join("");
+    const farben = [["♦", 0, "#c4122f"], ["♥", 90, "#c4122f"], ["♣", 180, "#151515"], ["♠", 270, "#151515"]].map(([z, w, f]) =>
+      `<path d="M0 -12 C-6 -18 -16 -23 -12 -31 C-8 -37 8 -37 12 -31 C16 -23 6 -18 0 -12Z" fill="#fff" transform="rotate(${w})"/>
+       <text x="${[0, 25, 0, -25][w / 90]}" y="${[-25, 0, 25, 0][w / 90]}" text-anchor="middle" dominant-baseline="central" font-size="15" fill="${f}">${z}\uFE0E</text>`).join("");
+    return `<circle r="49" fill="${c}" stroke="${dunkel}" stroke-width="1.6"/>${rand}
+      <circle r="39.5" fill="${dunkel}" stroke="#fff" stroke-width="1.4"/>${farben}
+      <circle r="${t ? 17 : 11}" fill="#fffdf6" stroke="${c}" stroke-width="2.6"/>
+      ${t ? `<text y=".8" text-anchor="middle" dominant-baseline="central" font-family="Dela Gothic One, Arial Black, sans-serif" font-size="${fs}" fill="#141a26">${t}</text>` : ""}
+      <path d="M-35 -26 A44 44 0 0 1 -9 -43" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" opacity=".35"/>`;
   };
   const ch = (c, wert, cls = "") => `<svg class="chp${cls ? " " + cls : ""}" viewBox="-50 -50 100 100" aria-hidden="true">${chipInner(c, wert)}</svg>`;
   const KEY = "exmaCasino";
@@ -213,7 +215,8 @@ const Casino = (() => {
       <span class="lampen oben" aria-hidden="true">${lampen}</span><span class="lampen unten" aria-hidden="true">${lampen}</span>
       <span class="txt"><span class="kick">Das Casino ist offen</span><span class="ttl">ExMa<em>Royale</em></span>
         <span class="sub">5 Tische. Deine Abzeichen sind die Chips.</span>
-        <span class="fuss"><span class="cta">Jetzt spielen</span><span class="bis">bis 20.1.</span></span></span></a>`;
+        <span class="fuss"><span class="cta">Jetzt spielen</span><span class="bis">bis 20.1.</span></span></span>
+      <span class="rbalken">${PODIUM}<b>Rangliste</b><em aria-hidden="true">›</em></span></a>`;
   }
 
   /* ---------- Seite ---------- */
@@ -489,18 +492,13 @@ const Casino = (() => {
     return `<button type="button" class="cs-ti ti-${k}" data-go="${k}" ${vorbei() ? "disabled" : ""}>
       <span class="ti-bild">
         <svg class="ti-tisch" viewBox="0 0 200 140" aria-hidden="true">
-          <defs><radialGradient id="${q}" cx="50%" cy="34%" r="68%"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></radialGradient>
-            <radialGradient id="${q}s"><stop offset=".55" stop-color="#000" stop-opacity=".75"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
-            <linearGradient id="${q}h" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1c0a05"/><stop offset=".3" stop-color="#7a3a1c"/><stop offset=".55" stop-color="#4a1f0e"/><stop offset="1" stop-color="#150703"/></linearGradient>
-            <linearGradient id="${q}r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b96a38"/><stop offset=".35" stop-color="#5e2a13"/><stop offset="1" stop-color="#2a1007"/></linearGradient></defs>
-          <ellipse cx="103" cy="104" rx="100" ry="38" fill="url(#${q}s)"/>
-          <path d="M5 66 a95 54 0 0 0 190 0 v13 a95 54 0 0 1 -190 0Z" fill="url(#${q}h)"/>
-          <ellipse cx="100" cy="66" rx="95" ry="54" fill="url(#${q}r)"/>
-          <path d="M12 56 C28 28 62 14 100 14 C138 14 172 28 188 56" fill="none" stroke="#ffd9a0" stroke-width="1.6" opacity=".6" stroke-linecap="round"/>
-          <ellipse cx="100" cy="66" rx="83" ry="44" fill="#1a0904"/>
-          <ellipse cx="100" cy="67" rx="81" ry="42.5" fill="url(#${q})"/>
-          <ellipse cx="100" cy="67" rx="72" ry="36" fill="none" stroke="#e8c46a" stroke-width="1" opacity=".75"/>
-          <ellipse cx="100" cy="54" rx="52" ry="22" fill="#ffe2ae" opacity=".09"/>
+          <defs><radialGradient id="${q}" cx="50%" cy="38%" r="70%"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></radialGradient></defs>
+          <ellipse cx="100" cy="76" rx="96" ry="61" fill="#000" opacity=".28"/>
+          <ellipse cx="100" cy="72" rx="95" ry="62" fill="#2e150b"/>
+          <ellipse cx="100" cy="68" rx="95" ry="62" fill="#6b3418"/>
+          <ellipse cx="100" cy="68" rx="94" ry="61" fill="none" stroke="#c98a52" stroke-width="1.200" opacity=".7"/>
+          <ellipse cx="100" cy="68" rx="85" ry="53" fill="url(#${q})"/>
+          <ellipse cx="100" cy="68" rx="76" ry="45" fill="none" stroke="#e8c46a" stroke-width="1" opacity=".65"/>
         </svg>
         <span class="ti-kunst">${FILZ[k]()}</span>
       </span>
@@ -508,7 +506,16 @@ const Casino = (() => {
   }
 
   /* ---------- Rangliste: Ecke in der Lobby, klappt als Fenster auf ---------- */
-  const POKAL = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v6a5 5 0 0 1-10 0Z" fill="currentColor"/><path d="M7 5H3.500v2A4 4 0 0 0 8 11M17 5h3.500v2A4 4 0 0 1 16 11M12 14v4M8 21h8M9.500 18h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`;
+  /* Siegertreppchen */
+  const PODIUM = `<svg viewBox="0 0 48 40" aria-hidden="true"><path d="M2 24h14v14H2Z M17 14h14v24H17Z M32 28h14v10H32Z" fill="currentColor"/><path d="M24 1l2.200 4.500 4.800.7-3.500 3.400.8 4.900-4.300-2.300-4.300 2.300.8-4.900-3.500-3.400 4.800-.7Z" fill="currentColor"/></svg>`;
+  const ECKE = `<svg viewBox="0 0 120 120" aria-hidden="true">
+    <path d="M120 2 A118 118 0 0 0 2 120 H120Z" fill="url(#ecGold)"/>
+    <path d="M120 9 A111 111 0 0 0 9 120" fill="none" stroke="#5a3d08" stroke-width="1" stroke-dasharray="3 3" opacity=".7"/>
+    <path d="M120 36 A84 84 0 0 0 36 120 H120Z" fill="#0d0f14"/>
+    <path id="ecBogen" d="M22 120 A98 98 0 0 1 120 22" fill="none"/>
+    <text font-family="Dela Gothic One, Arial Black, sans-serif" font-size="13" fill="#241604" letter-spacing="1"><textPath href="#ecBogen" startOffset="50%" text-anchor="middle">RANGLISTE</textPath></text>
+    <g transform="translate(62 66)" fill="#f2cd70"><path d="M2 24h14v14H2Z M17 14h14v24H17Z M32 28h14v10H32Z"/><path d="M24 1l2.200 4.500 4.800.7-3.500 3.400.8 4.900-4.300-2.300-4.300 2.300.8-4.900-3.500-3.400 4.800-.7Z"/></g>
+    <defs><linearGradient id="ecGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe9a6"/><stop offset=".55" stop-color="#e3ae45"/><stop offset="1" stop-color="#b9791f"/></linearGradient></defs></svg>`;
   function rangInhalt() {
     const r = rangliste(), me = r.findIndex((x) => x.me);
     const pod = [1, 0, 2].map((idx) => {
@@ -538,17 +545,47 @@ const Casino = (() => {
     el.querySelector(".rg-in").innerHTML = rangInhalt();
     $("rgGo").addEventListener("click", rangZu);
   }
+  /* Welle von der Ecke aus: erst eine goldene, dahinter die Rangliste. u = 0 … 1 */
+  let welleNr = 0;
+  function welleForm(u, x, y) {
+    const R = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) + 60;
+    const r = R * u, amp = 24 * Math.sin(Math.PI * Math.min(1, u)), punkte = [];
+    for (let i = 0; i <= 220; i++) {
+      const w = i / 220 * 2 * Math.PI, rr = Math.max(0, r + amp * Math.sin(w * 12 + u * 14));
+      punkte.push(`${(x + rr * Math.cos(w)).toFixed(1)}px ${(y + rr * Math.sin(w)).toFixed(1)}px`);
+    }
+    return `polygon(${punkte.join(",")})`;
+  }
+  function welle(auf, fertig) {
+    const el = $("csRang"), gold = $("csWelle"), nr = ++welleNr;
+    if (!el || !gold) return;
+    const x = +el.dataset.x, y = +el.dataset.y, dauer = matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : 700, t0 = performance.now();
+    const weich = (t) => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    gold.hidden = false;
+    const schritt = (t) => {
+      if (nr !== welleNr) return;
+      const p = Math.max(0, Math.min(1, (t - t0) / dauer)), a = Math.min(1, p / .75), b = Math.max(0, (p - .25) / .75);
+      gold.style.clipPath = welleForm(weich(auf ? a : 1 - b), x, y);
+      el.style.clipPath = welleForm(weich(auf ? b : 1 - a), x, y);
+      if (p < 1) return requestAnimationFrame(schritt);
+      gold.hidden = true; if (auf) el.style.clipPath = "none"; fertig && fertig();
+    };
+    schritt(t0);
+  }
   function rangAuf() {
-    const k = $("csEcke").getBoundingClientRect(), el = $("csRang");
-    el.style.setProperty("--x", (k.left + k.width / 2) + "px"); el.style.setProperty("--y", (k.top + k.height / 2) + "px");
-    rangOffen = true; ladeRang(); rangFuellen();
-    el.hidden = false; void el.offsetWidth; el.classList.add("auf");
+    const el = $("csRang"), k = $("csEcke"); if (!el || !k) return;
+    el.style.clipPath = "circle(0)"; el.hidden = false;
+    /* Startpunkt der Welle relativ zum Rangfeld (am PC sitzt die App als Handy in der Mitte) */
+    const r = k.getBoundingClientRect(), f = el.getBoundingClientRect(), z = el.offsetWidth / (f.width || 1);
+    el.dataset.x = (r.right - f.left) * z; el.dataset.y = (r.bottom - f.top) * z;
+    rangOffen = true; ladeRang(); rangFuellen(); void el.offsetWidth; el.classList.add("auf");
+    welle(true);
     $("rgZu").focus({ preventScroll: true });
   }
   function rangZu() {
     const el = $("csRang"); if (!el) return;
     rangOffen = false; el.classList.remove("auf");
-    setTimeout(() => { if (!rangOffen) el.hidden = true; }, 480);
+    welle(false, () => { if (!rangOffen) el.hidden = true; });
   }
 
   function lobby() {
@@ -580,8 +617,9 @@ const Casino = (() => {
         <span class="cs-stack"><i>${ch(FARBE[250])}</i><i>${ch(FARBE[100])}</i><i>${ch(FARBE[50])}</i></span>
       </div>
       ${vorbei() ? "" : `<div class="cs-saalneu">${T.map(tisch).join("")}</div>`}
-      <div class="cs-row cs-fuss"><button type="button" class="cs-btn" id="csRegel">Regeln</button>${teamKnopf}
-        <button type="button" class="cs-ecke" id="csEcke" aria-label="Rangliste öffnen">${POKAL}<span><b>Rangliste</b><small>Platz ${platz()} von ${anzahl()}</small></span></button></div>
+      <div class="cs-row cs-fuss"><button type="button" class="cs-btn" id="csRegel">Regeln</button>${teamKnopf}</div>
+      <button type="button" class="cs-ecke" id="csEcke" aria-label="Rangliste öffnen">${ECKE}</button>
+      <div class="cs-welle" id="csWelle" aria-hidden="true" hidden></div>
       <div class="cs-rangfeld" id="csRang" role="dialog" aria-label="Rangliste" hidden><div class="rg-kopf"><b>Rangliste</b><button type="button" id="rgZu" aria-label="Schließen">✕</button></div><div class="rg-in"></div></div>
       <div class="cs-pop" id="csRegeln" hidden><div class="cs-glass cs-anm adv-form"><b>So läuft’s</b>
         <p class="cs-dim">Start: Abzeichen zählen grün 10, blau 25, rot 50, lila 100, gold 250 – mindestens 100 Chips. Neue Abzeichen bringen ihren Wert dazu. Wer unter 100 fällt, bekommt am nächsten Tag wieder 100.</p>
@@ -897,7 +935,8 @@ const Casino = (() => {
     </svg>`;
   }
   const SPRUCH = { start: "Setz was – ich gebe.", draw: "Welche behältst du?",
-    gewinnt: "Respekt. Das Haus zahlt.", verliert: "Mein Blatt. Danke sehr." };
+    gewinnt: ["Verdammt noch eins!", "Das gibt’s doch nicht!", "Reines Glück. Mehr nicht.", "Grr … nimm’s und geh."],
+    verliert: ["Tja. Wie schade für dich.", "Ha! Das war’s mit deinen Chips.", "Zu schön. Noch mal?", "Das Haus lacht zuletzt."] };
 
   /* ---------- Dealer beim Bilderpoker: Croupier mit Schnauzbart, schwarzer Weste und Bordeaux-Fliege (Standard; ?dealer=kater für den Kater) ---------- */
   const HAAR = "#2a1b12";
@@ -910,7 +949,7 @@ const Casino = (() => {
       <radialGradient id="crLicht"><stop offset="0" stop-color="#ffd19a" stop-opacity=".34"/><stop offset="1" stop-color="#ffd19a" stop-opacity="0"/></radialGradient>
       <radialGradient id="crHaut" cx="42%" cy="34%" r="72%"><stop offset="0" stop-color="#ffdcb8"/><stop offset=".62" stop-color="#eab184"/><stop offset="1" stop-color="#b8754c"/></radialGradient>
       ${v("crHaar", "#5a3d29", "#1c110a")}${v("crWeste", "#2b2f3b", "#0b0d13", 1)}${v("crSatin", "#7b8097", "#14161e", 1)}${v("crHemd", "#ffffff", "#c9c6d4")}${v("crRot", "#c01c4a", "#5c0620")}
-      ${v("syWolke", "#ffffff", "#b9c9e8")}${v("syPilz", "#ee2f45", "#8c0716")}${v("syBlatt", "#ffb23e", "#e05a12")}${v("syGold", "#ffeb9a", "#b07a16", 1)}${v("syBier", "#ffd04d", "#cf7d0a")}
+      ${v("crMuetze", "#3f6b4d", "#193224")}${v("syWolke", "#ffffff", "#b9c9e8")}${v("syPilz", "#ee2f45", "#8c0716")}${v("syBlatt", "#ffb23e", "#e05a12")}${v("syGold", "#ffeb9a", "#b07a16", 1)}${v("syBier", "#ffd04d", "#cf7d0a")}
     </defs></svg>`;
     document.body.appendChild(el);
   }
@@ -918,13 +957,26 @@ const Casino = (() => {
     defs();
     const strich = (d, w = 2.2) => `<path d="${d}" stroke="${HAAR}" stroke-width="${w}" fill="none" stroke-linecap="round"/>`;
     const auge = (x) => `<ellipse cx="${x}" cy="-1" rx="5" ry="3.7" fill="#fffaf2"/><circle cx="${x + .4}" cy="-.8" r="2.7" fill="#4a2c18"/><circle cx="${x + .4}" cy="-.8" r="1.3" fill="#0d0705"/><circle cx="${x - .7}" cy="-2" r=".9" fill="#fff"/>${strich(`M${x - 5.4} -2.6 q5.4 -4 10.8 0`, 1.6)}`;
-    const augen = stimmung === "win" ? strich("M-14 0 q5 -5.5 10 0", 2.4) + strich("M4 0 q5 -5.5 10 0", 2.4) : `<g class="cr-lid">${auge(-9)}${auge(9)}</g>`;
-    const brauen = stimmung === "lose" ? strich("M-15 -8 q6 0 11 -4", 2.6) + strich("M15 -8 q-6 0 -11 -4", 2.6)
+    /* win = der Croupier gewinnt (Schadenfreude), lose = er verliert (Wut), draw = er überlegt */
+    const augen = stimmung === "win"
+      ? `<g>${auge(-9)}${auge(9)}<path d="M-15 -5.500 h12 v3.200 h-12Z M3 -5.500 h12 v3.200 h-12Z" fill="#e3a679"/>${strich("M-14.500 -2.300 h11", 1.8)}${strich("M3.500 -2.300 h11", 1.8)}</g>`
+      : `<g class="cr-lid">${auge(-9)}${auge(9)}</g>`;
+    const brauen = stimmung === "lose" ? strich("M-15 -12 L-3.500 -6", 3.4) + strich("M15 -12 L3.500 -6", 3.4)
+      : stimmung === "win" ? strich("M-15 -8 q6 -2 11 1", 2.8) + strich("M4 -11 q6 -5 11 -1.500", 2.8)
       : stimmung === "draw" ? strich("M-15 -9 q6 -3 11 0", 2.6) + strich("M4 -12 q6 -5 11 -1", 2.6)
       : strich("M-15 -9 q6 -4 11 -1", 2.6) + strich("M15 -9 q-6 -4 -11 -1", 2.6);
-    const mund = stimmung === "lose" ? strich("M-6 20 q6 -3.6 12 0", 2)
-      : stimmung === "win" ? `<path d="M-8 16 q8 12 16 0 q-8 3 -16 0Z" fill="#6e1c22"/><path d="M-6 17.4 q6 2.4 12 0" stroke="#fff" stroke-width="1.8" fill="none"/>`
+    const mund = stimmung === "lose" ? `<path d="M-9 18 q9 -5 18 0 q-2 6 -9 6 q-7 0 -9 -6Z" fill="#fff" stroke="#6e1c22" stroke-width="1.600"/><path d="M-8 20.500 h16 M-3 16.500 v7 M3 16.500 v7" stroke="#6e1c22" stroke-width=".9"/>`
+      : stimmung === "win" ? `<path d="M-10 18 Q2 21 14 13 Q11 27 -1 26 Q-8 25 -10 18Z" fill="#6e1c22"/><path d="M-8 19 Q2 21.500 12 15.500 L11 18.500 Q2 23 -7 21.500Z" fill="#fff"/>`
       : strich("M-6 18 q6 4 12 -1", 2);
+    const wut = stimmung === "lose" ? `<g class="cr-wut"><ellipse cy="6" rx="24" ry="22" fill="#e0301e" opacity=".2"/><path d="M30 -30 q3 4 8 3 M38 -37 q-1 5 3 9 M29 -38 q5 1 6 7 M45 -28 q-5 0 -7 6" stroke="#ff5a44" stroke-width="2.600" fill="none" stroke-linecap="round"/></g>` : "";
+    /* Schiebermütze wie in den 1920ern: flach, weit, Schirm tief in die Stirn, Fischgrät-Tweed */
+    const muetze = `<g class="cr-muetze" transform="translate(0 3)">
+      <path d="M-35 -20 C-40 -34 -20 -46 3 -45 C27 -44 42 -33 35 -20 C20 -27 -18 -28 -35 -20Z" fill="url(#crMuetze)" stroke="#0e1f16" stroke-width="1.400"/>
+      <path d="M-25 -34 l5 -4 5 4 5 -4 5 4 5 -4 5 4 5 -4 5 4 5 -4 5 4 M-21 -27 l5 -4 5 4 5 -4 5 4 5 -4 5 4 5 -4 5 4" stroke="#6f9a7c" stroke-width=".8" fill="none" opacity=".55"/>
+      <path d="M-30 -30 C-8 -40 14 -40 32 -29" stroke="#0e1f16" stroke-width="1" fill="none" opacity=".8"/>
+      <path d="M-33 -20 C-18 -30 20 -31 34 -21 C28 -12 15 -16 0 -16 C-15 -16 -27 -11 -33 -20Z" fill="#15291d" stroke="#0e1f16" stroke-width="1.200"/>
+      <ellipse cx="3" cy="-44" rx="3.400" ry="2" fill="#2c4a37"/>
+      <ellipse cy="-15" rx="21" ry="2.600" fill="#000" opacity=".16"/></g>`;
     return `<svg viewBox="0 0 200 150" class="pk-kater" aria-hidden="true">
       <ellipse cx="100" cy="66" rx="92" ry="72" fill="url(#crLicht)"/>
       <g class="cr-atem">
@@ -942,11 +994,13 @@ const Casino = (() => {
           <path d="M-25 -8 C-25 -28 -13 -33 0 -33 C13 -33 25 -28 25 -8 C25 14 15 33 0 33 C-15 33 -25 14 -25 -8Z" fill="url(#crHaut)"/>
           <path d="M-27 4 C-32 -26 -18 -41 3 -40 C22 -39 31 -26 27 4 L23 -6 C23 -14 21 -18 17 -21 C6 -17 -6 -18 -13 -25 C-18 -20 -22 -14 -23 -5Z" fill="url(#crHaar)"/>
           <path d="M-13 -25 C-4 -36 14 -37 23 -26" stroke="#8a6446" stroke-width="1.4" fill="none" stroke-linecap="round" opacity=".8"/>
-          ${brauen}${augen}
+          ${augen}
           <path d="M1 2 q4 8 -3 10" stroke="#a9653f" stroke-width="1.8" fill="none" stroke-linecap="round"/>
           <circle cx="-15" cy="9" r="4.5" fill="#e0705a" opacity=".2"/><circle cx="15" cy="9" r="4.5" fill="#e0705a" opacity=".2"/>
           <path d="M0 14.5 C-4 12 -9 17 -14 15 C-16 14 -17 12 -16 11 C-18 18 -8 20 0 16 C8 20 18 18 16 11 C17 12 16 14 14 15 C9 17 4 12 0 14.5Z" fill="${HAAR}"/>
           ${mund}
+          ${muetze}${brauen}
+          ${wut}
         </g>
       </g>
       <path d="M38 150 C40 134 46 124 56 120 L70 132 L62 150Z M162 150 C160 134 154 124 144 120 L130 132 L138 150Z" fill="url(#crHemd)"/>
@@ -1013,7 +1067,7 @@ const Casino = (() => {
     const sp = pl ? " spaet" : "", sd = pl ? ` style="--d:${pl.ende}ms"` : "";
     /* Während der Animation verrät der Kater noch nichts */
     const stimmung = pl && fertig ? "draw" : laune === "gewinnt" ? "lose" : laune === "verliert" ? "win" : laune;
-    const spruch = pl && fertig ? (pk.dTausch ? `Ich tausche ${pk.dTausch === 1 ? "eine Karte" : pk.dTausch + " Karten"}.` : "Ich bleibe so.") : SPRUCH[laune] || SPRUCH.start;
+    const spruch = pl && fertig ? (pk.dTausch ? `Ich tausche ${pk.dTausch === 1 ? "eine Karte" : pk.dTausch + " Karten"}.` : "Ich bleibe so.") : Array.isArray(SPRUCH[laune]) ? SPRUCH[laune][(pk.h.reduce((a, x, i) => a + x * (i + 1), 0) + pk.bet) % SPRUCH[laune].length] : SPRUCH[laune] || SPRUCH.start;
     const dKarten = pk ? pk.d.map((c, i) => {
       const d = pl && pl.d[i] != null ? pl.d[i] : null, auf = fertig && pl && pl.auf != null;
       return pkKarte(fertig ? c : null, [d != null ? "neu" : "", !fertig ? "zu" : auf ? "dreh" : ""].join(" "), "", d, auf ? pl.auf + i * 110 : 0);
@@ -1028,7 +1082,7 @@ const Casino = (() => {
         <span class="pk-lampe"></span>
         ${gibDealer(stimmung)}
         <span class="pk-tresen"></span>
-        <span class="pk-sprech">${spruch}</span>
+        <span class="pk-sprech ${pl && fertig ? "" : laune}">${spruch}</span>
         <span class="pk-dhand">${dKarten}</span>
       </div>
       <p class="cs-val${fertig ? sp : ""}"${fertig ? sd : ""}>${fertig ? DNAME.toUpperCase() + ": " + (katerKat ? PK[PKKAT.indexOf(katerKat)][0] : "nichts") + " · " + (pk.dTausch ? (pk.dTausch === 1 ? "1 Karte" : pk.dTausch + " Karten") + " getauscht" : "nichts getauscht") : draw ? "TIPPE AN, WAS DU BEHÄLTST" : "SCHLAG DEN " + DNAME.toUpperCase()}</p>
@@ -1299,8 +1353,12 @@ const Casino = (() => {
     }));
   }
 
+  /* Tipp auf den Balken der Start-Kachel: der Link führt ins Casino, dort geht die Rangliste gleich auf */
+  let rangDirekt = false;
+  document.addEventListener("click", (e) => { rangDirekt = !!(e.target.closest && e.target.closest(".cs-royal .rbalken")); }, true);
+
   return {
     tile, aktiv, render: () => { if (!$("detail").classList.contains("casino-page")) { view = "lobby"; reset(); say(""); } render(); },
-    open() { view = "lobby"; reset(); say(""); render(); },
+    open() { view = "lobby"; reset(); say(""); render(); if (rangDirekt) { rangDirekt = false; if (!$("csPop")) setTimeout(rangAuf, 250); } },
   };
 })();

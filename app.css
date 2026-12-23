@@ -3722,3 +3722,39 @@ s.abg { text-decoration-color: #ff3b3b; text-decoration-thickness: 2px; opacity:
 .cs-v-lobby .cs-fuss { gap: 6px; } .cs-v-lobby .cs-fuss > .cs-btn { padding-left: 12px; padding-right: 12px; white-space: nowrap; }
 .app.has-tabbar .view-detail.casino-page::after, .app .casino-page::after { height: auto; bottom: 0; background: radial-gradient(130% 90% at 50% 18%, transparent 40%, rgba(5,8,14,.6) 100%), linear-gradient(180deg, rgba(13,19,32,.2), rgba(13,19,32,.7) 55%); }
 @media (max-width: 340px) { .cs-v-lobby .cs-fuss > .cs-btn { padding-left: 8px; padding-right: 8px; font-size: 12px; } .cs-ecke { gap: 5px; padding: 6px 8px; } .cs-ecke small { display: none; } }
+
+/* ===== Rangliste-Ecke als Viertelkreis, Welle, Balken in der Start-Kachel ===== */
+.casino-page .cs-ecke { position: fixed; right: 0; bottom: 0; z-index: 3; display: block; width: 112px; height: 112px; margin: 0; padding: 0; border: 0; border-radius: 100% 0 0 0; background: none; box-shadow: none; transform-origin: 100% 100%; transition: transform .2s cubic-bezier(.2,.8,.3,1.4); }
+.casino-page .cs-ecke svg { display: block; width: 100%; height: 100%; filter: drop-shadow(-3px -3px 10px rgba(0,0,0,.5)); }
+.casino-page .cs-ecke:active { transform: scale(.93); }
+.cs-v-lobby:not(.quer) .cs-fuss { min-height: 82px; align-items: flex-end; padding-right: 116px; }
+.cs-v-lobby.quer .cs-fuss { min-height: 0; padding-right: 0; }
+@media (orientation: landscape) and (max-height: 560px) { .casino-page .cs-ecke { width: 100px; height: 100px; } }
+.cs-welle { position: fixed; inset: 0; z-index: 54; background: linear-gradient(315deg, #b9791f, #e3ae45 40%, #ffe9a6); }
+.cs-welle[hidden] { display: none; }
+.cs-rangfeld { transition: none; clip-path: none; }
+.cs-rangfeld.auf { clip-path: none; }
+.cs-royal > span.rbalken { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: space-between; margin: 0 0 0; padding: 12px 18px 16px; border-top: 1px solid rgba(232,196,106,.55); background: linear-gradient(180deg, rgba(12,14,20,.92), rgba(6,7,12,.96)); font-family: var(--f-body); }
+.cs-royal .rbalken b { position: relative; font-size: 14px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: #ffd98a; }
+.cs-royal .rbalken em { position: relative; font-style: normal; font-size: 24px; line-height: 1; color: #ffd98a; }
+.cs-royal .rbalken svg { position: absolute; left: 50%; bottom: -8px; width: 84px; height: 70px; margin-left: -42px; color: #e8c46a; opacity: .22; }
+.cs-royal .rbalken:active { background: #241a0c; }
+.cs-royal .lampen.unten { display: none; }
+.cs-royal > span.chips { bottom: 54px; }
+/* Tische flacher */
+.ti-rl .ti-kunst svg, .ti-kf .ti-kunst svg { transform: none; }
+.ti-rl .ti-kunst { width: 50%; top: 49%; } .ti-kunst { top: 49%; }
+.ti-kunst svg { filter: drop-shadow(0 3px 3px rgba(0,0,0,.45)); }
+.cs-ti::before { opacity: .55; }
+/* Sprechblase mit Naht */
+.casino-page .pk-sprech { left: 8px; top: 10px; max-width: 116px; padding: 11px 12px; border: 0; border-radius: 16px; background: #f3e5c3; color: #2b1a0c; font-size: 12px; font-weight: 800; line-height: 1.25; text-align: center; box-shadow: 0 6px 12px rgba(0,0,0,.45); }
+.pk-sprech::before { content: ""; position: absolute; inset: 4px; border: 1.5px dashed #9c6b2e; border-radius: 12px; pointer-events: none; }
+.pk-sprech::after { content: ""; position: absolute; right: -7px; bottom: 9px; border: 7px solid transparent; border-left-color: #f3e5c3; border-right: 0; border-bottom-width: 3px; }
+.casino-page .pk-sprech.gewinnt { animation: crPop .35s cubic-bezier(.2,.9,.3,1.6) both; background: #f6d2c4; }
+.casino-page .pk-sprech.gewinnt::after { border-left-color: #f6d2c4; }
+.casino-page .pk-sprech.verliert { animation: crPop .35s cubic-bezier(.2,.9,.3,1.6) both; }
+@keyframes crPop { from { opacity: 0; transform: scale(.6); } }
+.pk-kater .cr-wut { animation: crZorn .18s linear 6; }
+@keyframes crZorn { 25% { transform: translateX(-1.2px); } 75% { transform: translateX(1.2px); } }
+.rl-m.gd b { color: #141a26; }
+@media (prefers-reduced-motion: reduce) { .pk-sprech, .pk-kater .cr-wut { animation: none !important; } }

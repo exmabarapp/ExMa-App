@@ -487,6 +487,11 @@ Version 244
 Version 245
 - Casino: Diamantenfeld-Quote zwischen alt und v244 (0,97 × faire Quote^0,6).
 
+Version 247
+- Casino: Rangliste als Viertelkreis unten rechts, öffnet sich als goldene Welle; Balken "Rangliste" in der Start-Kachel
+- Croupier mit grüner Schiebermütze, genähter Sprechblase, Schadenfreude und Wut
+- Tische in der Lobby flacher, neues Chip-Design
+
 Version 246
 - Casino-Optik: Licht von oben, Filzfarbe je Tisch, Messing-Knöpfe, Gewinn-Moment mit hochzählendem Guthaben und Goldregen.
 - Lobby: Spieltische statt Kacheln, Rangliste als Ecke, die aufklappt.
