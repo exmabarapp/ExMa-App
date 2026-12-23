@@ -515,3 +515,6 @@ Version 246
 Version 253
 - Glücksrad: Extras mit eigenen Symbolen und Farben, Erklärfenster nach dem Gewinn.
 - Uhr oben: Doppelt in Min:Sek, andere Extras in hh:mm. Doppelt startet erst nach „Verstanden“.
+
+Version 254
+- Glücksrad: Radar heißt jetzt Blindgänger (eine Bombe wird verziehen, Einsatz zurück, einmal in 24 Std).

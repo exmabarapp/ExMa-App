@@ -633,7 +633,7 @@ const Casino = (() => {
       <div class="cs-pop" id="csRegeln" hidden><div class="cs-glass cs-anm adv-form"><b>So läuft’s</b>
         <p class="cs-dim">Start: Abzeichen zählen grün 10, blau 25, rot 50, lila 100, gold 250 – mindestens 100 Chips. Neue Abzeichen bringen ihren Wert dazu. Wer unter 100 fällt, bekommt am nächsten Tag wieder 100.</p>
         <p class="cs-dim">Du kannst alles setzen. Beim Roulette musst du aber verlieren können, und den Bonus auf die Quote gibt es nur mit echtem Risiko: Wer fast alle Felder abdeckt, bekommt ihn nicht. Wer alle fünf Würfel-Felder setzt, bekommt höchstens den Einsatz zurück. Die Würfel-Leiter endet bei ${fmt(MAXPOT)}, mehr als 1.000.000 Chips gehen nicht.</p>
-        <p class="cs-dim">Glücksrad, ein Dreh pro Tag: 100 (30 %), 150 (20 %), 250 (10 %), 1.000 (2 %), Rettungsring (9 %), Doppelt (9 %), Radar, Extra-Tausch, Zweiter Wurf, Spion (je 5 %).</p>
+        <p class="cs-dim">Glücksrad, ein Dreh pro Tag: 100 (30 %), 150 (20 %), 250 (10 %), 1.000 (2 %), Rettungsring (9 %), Doppelt (9 %), Blindgänger, Extra-Tausch, Zweiter Wurf, Spion (je 5 %).</p>
         <p class="cs-dim">Doppelt: Gewinne zählen 30 Sekunden bis 5 Minuten doppelt, höchstens +1.000 je Runde. Rettungsring: fällst du heute auf 0, bekommst du den Einsatz zurück, höchstens 1.000. Die Spiel-Extras halten 24 Stunden und gehen bis 2.500 Einsatz.</p>
         <p class="cs-dim">Bei Gleichstand liegt vorn, wer den Stand zuerst hatte. Das Clubteam spielt außer Konkurrenz.</p>
         <button type="button" class="adv-btn" id="csRegelZu">Alles klar</button></div></div>
@@ -674,10 +674,10 @@ const Casino = (() => {
 
   /* ---------- Glücksrad: ein Dreh pro Tag ---------- */
   const EXTRA_MAX = 2500, BONUS_MAX = 1000;
-  const EX = { rettung: "Rettungsring", radar: "Radar", tausch: "Extra-Tausch", wurf: "Zweiter Wurf", spion: "Spion" };
+  const EX = { rettung: "Rettungsring", blind: "Blindgänger", tausch: "Extra-Tausch", wurf: "Zweiter Wurf", spion: "Spion" };
   /* Die 12 Felder auf dem Rad (alle gleich groß) und die Chancen dahinter in halben Prozent (zusammen 200) */
-  const RAD = ["100", "rettung", "150", "dop", "250", "radar", "100", "tausch", "150", "wurf", "1000", "spion"];
-  const CHANCEN = { 100: 60, 150: 40, 250: 20, 1000: 4, rettung: 18, dop: 18, radar: 10, tausch: 10, wurf: 10, spion: 10 };
+  const RAD = ["100", "rettung", "150", "dop", "250", "blind", "100", "tausch", "150", "wurf", "1000", "spion"];
+  const CHANCEN = { 100: 60, 150: 40, 250: 20, 1000: 4, rettung: 18, dop: 18, blind: 10, tausch: 10, wurf: 10, spion: 10 };
   const DAUER = [[30, 8], [60, 4], [90, 2], [120, 2], [150, 1], [300, 1]];          /* Doppelt: Sekunden, Gewicht (zusammen 18) */
   const DREH_MS = 3800;
   let radOffen = false, radDreht = false, radPause = 0;
@@ -698,11 +698,11 @@ const Casino = (() => {
   }
 
   /* Jedes Extra hat eine eigene Farbe und ein eigenes Zeichen (gleich auf dem Rad und im Erklärfenster) */
-  const EXF = { rettung: "#1f6fa8", dop: "#0d0f14", radar: "#0d5c36", tausch: "#5b2a86", wurf: "#b8520f", spion: "#3b4252" };
+  const EXF = { rettung: "#1f6fa8", dop: "#0d0f14", blind: "#0d5c36", tausch: "#5b2a86", wurf: "#b8520f", spion: "#3b4252" };
   const zeichen = (k) => ({
     rettung: `<circle r="10" fill="none" stroke="#fff" stroke-width="7.5"/><circle r="10" fill="none" stroke="#e0313f" stroke-width="7.5" stroke-dasharray="7.854 7.854" stroke-dashoffset="3.93"/><circle r="13.75" fill="none" stroke="#8d1a24" stroke-width=".8"/><circle r="6.25" fill="none" stroke="#8d1a24" stroke-width=".8"/>`,
     dop: `<circle r="13.5" fill="#f6c344" stroke="#fff1c2" stroke-width="1.5"/><text y=".8" text-anchor="middle" dominant-baseline="central" font-family="Dela Gothic One, Arial Black, sans-serif" font-size="13" fill="#241604">×2</text>`,
-    radar: `<circle r="13.5" fill="#06351f" stroke="#7dffb0" stroke-width="1.4"/><circle r="8" fill="none" stroke="#7dffb0" stroke-width=".8" opacity=".6"/><path d="M0 0 L0 -13 A13 13 0 0 1 11.3 -6.5Z" fill="#7dffb0" opacity=".75"/><circle cx="-5" cy="4" r="2.2" fill="#eaffef"/><circle r="1.6" fill="#7dffb0"/>`,
+    blind: `<circle cx="-1" cy="3" r="10" fill="#0b0d10" stroke="#cfd6de" stroke-width="1.2"/><rect x="-5" y="-10.5" width="8" height="5" rx="1.2" fill="#0b0d10" stroke="#cfd6de" stroke-width="1"/><path d="M-1 -10.5 Q0 -15 6 -13 Q9 -12 9 -8" fill="none" stroke="#e3ae45" stroke-width="1.6" stroke-linecap="round"/><path d="M-5 -1 l8 8 M3 -1 l-8 8" stroke="#7dffb0" stroke-width="2.6" stroke-linecap="round"/><g fill="#cfd6de" opacity=".85"><circle cx="11" cy="-6" r="2.6"/><circle cx="13" cy="-10.5" r="1.8"/></g>`,
     tausch: `<rect x="-12" y="-11" width="13" height="18" rx="2.5" fill="#fbf1d4" transform="rotate(-14 -5 -2)"/><rect x="-1" y="-7" width="13" height="18" rx="2.5" fill="#fff" stroke="#5b2a86" stroke-width="1" transform="rotate(12 5 2)"/><path d="M1 -13 Q10 -15 12 -8 M12 -8 l-4 -1 M12 -8 l1.5 -4" fill="none" stroke="#ffd98a" stroke-width="2" stroke-linecap="round"/>`,
     wurf: `<rect x="-9" y="-9" width="18" height="18" rx="4" fill="#fff8e6" transform="rotate(-12)"/><g fill="#b8520f"><circle cx="-4.5" cy="-3" r="2"/><circle r="2"/><circle cx="4.5" cy="3" r="2"/></g><path d="M-13 3 A13.5 13.5 0 0 0 8 11 M8 11 l-4.5 .3 M8 11 l-1.5 -4.2" fill="none" stroke="#ffd98a" stroke-width="2" stroke-linecap="round"/>`,
     spion: `<path d="M4 4 L12 12" stroke="#e3ae45" stroke-width="5" stroke-linecap="round"/><circle cx="-2.5" cy="-2.5" r="9.5" fill="#cfe6f5" stroke="#e3ae45" stroke-width="3"/><text x="-2.5" y="-2" text-anchor="middle" dominant-baseline="central" font-family="Arial Black, sans-serif" font-size="11" fill="#1f2430">?</text>`
@@ -724,7 +724,7 @@ const Casino = (() => {
     const text = {
       rettung: "Fällst du heute auf 0 Chips, bekommst du deinen Einsatz zurück, höchstens 1.000. Gilt bis Mitternacht.",
       dop: `Deine Gewinne zählen ${dauerText(sek)} lang doppelt, höchstens +1.000 je Runde. Die Uhr läuft, sobald du auf „Verstanden“ drückst.`,
-      radar: "Diamantenfeld: Tippe auf „Radar“ und dann auf eine Reihe. Du siehst, wie viele Bomben darin liegen.",
+      blind: "Diamantenfeld: Triffst du eine Bombe, geht sie hoch, aber du bekommst deinen Einsatz zurück. Das passiert automatisch.",
       tausch: "Bilderpoker: Du darfst einmal zusätzlich Karten tauschen.",
       wurf: "Würfel: Schalte „Zweiter Wurf“ ein. Triffst du gar nichts, wird noch einmal gewürfelt.",
       spion: "Blackjack: Du darfst dir die verdeckte Karte der Bank ansehen."
@@ -780,7 +780,7 @@ const Casino = (() => {
     }, ruhig ? 300 : DREH_MS);
   }
   /* Uhr im Halbkreis oben: Doppelt in Minuten:Sekunden, sonst das passende Extra in Stunden:Minuten */
-  const SPIEL_EX = { bj: "spion", pk: "tausch", kf: "radar", dc: "wurf" };
+  const SPIEL_EX = { bj: "spion", pk: "tausch", kf: "blind", dc: "wurf" };
   const zwei = (n) => String(n).padStart(2, "0");
   function restMs(k) {
     if (!hat(k)) return 0;
@@ -1433,25 +1433,23 @@ const Casino = (() => {
         ${play ? `<div class="cs-stats"><div><b>${fmt(kf.bet)}</b><span>Einsatz</span></div><div><b>${fmt(kf.bet * m)}</b><span>Jetzt sicher</span></div><div><b>×${next.toFixed(2).replace(".", ",")}</b><span>Nächstes Feld</span></div></div>` : ""}
       </div>
       ${msg()}
-      ${play ? `<div class="cs-row">${!kf.radarWar && hat("radar") ? `<button type="button" class="cs-btn gd cs-exknopf${kf.radar ? " on" : ""}" id="kfRadar" ${kf.bet <= EXTRA_MAX ? "" : "disabled"}>${kf.radar ? "Reihe antippen" : "Radar"}</button>` : ""}<button type="button" class="cs-go" id="kfCash" ${k ? "" : "disabled"}>${k ? fmt(kf.bet * m) + " mitnehmen" : "Feld aufdecken"}</button></div>`
+      ${play ? `<div class="cs-row"><button type="button" class="cs-go" id="kfCash" ${k ? "" : "disabled"}>${k ? fmt(kf.bet * m) + " mitnehmen" : "Feld aufdecken"}</button></div>`
         : `<div class="cs-glass"><p class="cs-dim" style="margin-bottom:8px">Wie viele Bomben?</p><div class="cs-anz">${[1, 2, 3, 4, 5].map((x) => `<button type="button" class="cs-btn${x === n ? " on" : ""}" data-n="${x}">${x}</button>`).join("")}</div></div>
            ${setz(false)}<button type="button" class="cs-go" id="kfGo">Los</button>`}`);
     if (play) {
       document.querySelectorAll("[data-f]").forEach((b) => b.addEventListener("click", () => {
         const i = +b.dataset.f;
-        if (kf.radar) {
-          /* Radar zeigt nur, wie viele Bomben in der Reihe liegen, nicht wo */
-          const reihe = Math.floor(i / 5), anz = kf.kat.filter((x) => Math.floor(x / 5) === reihe).length;
-          delete rad().radar; save(); kf.radar = false; kf.radarWar = true;
-          say(`Radar: In Reihe ${reihe + 1} ${anz === 1 ? "liegt 1 Bombe" : anz ? `liegen ${anz} Bomben` : "liegt keine Bombe"}.`, anz ? "" : "win"); return rKf();
+        if (kf.kat.includes(i)) {
+          kf.done = true;
+          /* Blindgänger: einmal verziehen, der Einsatz kommt zurück */
+          if (hat("blind") && kf.bet <= EXTRA_MAX) { delete rad().blind; chips(kf.bet); save(); say("Blindgänger! Bombe hochgegangen, Einsatz zurück.", ""); return rKf(); }
+          const z = abrechnen(kf.bet, 0, kf.dop); if (z.zurueck) chips(z.zurueck); say("Bombe! Einsatz weg." + z.txt, "lose"); return rKf();
         }
-        if (kf.kat.includes(i)) { kf.done = true; const z = abrechnen(kf.bet, 0, kf.dop); if (z.zurueck) chips(z.zurueck); say("Bombe! Einsatz weg." + z.txt, "lose"); return rKf(); }
         kf.open.push(i); const mm = kfMult(kf.open.length, kf.n);
         if (mm >= 100 || kf.open.length === 25 - kf.n) return kfCash();
         rKf();
       }));
       $("kfCash").onclick = () => { if (kf.open.length) kfCash(); };
-      if ($("kfRadar")) $("kfRadar").onclick = () => { kf.radar = !kf.radar; rKf(); };
     } else {
       document.querySelectorAll("[data-n]").forEach((b) => b.addEventListener("click", () => { rKf.n = +b.dataset.n; kf = null; rKf(); }));
       wireSetz();
