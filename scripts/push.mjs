@@ -28,7 +28,8 @@ const NEU_AB = "2026-12-07";   /* Vorfreude, Advent, feste Nachrichten und 3-Stu
 const js = readFileSync(new URL("../js/abende.js", import.meta.url), "utf8");
 const a = js.indexOf("const EVENTS = ["), b = js.indexOf("\n];", a);
 if (a < 0 || b < 0) throw new Error("EVENTS nicht gefunden");
-const EVENTS = new Function("return " + js.slice(a + "const EVENTS = ".length, b + 2))();
+const EVENTS = new Function("return " + js.slice(a + "const EVENTS = ".length, b + 2))()
+  .filter((e) => !e.ab || Date.now() >= Date.parse(e.ab));
 
 /* ---- Zeit in Deutschland ---- */
 const tagVon = (d) => d.toLocaleDateString("sv-SE", { timeZone: "Europe/Berlin" });            /* JJJJ-MM-TT */

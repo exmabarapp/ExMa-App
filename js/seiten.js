@@ -1313,7 +1313,7 @@ if (document.fonts) { document.fonts.ready.then(fitTileTitles); document.fonts.a
 window.addEventListener("resize", () => { clearTimeout(fitTileTitles.t); fitTileTitles.t = setTimeout(fitTileTitles, 150); });
 setInterval(phaseTick, 1000);
 /* Dezember-Look schaltet sich am 1.12. um 0:00 von selbst ein (und am 1.1. wieder aus) – auch wenn die App gerade offen ist */
-setInterval(() => { if (isDezember() !== app.classList.contains("dezember")) buildMenu(); }, 30000);
+setInterval(() => { if (isDezember() !== app.classList.contains("dezember") || (window.Silvester && app.dataset.deko !== Silvester.state())) buildMenu(); }, 30000);
 /* ================= Hauptmenü ================= */
 /* ================= Dezember-Look (1.–31.12.): Menü geschmückt, Schnee ================= */
 const isDezember = (d = new Date()) => berlin({ month: "numeric" }).format(d) === "12";
@@ -1348,6 +1348,7 @@ function dekoSchnee() {
   return `<div class="deko-snow" aria-hidden="true">${f}</div>`;
 }
 function dekoApply() {
+  if (window.Silvester && Silvester.deko(app)) return;
   const on = isDezember();
   app.classList.toggle("dezember", on);
   const head = document.querySelector(".menu-head");
@@ -1377,6 +1378,7 @@ function buildMenu() {
   const evTile = (ev, label, big, cdTo) => {
     if (!ev) return `<div class="mtile tile-empty"><span>Nächster Abend<br>folgt bald</span></div>`;
     const i = EVENTS.indexOf(ev);
+    if (big && ev.id === "neujahr" && !isPast(ev)) return `<div class="mtile tile-ev t-neujahr tile-nj" role="link" tabindex="0" data-ev="${i}" style="${themeStyle(ev.th)}" aria-label="${esc(label)}: ${esc(ev.titel.join(" "))}, ${esc(ev.wdLong)} ${esc(ev.dm)}, Happy Hour 22 bis 23 Uhr, 1 plus 1 Mische gratis – Infos öffnen"></div>`;
     const meta = ev.ablauf ? ev.ablauf.filter((a) => a.kachel !== false).map((a) => a.abgesagt ? `<s class="abg">${esc(a.zeit)} ${esc(a.kurz || a.was)}</s>` : `${esc(a.zeit)} ${esc(a.kurz || a.was)}`).join("<br>") : `${esc(ev.time)} Uhr`;
     const extra = ev.anmeldung && !isPast(ev)
       ? `<a class="tile-extra tile-reg" href="${esc(ev.anmeldung.link)}" target="_blank" rel="noopener" data-stop><span><b>Anmelden</b>${ev.art ? `<small>${esc(ev.art)}</small>` : ""}</span>${ICON_EXT}</a>`
@@ -1567,6 +1569,7 @@ function buildMenu() {
     const vb = t.classList.contains("hm-next") && SCENE_VB[ev.thema] && SCENE_VB[ev.thema].next;
     t.querySelectorAll(".tile-scene svg").forEach((svg, k) => { if (vb) svg.setAttribute("viewBox", vb); svg.innerHTML = prefixIds(layers[k], `mt${t.dataset.ev}l${k}_`); if (svg.pauseAnimations) svg.pauseAnimations(); });
     if (t.closest(".hm-hero")) fitHeroScene(t, ev);
+    if (t.classList.contains("tile-nj")) NJ.mount(t);
     const openTile = () => {
       try { localStorage.setItem("exmaTileTapped", "1"); } catch {}
       location.hash = ev.id;
@@ -1622,6 +1625,7 @@ function routeInner() {
   if (id === "abende") { navReplace = true; location.replace("#"); return; }
   if (id !== "turnier" && id !== "turnier-team") tnStop();
   trackNav(id); Nutzung.seite(id);
+  if (window.Silvester && Silvester.route(id)) return;
   if (id === "beerpong" || id === "beerpong2") { Bus.close(); Zapf.close(); Pol.close(); Game.open(id === "beerpong2" ? 2 : 1); return; }
   if (id === "busfahrer") { Game.close(); Zapf.close(); Pol.close(); Bus.open(); return; }
   if (id === "zapfmeister") { Game.close(); Bus.close(); Pol.close(); Zapf.open(); return; }

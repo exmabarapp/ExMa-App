@@ -461,3 +461,6 @@ Version 235 – „Meine Daten löschen“ (Datenschutz-Seite, Abschnitt 8): Gä
 Version 236 – Installieren-Fenster erscheint erst nach 20 Sekunden (Benachrichtigungs-Hinweis nach 45 Sekunden), Fußlinks (Impressum, Datenschutz, Team-Login) haben eine größere Tippfläche.
 
 Version 237 – Bewegung (js/bewegung.js, wie in der Föko-App): Halten zum Löschen im Team-Bereich (Knopf füllt sich), Skeleton-Platzhalter beim Laden, gleitende Pille bei Wunsch-Art/Spiel-Liste/Zeitraum, Überblenden beim Abhaken der DJ-Liste, Fortschritt im Knopf beim Eintragen/Wunsch abschicken, Karten der Startseite nacheinander, Türchen-Bild zieht sich auf. Bei „Bewegung reduzieren“ entfallen Pille, Überblenden, Fortschritt, Karten und Reveal; Halten zum Löschen gilt immer.
+
+
+Version 238 – Silvester (js/silvester.js, 27.12.–1.1.): goldene Deko, Countdown, Feuerwerk um 0 Uhr, Bleigießen (#bleigiessen), alles ohne Datenbank. Neujahrsparty am 6.1. mit Film-Kachel (js/neujahr.js); der Abend erscheint erst ab 27.12. (Feld „ab“ in js/abende.js, gilt auch für Benachrichtigungen).

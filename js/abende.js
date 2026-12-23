@@ -98,6 +98,34 @@ const EVENTS = [
       { name: "Skinny Bitch", info: "Vodka, Wasser, Limettensaft", preis: 1.0, bild: "skinny" }
     ],
     happyHour: null              /* der Tankrabatt läuft über TANKE.rabatt */
+  },
+  {
+    id: "neujahr",
+    ab: "2026-12-27T00:00:00+01:00",   // vorher weder in der App noch als Benachrichtigung
+    abzeichen: "neujahr",
+    thema: "neujahr",
+    titel: ["Vorsätze?", "Erst morgen!"],
+    untertitel: "Neujahrsparty",
+    art: "Limoncello Spritz statt Sekt",
+    start: "2027-01-06T21:00:00+01:00",
+    ende: "2027-01-07T01:30:00+01:00",
+    ort: "ExMa-Bar",
+    ablauf: [
+      { zeit: "21:00", was: "Türen auf · Limoncello Spritz zum Start", kurz: "Türen auf" },
+      { zeit: "22:00", was: "Happy Hour · Vorsatzabbruch", kurz: "Happy Hour" },
+      { zeit: "23:00", was: "Das erste Mal Anstoßen im neuen Jahr … na ja, fast", kurz: "Anstoßen" },
+      { zeit: "1:30", was: "Letzte Runde · die Vorsätze fangen morgen an", kurz: "Letzte Runde" }
+    ],
+    kachelInfo: { zeit: "Happy Hour 22–23 Uhr", text: "Limoncello Spritz" },
+    mitbringen: null,
+    fotos: null,
+    specials: [
+      { name: "Limoncello Spritz", info: "Limoncello, Soda und Zitrone", preis: 2.0, bild: "limoncello" },
+      { name: "Turbine", info: "Krümmeltee und Goldkrone", preis: 2.0, bild: "turbine" }
+    ],
+    happyHour: { von: "22:00", bis: "23:00", angebote: [
+      { name: "Vorsatzabbruch", info: "2 Mischen zum Preis von einer", preis: 4.0, statt: 8.0, zusatz: "gilt auch für die Specials" }
+    ] }
   }
 ];
 
@@ -164,6 +192,9 @@ const ICON_EXT = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
 const ICON_MARKT = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10 L12 3 L21 10"/><path d="M5 9 V20 H19 V9"/><path d="M9 20 V14 H15 V20"/></svg>`;
 const ICON_HP = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="5" height="7" rx="2"/><rect x="16" y="14" width="5" height="7" rx="2"/></svg>`;
 const ICON_IG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>`;
+
+/* Abende mit „ab“ erscheinen erst ab diesem Zeitpunkt */
+for (let i = EVENTS.length - 1; i >= 0; i--) if (EVENTS[i].ab && new Date() < new Date(EVENTS[i].ab)) EVENTS.splice(i, 1);
 
 /* Abende vorbereiten und nach Datum sortieren */
 EVENTS.forEach((ev) => {
