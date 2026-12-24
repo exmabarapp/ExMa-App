@@ -3846,3 +3846,7 @@ s.abg { text-decoration-color: #ff3b3b; text-decoration-thickness: 2px; opacity:
 .cs-radknopf.bereit svg { animation: none; }
 .casino-page:has(.cs-pop:not([hidden])) .cs-luft * { animation-play-state: paused; }
 .casino-page .cs-v-pk .cs-val { white-space: nowrap; font-size: 10px; height: 14px; line-height: 14px; letter-spacing: .03em; }
+
+/* App-weit nichts markieren beim langen Drücken; Eingabefelder bleiben normal (v258) */
+body, body * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+input, textarea, select, [contenteditable="true"] { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
