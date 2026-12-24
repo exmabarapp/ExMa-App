@@ -533,3 +533,6 @@ Version 258
 
 Version 259
 - Adventskalender-Ziehung: 5 Lose Abzug je zusätzlichem Konto.
+
+Version 260
+- Ziehung in zwei Schritten: geheim ziehen, dann veröffentlichen. Siegerkarte auf der Startseite.

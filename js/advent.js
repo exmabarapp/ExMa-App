@@ -903,28 +903,92 @@ async function advFinTeam() {
       try { await FB.db.doc("adventGewinn/" + iv.uid).update({ abgeholt: FB.fv.serverTimestamp() }); advFinTeam(); } catch (err) { alertTeam(`Fehlgeschlagen (${err.code || err.message}).`); } });
     return;
   }
-  box.innerHTML = `<p class="prost-small">Lädt alle Teilnehmer (1 Lesezugriff pro Person) und zieht ein Los. Wer mehr Lose hat, hat eine höhere Chance. Das Ergebnis lässt sich danach nicht mehr ändern.</p>
+  let prev = null; try { prev = JSON.parse(localStorage.getItem("exmaAdvPrev")); } catch {}
+  if (prev) {   /* gezogen, aber noch geheim: liegt nur auf diesem Gerät */
+    box.innerHTML = `<div class="advt-win"><small>Gezogen – noch geheim, nur auf diesem Gerät</small><b>${esc(prev.win.name)}</b><span>${esc([prev.win.stg, prev.win.mat ? prev.win.mat + "er" : ""].filter(Boolean).join(" · "))}</span><span>${prev.win.lose} von ${prev.gesamt} Losen · ${prev.teilnehmer} Leute</span></div>
+      <p class="prost-small">„Veröffentlichen“ zeigt den Gewinner allen und lässt sich nicht rückgängig machen.</p>
+      <div class="team-row"><button type="button" id="advNeu">Nochmal ziehen</button><button type="button" class="danger" id="advPub">Jetzt veröffentlichen</button></div>`;
+    $("advNeu").addEventListener("click", (e) => { const b = e.currentTarget; if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "Wirklich verwerfen?"; return; }
+      localStorage.removeItem("exmaAdvPrev"); advFinTeam(); });
+    $("advPub").addEventListener("click", async (e) => {
+      const b = e.currentTarget; if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "Sicher? Nochmal tippen"; return; }
+      b.disabled = true; const { win } = prev;
+      try {
+        const batch = FB.db.batch();
+        batch.set(FB.db.doc("adventZiehung/finale"), { name: win.name.split(" ")[0] + " " + (win.name.split(" ").slice(-1)[0] || "").slice(0, 1) + ".", mat: win.mat, lose: win.lose, gesamt: prev.gesamt, teilnehmer: prev.teilnehmer, at: FB.fv.serverTimestamp() });
+        batch.set(FB.db.doc("adventZiehung/intern"), { uid: win.uid, voll: win.name, stg: win.stg, at: FB.fv.serverTimestamp() });
+        batch.set(FB.db.doc("adventGewinn/" + win.uid), { preis: "Airfryer", code: prev.code, name: win.name, at: FB.fv.serverTimestamp() });
+        await batch.commit(); localStorage.removeItem("exmaAdvPrev"); advKonfetti(); advFinTeam();
+      } catch (err) { alertTeam(`Veröffentlichen fehlgeschlagen (${err.code || err.message}).`); b.disabled = false; }
+    });
+    return;
+  }
+  box.innerHTML = `<p class="prost-small">Lädt alle Teilnehmer (1 Lesezugriff pro Person) und zieht ein Los. Wer mehr Lose hat, hat eine höhere Chance. Das Ergebnis bleibt geheim, bis du es veröffentlichst.</p>
     <label>Ausschließen (Clubteam, ein Name pro Zeile)<textarea id="advEx" rows="4" placeholder="Vor- und Nachname">${esc(store.get("exmaAdvEx") || "")}</textarea></label>
-    <div class="team-row"><button type="button" id="advPrev">Topf ansehen</button><button type="button" class="danger" id="advDraw">Jetzt auslosen</button></div><div id="advTopf"></div>`;
+    <div class="team-row"><button type="button" id="advPrev">Topf ansehen</button><button type="button" class="danger" id="advDraw">Geheim ziehen</button></div><div id="advTopf"></div>`;
   $("advEx").addEventListener("input", (e) => store.set("exmaAdvEx", e.target.value));
   $("advPrev").addEventListener("click", async () => { const t = await advTopf(); if (t) advTopfZeigen(t); });
   $("advDraw").addEventListener("click", async (e) => {
-    const b = e.currentTarget; if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "Wirklich auslosen?"; return; }
-    b.disabled = true;
+    const b = e.currentTarget; b.disabled = true;
     const t = await advTopf(); if (!t || !t.gesamt) { b.disabled = false; return; }
     const r = new Uint32Array(1); crypto.getRandomValues(r);
     let x = r[0] % t.gesamt, win = t.liste[0];
     for (const p of t.liste) { if (x < p.lose) { win = p; break; } x -= p.lose; }
-    const code = advCode(win.uid, "finale" + r[0]);
-    try {
-      const batch = FB.db.batch();
-      batch.set(FB.db.doc("adventZiehung/finale"), { name: win.name.split(" ")[0] + " " + (win.name.split(" ").slice(-1)[0] || "").slice(0, 1) + ".", mat: win.mat, lose: win.lose, gesamt: t.gesamt, teilnehmer: t.liste.filter((p) => p.lose > 0).length, at: FB.fv.serverTimestamp() });
-      batch.set(FB.db.doc("adventZiehung/intern"), { uid: win.uid, voll: win.name, stg: win.stg, at: FB.fv.serverTimestamp() });
-      batch.set(FB.db.doc("adventGewinn/" + win.uid), { preis: "Airfryer", code, name: win.name, at: FB.fv.serverTimestamp() });
-      await batch.commit(); advKonfetti(); advFinTeam();
-    } catch (err) { alertTeam(`Ziehung fehlgeschlagen (${err.code || err.message}).`); b.disabled = false; }
+    try { localStorage.setItem("exmaAdvPrev", JSON.stringify({ win, gesamt: t.gesamt, teilnehmer: t.liste.filter((p) => p.lose > 0).length, code: advCode(win.uid, "finale" + r[0]) })); }
+    catch { alertTeam("Speichern auf dem Gerät klappt nicht."); b.disabled = false; return; }
+    advFinTeam();
   });
 }
+
+/* ---------- Siegerkarte auf der Startseite (24.–31.12.) ---------- */
+const ADV_ZIEHUNG = new Date(ADV_Y, 11, 24, 12, 0);
+let advSieg = null, advSiegAb = null;
+try { if (!ADV_PV) advSieg = JSON.parse(localStorage.getItem("exmaAdvSieg")); } catch {}
+function advSiegerKarte() {
+  const p = advParts();
+  return p.y === ADV_Y && p.m === 12 && p.d >= 24 ? `<section class="adv-sieger" id="advSieger" aria-live="polite"></section>` : "";
+}
+function advSiegerFill() {
+  const el = $("advSieger"); if (!el || el.dataset.lauf) return;
+  const kopf = `<span class="lab">Airfryer-Verlosung</span>`;
+  const jetzt = new Date(Date.now());
+  if (ADV_PV && jetzt >= ADV_ZIEHUNG) advSieg = advSieg || { name: "Max M.", mat: "24", lose: 21, gesamt: 640, teilnehmer: 48 };   /* Vorschau: Beispiel */
+  if (!advSieg) {
+    el.innerHTML = `${kopf}<b>${jetzt < ADV_ZIEHUNG ? "Heute um 12 Uhr" : "Gleich ist es so weit …"}</b><p>Wer gewinnt den Airfryer? Öffne vorher noch Türchen 24.</p>`;
+    if (!ADV_PV && !advSiegAb) {
+      const warte = () => {
+        if (!(FB.db && Live.remote && FB.user)) { if (!FB.off) setTimeout(warte, 1000); return; }
+        advSiegAb = FB.db.doc("adventZiehung/finale").onSnapshot((d) => {
+          if (!d.exists) return;
+          const z = d.data();
+          advSieg = { name: z.name, mat: z.mat, lose: z.lose, gesamt: z.gesamt, teilnehmer: z.teilnehmer };
+          try { localStorage.setItem("exmaAdvSieg", JSON.stringify(advSieg)); } catch {}
+          advSiegAb(); advSiegerFill();
+        }, (e) => console.warn("Finale", e));
+      };
+      advSiegAb = () => {}; warte();
+    }
+    return;
+  }
+  const offen = () => {
+    el.innerHTML = `${kopf}<small>Gewonnen hat</small><b class="nm">${esc(advSieg.name || "")}</b><p>${advSieg.mat ? `Matrikel ${esc(advSieg.mat)} · ` : ""}${+advSieg.lose} von ${+advSieg.gesamt} Losen · ${+advSieg.teilnehmer} Leute im Topf</p><div id="advIch"><p>Herzlichen Glückwunsch und frohe Weihnachten! 🎄</p></div>`;
+    Advent.finale().then((f) => { if (f && f.ich && $("advIch")) $("advIch").innerHTML = `<a class="adv-btn" href="#advent">Das bist du! Abhol-Code in Türchen 24</a>`; });
+  };
+  let gesehen = false; try { gesehen = !ADV_PV && localStorage.getItem("exmaAdvSiegGesehen") === "1"; } catch {}
+  if (gesehen) return offen();
+  el.innerHTML = `${kopf}<b>Die Ziehung ist da!</b><p>Bist du bereit?</p><button type="button" class="adv-btn" id="advAuf">Gewinner aufdecken</button>`;
+  $("advAuf").addEventListener("click", () => {
+    el.dataset.lauf = "1";
+    let n = 3;
+    const tick = () => {
+      if (n > 0) { el.innerHTML = `${kopf}<strong class="cd">${n--}</strong>`; return setTimeout(tick, 900); }
+      delete el.dataset.lauf; try { localStorage.setItem("exmaAdvSiegGesehen", "1"); } catch {}
+      offen(); advKonfetti(); setTimeout(advKonfetti, 900);
+    };
+    tick();
+  });
+}
+
 /* Alle Lose laden, Team ausschließen, doppelte Namen zusammenlegen */
 async function advTopf(boxId = "advTopf") {
   const box = $(boxId); if (box) box.innerHTML = `<p class="prost-small">Lädt …</p>`;
