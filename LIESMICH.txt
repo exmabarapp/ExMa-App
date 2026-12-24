@@ -551,3 +551,6 @@ Version 264
 
 Version 265
 - Casino-Rangliste lädt wieder (count() gab es im SDK nicht).
+
+Version 266
+- Kurs beim Gewinner anzeigen.

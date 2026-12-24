@@ -577,7 +577,7 @@ async function advLos(n, d) {
   if (d.art === "finale" && advOffen(24)) {
     const f = await Advent.finale(); if (!$("advExtra") || !f) return;
     if (f.ich) { ex.innerHTML = advTicket("Du hast gewonnen!", f.preis || "Airfryer", f.code, "abholen im Club", f.name); advClock(); if (f.abgeholt) advTicketDone(); advKonfetti(); }
-    else if (!f.offen) ex.innerHTML = `<p class="adv-miss">Gezogen! Der Airfryer geht an <b>${esc(f.name || "")}</b>${f.mat ? ` (Matrikel ${esc(f.mat)})` : ""}. ${f.gesamt ? `${f.gesamt} Lose von ${f.teilnehmer} Leuten waren im Topf.` : ""} Danke fürs Mitmachen und frohe Weihnachten!</p>`;
+    else if (!f.offen) ex.innerHTML = `<p class="adv-miss">Gezogen! Der Airfryer geht an <b>${esc(f.name || "")}</b>${f.mat ? ` (${ADV_SIEG_KURS}, Matrikel ${esc(f.mat)})` : ""}. ${f.gesamt ? `${f.gesamt} Lose von ${f.teilnehmer} Leuten waren im Topf.` : ""} Danke fürs Mitmachen und frohe Weihnachten!</p>`;
     else ex.innerHTML = `<p class="adv-miss">Die Ziehung ist heute um 12 Uhr. Schau dann nochmal rein!</p>`;
   }
 }
@@ -942,6 +942,7 @@ async function advFinTeam() {
 
 /* ---------- Sieger-Pop-up (ab 24.12.): Kranz → Airfryer → Lostrommel → Gewinner ---------- */
 let advSieg = null, advSiegAb = null, advSiegZu = false;   /* zu: pro App-Start nur einmal aufpoppen */
+const ADV_SIEG_KURS = "WI";   /* Kurs zur Ziehung 2026; steht nicht im öffentlichen Ziehungsdokument */
 const ADV_AB = new Date(ADV_Y, 11, 24, 12, 0);   /* vorher bleibt das Ergebnis verborgen */
 let advSiegUhr = 0;
 try { if (!ADV_PV) advSieg = JSON.parse(localStorage.getItem("exmaAdvSieg")); } catch {}
@@ -1028,7 +1029,7 @@ function advSiegPop() {
       spaeter(4900, () => {
         el.classList.remove("lauf"); el.classList.add("sieg");
         try { if (!ADV_PV) localStorage.setItem("exmaAdvSiegGesehen", "1"); } catch {}
-        mitte.innerHTML = `<div class="asp-name"><small>Der Airfryer geht an</small><b>${esc(advSieg.name || "")}</b>${advSieg.mat ? `<em>Matrikel ${esc(advSieg.mat)}</em>` : ""}</div>`;
+        mitte.innerHTML = `<div class="asp-name"><small>Der Airfryer geht an</small><b>${esc(advSieg.name || "")}</b>${advSieg.mat ? `<em>${ADV_SIEG_KURS} · Matrikel ${esc(advSieg.mat)}</em>` : ""}</div>`;
         el.querySelector(".asp-text").innerHTML = `<h3>Herzlichen Glückwunsch! 🎉</h3><p>Komm im Club vorbei und hol dir deinen Airfryer: am <b>4. Januar um 18 Uhr</b> beim Clubmeeting oder einfach beim nächsten Clubabend, wenn du an der Uni bist. Das ganze Team weiß Bescheid.</p><div class="asp-ich"></div>`;
         advKonfetti(); spaeter(900, advKonfetti);
         Advent.finale().then((f) => {
