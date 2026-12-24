@@ -945,11 +945,11 @@ let advSieg = null, advSiegAb = null, advSiegZu = false;   /* zu: pro App-Start 
 const ADV_SIEG_KURS = "WI";   /* Kurs zur Ziehung 2026; steht nicht im öffentlichen Ziehungsdokument */
 const ADV_AB = new Date(ADV_Y, 11, 24, 12, 0);   /* vorher bleibt das Ergebnis verborgen */
 let advSiegUhr = 0;
-try { if (!ADV_PV) advSieg = JSON.parse(localStorage.getItem("exmaAdvSieg")); } catch {}
+try { if (!ADV_PV) advSieg = JSON.parse(localStorage.getItem("exmaAdvSieg")); if (advSieg && !advSieg.gesamt) advSieg = null; } catch {}
 function advSiegStart() {
   const p = advParts();
   if (!(p.y === ADV_Y && p.m === 12 && p.d >= 24)) return;
-  if (ADV_PV && new Date(Date.now()) >= new Date(ADV_Y, 11, 24, 12, 0)) advSieg = { name: "Max M.", mat: "24" };   /* Vorschau: Beispiel */
+  if (ADV_PV && new Date(Date.now()) >= new Date(ADV_Y, 11, 24, 12, 0)) advSieg = { name: "Max M.", mat: "24", lose: 21, gesamt: 640 };   /* Vorschau: Beispiel */
   if (advSieg) {
     const rest = ADV_AB - Date.now();
     if (rest > 0) { clearTimeout(advSiegUhr); advSiegUhr = setTimeout(advSiegStart, rest + 200); return; }
@@ -963,7 +963,7 @@ function advSiegStart() {
     if (!(FB.db && Live.remote && FB.user)) { if (!FB.off) setTimeout(warte, 1000); return; }
     advSiegAb = FB.db.doc("adventZiehung/finale").onSnapshot((d) => {
       if (!d.exists) return;
-      const z = d.data(); advSieg = { name: z.name, mat: z.mat };
+      const z = d.data(); advSieg = { name: z.name, mat: z.mat, lose: z.lose, gesamt: z.gesamt };
       try { localStorage.setItem("exmaAdvSieg", JSON.stringify(advSieg)); } catch {}
       advSiegAb(); advSiegStart();
     }, (e) => console.warn("Finale", e));
@@ -1029,7 +1029,7 @@ function advSiegPop() {
       spaeter(4900, () => {
         el.classList.remove("lauf"); el.classList.add("sieg");
         try { if (!ADV_PV) localStorage.setItem("exmaAdvSiegGesehen", "1"); } catch {}
-        mitte.innerHTML = `<div class="asp-name"><small>Der Airfryer geht an</small><b>${esc(advSieg.name || "")}</b>${advSieg.mat ? `<em>${ADV_SIEG_KURS} · Matrikel ${esc(advSieg.mat)}</em>` : ""}</div>`;
+        mitte.innerHTML = `<div class="asp-name"><small>Der Airfryer geht an</small><b>${esc(advSieg.name || "")}</b>${advSieg.mat ? `<em>${ADV_SIEG_KURS} · Matrikel ${esc(advSieg.mat)}</em>` : ""}${advSieg.gesamt ? `<em>${+advSieg.lose} von ${+advSieg.gesamt} Losen</em>` : ""}</div>`;
         el.querySelector(".asp-text").innerHTML = `<h3>Herzlichen Glückwunsch! 🎉</h3><p>Komm im Club vorbei und hol dir deinen Airfryer: am <b>4. Januar um 18 Uhr</b> beim Clubmeeting oder einfach beim nächsten Clubabend, wenn du an der Uni bist. Das ganze Team weiß Bescheid.</p><div class="asp-ich"></div>`;
         advKonfetti(); spaeter(900, advKonfetti);
         Advent.finale().then((f) => {

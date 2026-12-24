@@ -554,3 +554,6 @@ Version 265
 
 Version 266
 - Kurs beim Gewinner anzeigen.
+
+Version 267
+- Loszahl beim Gewinner.
