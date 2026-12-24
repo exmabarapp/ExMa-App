@@ -536,3 +536,6 @@ Version 259
 
 Version 260
 - Ziehung in zwei Schritten: geheim ziehen, dann veröffentlichen. Siegerkarte auf der Startseite.
+
+Version 261
+- Türchen 24: Ziehung um 12 Uhr.

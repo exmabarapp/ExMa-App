@@ -66,7 +66,7 @@ const ADV_VORLAGE = {
   21: { art: "inhalt", titel: "Plätzchen aus dem Airfryer", text: "Damit ihr wisst, was ihr mit dem Hauptpreis anstellt:\n\n250 g Mehl, 125 g kalte Butter, 100 g Zucker, 1 Ei, 1 Päckchen Vanillezucker, 1 Prise Salz zu einem Teig kneten und 30 Minuten kalt stellen. Ausrollen, ausstechen und auf Backpapier in den Airfryer legen. Bei 160 °C etwa 6–8 Minuten backen, bis die Ränder leicht goldig sind. Auskühlen lassen, verzieren, fertig." },
   22: { art: "challenge", titel: "Sammelfieber", text: "Hol dir heute ein neues Abzeichen – egal welches. Dafür gibt’s ein Extra-Los.", belohnung: "1 Extra-Los", ch: { spiel: "abzeichen", min: 0 }, btnT: "Meine Abzeichen", btnL: "#abzeichen" },
   23: { art: "challenge", titel: "Das geheime Spiel", text: "In der App versteckt sich ein Spiel, das nirgends im Menü steht. Hinweis: Manchmal muss man einfach hartnäckig sein – tipp ein paar Mal ganz schnell auf etwas, das du oben auf fast jeder Seite siehst. Wer es heute findet, bekommt ein Extra-Los.", belohnung: "1 Extra-Los", ch: { spiel: "geheim", min: 0 } },
-  24: { art: "finale", titel: "Frohe Weihnachten! 🌈", text: "Danke, dass ihr 24 Tage dabei wart. Als Geschenk gibt’s heute ein besonderes Abzeichen für alle, die dieses Türchen öffnen.\n\nUnd heute Abend ziehen wir den Gewinner des Airfryers – schau später nochmal rein!" },
+  24: { art: "finale", titel: "Frohe Weihnachten! 🌈", text: "Danke, dass ihr 24 Tage dabei wart. Als Geschenk gibt’s heute ein besonderes Abzeichen für alle, die dieses Türchen öffnen.\n\nUnd heute um 12 Uhr ziehen wir den Gewinner des Airfryers – schau dann nochmal rein!" },
 };
 /* Vorlage eines Türchens im Format der Datenbank (wie „Vorlage in leere Türchen einspielen“) */
 function advVorlage(n) {
@@ -578,7 +578,7 @@ async function advLos(n, d) {
     const f = await Advent.finale(); if (!$("advExtra") || !f) return;
     if (f.ich) { ex.innerHTML = advTicket("Du hast gewonnen!", f.preis || "Airfryer", f.code, "abholen im Club", f.name); advClock(); if (f.abgeholt) advTicketDone(); advKonfetti(); }
     else if (!f.offen) ex.innerHTML = `<p class="adv-miss">Gezogen! Der Airfryer geht an <b>${esc(f.name || "")}</b>${f.mat ? ` (Matrikel ${esc(f.mat)})` : ""}. ${f.gesamt ? `${f.gesamt} Lose von ${f.teilnehmer} Leuten waren im Topf.` : ""} Danke fürs Mitmachen und frohe Weihnachten!</p>`;
-    else ex.innerHTML = `<p class="adv-miss">Die Ziehung kommt heute. Schau später nochmal rein!</p>`;
+    else ex.innerHTML = `<p class="adv-miss">Die Ziehung ist heute um 12 Uhr. Schau dann nochmal rein!</p>`;
   }
 }
 function advMarkSeen(n) { try { const k = advK("exmaAdvSeen"), a = new Set(JSON.parse(localStorage.getItem(k) || "[]")); a.add(n); localStorage.setItem(k, JSON.stringify([...a])); } catch {} }
