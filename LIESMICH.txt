@@ -560,3 +560,6 @@ Version 267
 
 Version 268
 - Siegerbalken unter der Adventskachel.
+
+Version 269
+- Siegerbalken golden und an der Kachel.

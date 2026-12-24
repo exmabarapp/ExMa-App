@@ -949,9 +949,9 @@ try { if (!ADV_PV) advSieg = JSON.parse(localStorage.getItem("exmaAdvSieg")); if
 /* Balken unter der Adventskachel, sobald aufgedeckt */
 function advSiegBalken() {
   const g = $("menuGrid"); if (!g || !advSieg || $("advSbar")) return;
-  const html = `<div class="adv-sbar" id="advSbar"><span aria-hidden="true">🏆</span><p><small>Airfryer-Siegerin</small><b>${esc(advSieg.name || "")}</b><em>${ADV_SIEG_KURS}${advSieg.mat ? ` · Matrikel ${esc(advSieg.mat)}` : ""}${advSieg.gesamt ? ` · ${+advSieg.lose} von ${+advSieg.gesamt} Losen` : ""}</em></p></div>`;
+  const html = `<div class="adv-sbar" id="advSbar"><span aria-hidden="true">${ADV_FRYER}</span><p><small>Airfryer-Siegerin</small><b>${esc(advSieg.name || "")}</b><em>${ADV_SIEG_KURS}${advSieg.mat ? ` · Matrikel ${esc(advSieg.mat)}` : ""}${advSieg.gesamt ? ` · ${+advSieg.lose} von ${+advSieg.gesamt} Losen` : ""}</em></p></div>`;
   const k = g.querySelector(".adv-tile");
-  if (k) k.insertAdjacentHTML("afterend", html); else g.insertAdjacentHTML("afterbegin", html);
+  if (k) { k.insertAdjacentHTML("afterend", html); const b = $("advSbar"); b.style.marginTop = (parseFloat(getComputedStyle(b).marginTop) + k.getBoundingClientRect().bottom - b.getBoundingClientRect().top - 26) + "px"; } else g.insertAdjacentHTML("afterbegin", html);
 }
 
 function advSiegStart() {
