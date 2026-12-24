@@ -946,6 +946,14 @@ const ADV_SIEG_KURS = "WI";   /* Kurs zur Ziehung 2026; steht nicht im öffentli
 const ADV_AB = new Date(ADV_Y, 11, 24, 12, 0);   /* vorher bleibt das Ergebnis verborgen */
 let advSiegUhr = 0;
 try { if (!ADV_PV) advSieg = JSON.parse(localStorage.getItem("exmaAdvSieg")); if (advSieg && !advSieg.gesamt) advSieg = null; } catch {}
+/* Balken unter der Adventskachel, sobald aufgedeckt */
+function advSiegBalken() {
+  const g = $("menuGrid"); if (!g || !advSieg || $("advSbar")) return;
+  const html = `<div class="adv-sbar" id="advSbar"><span aria-hidden="true">🏆</span><p><small>Airfryer-Siegerin</small><b>${esc(advSieg.name || "")}</b><em>${ADV_SIEG_KURS}${advSieg.mat ? ` · Matrikel ${esc(advSieg.mat)}` : ""}${advSieg.gesamt ? ` · ${+advSieg.lose} von ${+advSieg.gesamt} Losen` : ""}</em></p></div>`;
+  const k = g.querySelector(".adv-tile");
+  if (k) k.insertAdjacentHTML("afterend", html); else g.insertAdjacentHTML("afterbegin", html);
+}
+
 function advSiegStart() {
   const p = advParts();
   if (!(p.y === ADV_Y && p.m === 12 && p.d >= 24)) return;
@@ -954,7 +962,7 @@ function advSiegStart() {
     const rest = ADV_AB - Date.now();
     if (rest > 0) { clearTimeout(advSiegUhr); advSiegUhr = setTimeout(advSiegStart, rest + 200); return; }
     let gesehen = false; try { gesehen = !ADV_PV && localStorage.getItem("exmaAdvSiegGesehen") === "1"; } catch {}
-    if (!gesehen) advSiegPop();
+    if (!gesehen) advSiegPop(); else advSiegBalken();
     return;
   }
   if (ADV_PV || advSiegAb) return;
@@ -1029,6 +1037,7 @@ function advSiegPop() {
       spaeter(4900, () => {
         el.classList.remove("lauf"); el.classList.add("sieg");
         try { if (!ADV_PV) localStorage.setItem("exmaAdvSiegGesehen", "1"); } catch {}
+        advSiegBalken();
         mitte.innerHTML = `<div class="asp-name"><small>Der Airfryer geht an</small><b>${esc(advSieg.name || "")}</b>${advSieg.mat ? `<em>${ADV_SIEG_KURS} · Matrikel ${esc(advSieg.mat)}</em>` : ""}${advSieg.gesamt ? `<em>${+advSieg.lose} von ${+advSieg.gesamt} Losen</em>` : ""}</div>`;
         el.querySelector(".asp-text").innerHTML = `<h3>Herzlichen Glückwunsch! 🎉</h3><p>Komm im Club vorbei und hol dir deinen Airfryer: am <b>4. Januar um 18 Uhr</b> beim Clubmeeting oder einfach beim nächsten Clubabend, wenn du an der Uni bist. Das ganze Team weiß Bescheid.</p><div class="asp-ich"></div>`;
         advKonfetti(); spaeter(900, advKonfetti);

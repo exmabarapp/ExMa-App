@@ -3886,3 +3886,11 @@ input, textarea, select, [contenteditable="true"] { -webkit-user-select: text; u
 @keyframes aspRuettel { 0%,100% { transform: rotate(-1.5deg); } 50% { transform: rotate(1.5deg); } }
 @keyframes aspPlopp { from { transform: scale(0); } }
 @media (prefers-reduced-motion: reduce) { .asp * { animation: none !important; } }
+
+/* Siegerbalken (v268) */
+.adv-sbar { display: flex; align-items: center; gap: 14px; margin: 14px 0 0; padding: 14px 18px; border-radius: 22px; color: #fff; background: radial-gradient(120% 160% at 85% 0%, #3b2a5c 0%, #1d1533 55%, #0f0b1c 100%); border: 1px solid rgba(233,183,124,.4); box-shadow: 0 10px 26px rgba(0,0,0,.35); }
+.adv-sbar > span { font-size: 30px; }
+.adv-sbar p { margin: 0; display: flex; flex-direction: column; gap: 2px; }
+.adv-sbar small { font: 800 10.5px var(--f-body); letter-spacing: .14em; text-transform: uppercase; color: #f2c178; }
+.adv-sbar b { font: 400 24px/1.15 "Gloock", serif; }
+.adv-sbar em { font: 700 12px var(--f-body); font-style: normal; color: rgba(255,255,255,.75); }

@@ -557,3 +557,6 @@ Version 266
 
 Version 267
 - Loszahl beim Gewinner.
+
+Version 268
+- Siegerbalken unter der Adventskachel.
