@@ -3851,11 +3851,38 @@ s.abg { text-decoration-color: #ff3b3b; text-decoration-thickness: 2px; opacity:
 body, body * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 input, textarea, select, [contenteditable="true"] { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
 
-/* Siegerkarte Adventskalender (v260); feste Höhe, damit beim Aufdecken nichts springt */
-.adv-sieger { margin: 14px 0 0; min-height: 250px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 20px 18px; border-radius: 26px; text-align: center; color: #fff; background: radial-gradient(120% 130% at 50% 0%, #5a1626 0%, #2a0d22 50%, #0c0812 100%); border: 1px solid rgba(233,183,124,.55); box-shadow: 0 10px 26px rgba(0,0,0,.45); }
-.adv-sieger .lab { font: 800 10.5px var(--f-body); letter-spacing: .16em; text-transform: uppercase; color: #f2c178; }
-.adv-sieger b { font: 400 30px/1.1 "Gloock", serif; }
-.adv-sieger b.nm { font-size: 40px; color: #ffd98a; }
-.adv-sieger small, .adv-sieger p { margin: 0; font: 700 13px/1.4 var(--f-body); color: rgba(255,255,255,.8); }
-.adv-sieger .cd { font: 400 96px/1 "Gloock", serif; color: #ffd98a; }
-.adv-sieger .adv-btn { display: block; width: 100%; max-width: 280px; margin-top: 6px; text-decoration: none; box-sizing: border-box; }
+/* Sieger-Pop-up Adventskalender (v262) */
+.asp { position: fixed; inset: 0; z-index: 900; display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: 14px; padding: 56px 16px 24px; box-sizing: border-box; overflow: hidden auto; background: rgba(8,4,12,.88); animation: aspEin .35s ease both; }
+.asp-zu { position: absolute; top: calc(12px + env(safe-area-inset-top)); right: 14px; width: 40px; height: 40px; border-radius: 50%; border: 0; background: rgba(255,255,255,.14); color: #fff; font-size: 24px; z-index: 2; }
+.asp-rund { position: relative; flex: none; width: min(92vw, 390px, 60vh); aspect-ratio: 1; border-radius: 50%; overflow: hidden; background: radial-gradient(circle at 36% 28%, #fff4c4 0%, #f6cf62 34%, #d79c2b 68%, #9a660f 100%); box-shadow: 0 0 0 4px #f8dd8c, 0 0 46px rgba(246,196,83,.55); }
+.asp-kranz { position: absolute; inset: 2%; width: 96%; height: 96%; transition: transform .7s ease, opacity .5s; }
+.asp-mitte { position: absolute; inset: 20%; border: 0; border-radius: 50%; background: none; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; color: #3a1606; font: 800 15px/1.2 var(--f-body); }
+.asp-mitte:disabled { opacity: 1; }
+.asp-fryer { overflow: visible; width: 62%; transform-origin: 50% 66%; animation: aspWipp 2.2s ease-in-out infinite; }
+.asp-mitte span { animation: aspPuls 1.4s ease-in-out infinite; }
+.asp-glut { opacity: 0; transition: opacity .3s; }
+.asp-lade { transition: transform .5s cubic-bezier(.3,1.4,.6,1); }
+.asp.auf .asp-fryer { animation: aspZoom 1.5s ease-in forwards; }
+.asp.auf .asp-lade { transform: translateY(40px); }
+.asp.auf .asp-glut { opacity: 1; }
+.asp.auf .asp-mitte span { display: none; }
+.asp.auf .asp-kranz { transform: scale(1.35); opacity: 0; }
+.asp.lauf .asp-kranz, .asp.sieg .asp-kranz { animation: aspEin .5s ease both; }
+.asp-trommel { position: relative; width: 100%; height: 100%; border-radius: 50%; border: 6px solid #7a4a08; box-sizing: border-box; background: radial-gradient(circle at 35% 30%, #fffbe8, #f1cf78); overflow: hidden; animation: aspRuettel .14s linear infinite; }
+.asp-trommel i { position: absolute; left: var(--x); top: var(--y); width: 22%; aspect-ratio: 1; border-radius: 50%; background: var(--f); box-shadow: inset -4px -5px 8px rgba(0,0,0,.3); animation: aspWirbel .7s var(--d) linear infinite; transform-origin: 140% 140%; }
+.asp-name { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 100%; padding: 18px 6px; border-radius: 50%; aspect-ratio: 1; justify-content: center; box-sizing: border-box; background: #4a0d1c; color: #ffe2a0; box-shadow: 0 0 0 4px #f8dd8c; animation: aspPlopp .7s cubic-bezier(.2,1.6,.4,1) both; }
+.asp-name small, .asp-name em { font: 700 12px var(--f-body); font-style: normal; }
+.asp-name b { font: 400 34px/1.1 "Gloock", serif; }
+.asp-text { flex: none; max-width: 360px; min-height: 190px; text-align: center; color: #fff; font: 500 15px/1.5 var(--f-body); }
+.asp-text h3 { margin: 0 0 6px; font: 400 24px "Gloock", serif; color: #ffd98a; }
+.asp-text p { margin: 0 0 12px; }
+.asp-text .adv-btn { display: block; text-decoration: none; }
+.adv-konf { z-index: 950 !important; }
+@keyframes aspEin { from { opacity: 0; } }
+@keyframes aspWipp { 0%,100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
+@keyframes aspPuls { 50% { transform: scale(1.08); } }
+@keyframes aspZoom { 0%,40% { transform: scale(1); opacity: 1; } 100% { transform: scale(7); opacity: 0; } }
+@keyframes aspWirbel { to { transform: rotate(360deg); } }
+@keyframes aspRuettel { 0%,100% { transform: rotate(-1.5deg); } 50% { transform: rotate(1.5deg); } }
+@keyframes aspPlopp { from { transform: scale(0); } }
+@media (prefers-reduced-motion: reduce) { .asp * { animation: none !important; } }

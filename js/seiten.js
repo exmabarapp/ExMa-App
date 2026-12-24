@@ -1548,8 +1548,8 @@ function buildMenu() {
       : `${heroH}${advTile()}${pauseKlein(tNow)}${next}${games}${bar}${semester}${rest}`;
   }
   if (typeof Casino !== "undefined" && Casino.aktiv()) html = Casino.tile() + html;
-  g.innerHTML = advSiegerKarte() + html;
-  advSiegerFill();
+  g.innerHTML = html;
+  advSiegStart();
   if (phSub) { phSub(); phSub = null; }
   if (ph && ph.phase !== "tag") phSub = Live.subscribe(phLive);
   Live.setMenu(ph && ph.phase === "live" ? 60000 : ph && ph.phase === "rueck" ? 30 * 60000 : 0);

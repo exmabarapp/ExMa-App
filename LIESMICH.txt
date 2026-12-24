@@ -539,3 +539,6 @@ Version 260
 
 Version 261
 - Türchen 24: Ziehung um 12 Uhr.
+
+Version 262
+- Sieger-Pop-up mit Kranz, Airfryer, Lostrommel und Fanfare statt Siegerkarte.

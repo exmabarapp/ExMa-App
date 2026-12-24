@@ -940,52 +940,100 @@ async function advFinTeam() {
   });
 }
 
-/* ---------- Siegerkarte auf der Startseite (24.–31.12.) ---------- */
-const ADV_ZIEHUNG = new Date(ADV_Y, 11, 24, 12, 0);
-let advSieg = null, advSiegAb = null;
+/* ---------- Sieger-Pop-up (ab 24.12.): Kranz → Airfryer → Lostrommel → Gewinner ---------- */
+let advSieg = null, advSiegAb = null, advSiegZu = false;   /* zu: pro App-Start nur einmal aufpoppen */
 try { if (!ADV_PV) advSieg = JSON.parse(localStorage.getItem("exmaAdvSieg")); } catch {}
-function advSiegerKarte() {
+function advSiegStart() {
   const p = advParts();
-  return p.y === ADV_Y && p.m === 12 && p.d >= 24 ? `<section class="adv-sieger" id="advSieger" aria-live="polite"></section>` : "";
-}
-function advSiegerFill() {
-  const el = $("advSieger"); if (!el || el.dataset.lauf) return;
-  const kopf = `<span class="lab">Airfryer-Verlosung</span>`;
-  const jetzt = new Date(Date.now());
-  if (ADV_PV && jetzt >= ADV_ZIEHUNG) advSieg = advSieg || { name: "Max M.", mat: "24", lose: 21, gesamt: 640, teilnehmer: 48 };   /* Vorschau: Beispiel */
-  if (!advSieg) {
-    el.innerHTML = `${kopf}<b>${jetzt < ADV_ZIEHUNG ? "Heute um 12 Uhr" : "Gleich ist es so weit …"}</b><p>Wer gewinnt den Airfryer? Öffne vorher noch Türchen 24.</p>`;
-    if (!ADV_PV && !advSiegAb) {
-      const warte = () => {
-        if (!(FB.db && Live.remote && FB.user)) { if (!FB.off) setTimeout(warte, 1000); return; }
-        advSiegAb = FB.db.doc("adventZiehung/finale").onSnapshot((d) => {
-          if (!d.exists) return;
-          const z = d.data();
-          advSieg = { name: z.name, mat: z.mat, lose: z.lose, gesamt: z.gesamt, teilnehmer: z.teilnehmer };
-          try { localStorage.setItem("exmaAdvSieg", JSON.stringify(advSieg)); } catch {}
-          advSiegAb(); advSiegerFill();
-        }, (e) => console.warn("Finale", e));
-      };
-      advSiegAb = () => {}; warte();
-    }
+  if (!(p.y === ADV_Y && p.m === 12 && p.d >= 24)) return;
+  if (ADV_PV && new Date(Date.now()) >= new Date(ADV_Y, 11, 24, 12, 0)) advSieg = { name: "Max M.", mat: "24" };   /* Vorschau: Beispiel */
+  if (advSieg) {
+    let gesehen = false; try { gesehen = !ADV_PV && localStorage.getItem("exmaAdvSiegGesehen") === "1"; } catch {}
+    if (!gesehen) advSiegPop();
     return;
   }
-  const offen = () => {
-    el.innerHTML = `${kopf}<small>Gewonnen hat</small><b class="nm">${esc(advSieg.name || "")}</b><p>${advSieg.mat ? `Matrikel ${esc(advSieg.mat)} · ` : ""}${+advSieg.lose} von ${+advSieg.gesamt} Losen · ${+advSieg.teilnehmer} Leute im Topf</p><div id="advIch"><p>Herzlichen Glückwunsch und frohe Weihnachten! 🎄</p></div>`;
-    Advent.finale().then((f) => { if (f && f.ich && $("advIch")) $("advIch").innerHTML = `<a class="adv-btn" href="#advent">Das bist du! Abhol-Code in Türchen 24</a>`; });
+  if (ADV_PV || advSiegAb) return;
+  advSiegAb = () => {};
+  const warte = () => {
+    if (!(FB.db && Live.remote && FB.user)) { if (!FB.off) setTimeout(warte, 1000); return; }
+    advSiegAb = FB.db.doc("adventZiehung/finale").onSnapshot((d) => {
+      if (!d.exists) return;
+      const z = d.data(); advSieg = { name: z.name, mat: z.mat };
+      try { localStorage.setItem("exmaAdvSieg", JSON.stringify(advSieg)); } catch {}
+      advSiegAb(); advSiegStart();
+    }, (e) => console.warn("Finale", e));
   };
-  let gesehen = false; try { gesehen = !ADV_PV && localStorage.getItem("exmaAdvSiegGesehen") === "1"; } catch {}
-  if (gesehen) return offen();
-  el.innerHTML = `${kopf}<b>Die Ziehung ist da!</b><p>Bist du bereit?</p><button type="button" class="adv-btn" id="advAuf">Gewinner aufdecken</button>`;
-  $("advAuf").addEventListener("click", () => {
-    el.dataset.lauf = "1";
-    let n = 3;
-    const tick = () => {
-      if (n > 0) { el.innerHTML = `${kopf}<strong class="cd">${n--}</strong>`; return setTimeout(tick, 900); }
-      delete el.dataset.lauf; try { localStorage.setItem("exmaAdvSiegGesehen", "1"); } catch {}
-      offen(); advKonfetti(); setTimeout(advKonfetti, 900);
-    };
-    tick();
+  warte();
+}
+
+function advKranz() {
+  let s = "";
+  const blatt = ["#14482c", "#1d6b3f", "#2a8a52", "#0f3a24"];
+  for (let i = 0; i < 150; i++) {
+    const a = i * 2.4, r = 122 + ((i * 7) % 22) - 11, x = 160 + r * Math.cos(a * Math.PI / 75 * 1.0), y = 160 + r * Math.sin(a * Math.PI / 75 * 1.0);
+    s += `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="19" ry="6" fill="${blatt[i % 4]}" transform="rotate(${(a * 180 / 75 + (i % 2 ? 55 : 125)).toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})"/>`;
+  }
+  for (let i = 0; i < 12; i++) {
+    const w = i * Math.PI / 6 + 0.26, x = 160 + 124 * Math.cos(w), y = 160 + 124 * Math.sin(w);
+    s += i % 3 === 2 ? `<circle cx="${x}" cy="${y}" r="9" fill="#f6c453" stroke="#8a5a0c"/><circle cx="${x - 3}" cy="${y - 3}" r="2.5" fill="#fff6d5"/>`
+      : `<circle cx="${x}" cy="${y}" r="7" fill="#c8102e"/><circle cx="${x + 9}" cy="${y + 6}" r="5.5" fill="#e0243f"/><circle cx="${x - 2}" cy="${y - 2}" r="2" fill="#ffd7dc"/>`;
+  }
+  s += `<g transform="translate(160 36)" fill="#c8102e" stroke="#7a0a1c" stroke-width="1.5"><path d="M0 0C-18-24-46-18-40 0S-14 14 0 0Z"/><path d="M0 0C18-24 46-18 40 0S14 14 0 0Z"/><path d="M-4 4L-24 40l13-4 7 10L4 6Z"/><path d="M4 4L24 40l-13-4-7 10L-4 6Z"/><circle r="9"/></g>`;
+  return `<svg class="asp-kranz" viewBox="0 0 320 320" aria-hidden="true">${s}</svg>`;
+}
+const ADV_FRYER = `<svg class="asp-fryer" viewBox="0 0 120 130" aria-hidden="true"><path d="M22 20Q60 2 98 20L106 112Q60 128 14 112Z" fill="#23232b" stroke="#000" stroke-width="2"/><path d="M28 24Q60 11 92 24L94 42Q60 34 26 42Z" fill="#3a3a46"/><circle cx="60" cy="31" r="8" fill="#111" stroke="#f6c453" stroke-width="2"/><rect x="24" y="56" width="72" height="50" rx="10" fill="#0b0604"/><ellipse class="asp-glut" cx="60" cy="84" rx="30" ry="18" fill="#ffc63d"/><g class="asp-lade"><rect x="24" y="56" width="72" height="50" rx="10" fill="#30303a" stroke="#000" stroke-width="2"/><rect x="44" y="70" width="32" height="12" rx="6" fill="#d9d9e2"/></g></svg>`;
+
+/* Trommelwirbel und Fanfare ohne Audiodateien */
+function advTon(ctx, dauer) {
+  if (!ctx) return;
+  const t0 = ctx.currentTime;
+  const buf = ctx.createBuffer(1, ctx.sampleRate * 0.05, ctx.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 3);
+  for (let t = 0; t < dauer; t += 0.055) {
+    const q = ctx.createBufferSource(), g = ctx.createGain(); q.buffer = buf; g.gain.value = 0.12 + 0.5 * (t / dauer);
+    q.connect(g).connect(ctx.destination); q.start(t0 + t);
+  }
+  [[523, 0, .16], [523, .18, .16], [523, .36, .16], [659, .54, .34], [784, .9, 1.1], [1047, .9, 1.1], [659, .9, 1.1]].forEach(([f, ab, len]) => {
+    const o = ctx.createOscillator(), g = ctx.createGain(), s = t0 + dauer + ab;
+    o.type = "sawtooth"; o.frequency.value = f; g.gain.setValueAtTime(0.0001, s); g.gain.exponentialRampToValueAtTime(0.11, s + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, s + len);
+    o.connect(g).connect(ctx.destination); o.start(s); o.stop(s + len + 0.05);
+  });
+}
+
+function advSiegPop() {
+  if ($("advSiegPop") || !advSieg || advSiegZu) return;
+  advSiegZu = true;
+  const el = document.createElement("div");
+  el.id = "advSiegPop"; el.className = "asp"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Airfryer-Verlosung");
+  el.innerHTML = `<button type="button" class="asp-zu" aria-label="Schließen">×</button>
+    <div class="asp-rund">${advKranz()}<button type="button" class="asp-mitte">${ADV_FRYER}<span>Tippen zum<br>Auslosen</span></button></div><div class="asp-text" aria-live="polite"></div>`;
+  document.body.appendChild(el);
+  let timer = [], ctx = null;
+  el.querySelector(".asp-zu").addEventListener("click", () => { timer.forEach(clearTimeout); if (ctx) ctx.close().catch(() => {}); el.remove(); });
+  const mitte = el.querySelector(".asp-mitte");
+  mitte.addEventListener("click", () => {
+    mitte.disabled = true;
+    try { ctx = new (window.AudioContext || window.webkitAudioContext)(); ctx.resume(); } catch {}
+    const ruhig = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const spaeter = (ms, f) => timer.push(setTimeout(f, ruhig ? 50 : ms));
+    el.classList.add("auf");                       /* Lade geht auf, dann Zoom */
+    spaeter(1500, () => {
+      const lose = [...Array(22)].map((_, i) => `<i style="--x:${(i * 37) % 78}%;--y:${(i * 53) % 74}%;--d:${-(i % 7) / 10}s;--f:${["#c8102e", "#1d6b3f", "#fff6d5", "#f6c453"][i % 4]}"></i>`).join("");
+      mitte.innerHTML = `<div class="asp-trommel">${lose}</div>`; el.classList.remove("auf"); el.classList.add("lauf");
+      advTon(ctx, ruhig ? 0.3 : 4);
+      spaeter(4900, () => {
+        el.classList.remove("lauf"); el.classList.add("sieg");
+        try { if (!ADV_PV) localStorage.setItem("exmaAdvSiegGesehen", "1"); } catch {}
+        mitte.innerHTML = `<div class="asp-name"><small>Der Airfryer geht an</small><b>${esc(advSieg.name || "")}</b>${advSieg.mat ? `<em>Matrikel ${esc(advSieg.mat)}</em>` : ""}</div>`;
+        el.querySelector(".asp-text").innerHTML = `<h3>Herzlichen Glückwunsch! 🎉</h3><p>Komm im Club vorbei und hol dir deinen Airfryer: am <b>4. Januar um 18 Uhr</b> beim Clubmeeting oder einfach beim nächsten Clubabend, wenn du an der Uni bist. Das ganze Team weiß Bescheid.</p><div class="asp-ich"></div>`;
+        advKonfetti(); spaeter(900, advKonfetti);
+        Advent.finale().then((f) => {
+          const ich = el.querySelector(".asp-ich"); if (!ich || !f || !f.ich) return;
+          ich.innerHTML = `<a class="adv-btn" href="#advent">Das bist du! Abhol-Code in Türchen 24</a>`;
+          ich.querySelector("a").addEventListener("click", () => el.remove());
+        });
+      });
+    });
   });
 }
 
