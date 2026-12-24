@@ -97,7 +97,7 @@ function advOffen(n, d = new Date()) {
   if (p.y !== ADV_Y || p.m < 12) return p.y > ADV_Y;
   return p.d > n || (p.d === n && p.h >= ADV_H);
 }
-const advZeit = () => { const p = advParts(); return p.y === ADV_Y && p.m === 12 && p.d <= 26; };
+const advZeit = () => { const p = advParts(); return p.y === ADV_Y && p.m === 12 && p.d <= 24; };
 const advCode = (uid, n) => {
   const A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", str = `${uid}|${n}|exma`; let h = 2166136261, out = "";
   for (let r = 0; r < 6; r++) { for (const ch of str + r) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } out += A[h % 32]; }

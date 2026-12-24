@@ -545,3 +545,6 @@ Version 262
 
 Version 263
 - Gewinner wird erst ab 12 Uhr sichtbar, auch wenn früher veröffentlicht.
+
+Version 264
+- Adventskalender-Kachel ab 25.12. weg.
