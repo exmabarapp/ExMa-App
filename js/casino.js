@@ -108,10 +108,11 @@ const Casino = (() => {
     if (!FB.ready || Date.now() - live.t < 60000) return;
     live.t = Date.now();
     try {
-      const c = FB.db.collection(col());
-      const [top, n, ueber] = await Promise.all([c.orderBy("chips", "desc").limit(10).get(), c.count().get(), c.where("chips", ">", S.chips).count().get()]);
-      live.top = top.docs.map((d) => ({ id: d.id, n: d.get("name"), v: d.get("chips"), at: d.get("at") ? d.get("at").toMillis() : 0 }));
-      live.n = n.data().count; live.ueber = ueber.data().count; live.ok = true;
+      /* compat-SDK kennt kein count(): die ersten 50 laden und daraus Platz und Anzahl bestimmen */
+      const snap = await FB.db.collection(col()).orderBy("chips", "desc").limit(50).get();
+      const alle = snap.docs.map((d) => ({ id: d.id, n: d.get("name"), v: d.get("chips"), at: d.get("at") ? d.get("at").toMillis() : 0 }));
+      live.top = alle.slice(0, 10);
+      live.n = alle.length; live.ueber = alle.filter((x) => x.id !== FB.user.uid && x.v > S.chips).length; live.ok = true;
       if (view === "lobby" && offen()) { if (rangOffen && $("csRang") && !$("csRang").hidden) rangFuellen(); else if (!stoert()) render(); }
     } catch (e) { console.warn("Casino Rangliste", e); }
   }

@@ -548,3 +548,6 @@ Version 263
 
 Version 264
 - Adventskalender-Kachel ab 25.12. weg.
+
+Version 265
+- Casino-Rangliste lädt wieder (count() gab es im SDK nicht).
