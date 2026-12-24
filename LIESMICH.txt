@@ -542,3 +542,6 @@ Version 261
 
 Version 262
 - Sieger-Pop-up mit Kranz, Airfryer, Lostrommel und Fanfare statt Siegerkarte.
+
+Version 263
+- Gewinner wird erst ab 12 Uhr sichtbar, auch wenn früher veröffentlicht.

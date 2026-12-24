@@ -303,7 +303,7 @@ window.__advAufgabe = aufgabe;
     try { return (await FB.db.doc(`adventEinl/${uid()}_${n}`).get()).exists; } catch { return false; }
   }
   async function finale() {
-    if (PV) return { offen: true };
+    if (PV || Date.now() < new Date(ADV_Y, 11, 24, 12, 0)) return { offen: true };
     if (!Live.remote || !uid()) return null;
     try {
       const g = await FB.db.doc("adventGewinn/" + uid()).get();
@@ -942,12 +942,16 @@ async function advFinTeam() {
 
 /* ---------- Sieger-Pop-up (ab 24.12.): Kranz → Airfryer → Lostrommel → Gewinner ---------- */
 let advSieg = null, advSiegAb = null, advSiegZu = false;   /* zu: pro App-Start nur einmal aufpoppen */
+const ADV_AB = new Date(ADV_Y, 11, 24, 12, 0);   /* vorher bleibt das Ergebnis verborgen */
+let advSiegUhr = 0;
 try { if (!ADV_PV) advSieg = JSON.parse(localStorage.getItem("exmaAdvSieg")); } catch {}
 function advSiegStart() {
   const p = advParts();
   if (!(p.y === ADV_Y && p.m === 12 && p.d >= 24)) return;
   if (ADV_PV && new Date(Date.now()) >= new Date(ADV_Y, 11, 24, 12, 0)) advSieg = { name: "Max M.", mat: "24" };   /* Vorschau: Beispiel */
   if (advSieg) {
+    const rest = ADV_AB - Date.now();
+    if (rest > 0) { clearTimeout(advSiegUhr); advSiegUhr = setTimeout(advSiegStart, rest + 200); return; }
     let gesehen = false; try { gesehen = !ADV_PV && localStorage.getItem("exmaAdvSiegGesehen") === "1"; } catch {}
     if (!gesehen) advSiegPop();
     return;
