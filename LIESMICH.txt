@@ -530,3 +530,6 @@ Version 257
 
 Version 258
 - Text lässt sich in der App nicht mehr markieren (Eingabefelder ausgenommen).
+
+Version 259
+- Adventskalender-Ziehung: 5 Lose Abzug je zusätzlichem Konto.

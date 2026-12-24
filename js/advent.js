@@ -911,14 +911,14 @@ async function advFinTeam() {
   $("advDraw").addEventListener("click", async (e) => {
     const b = e.currentTarget; if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "Wirklich auslosen?"; return; }
     b.disabled = true;
-    const t = await advTopf(); if (!t || !t.liste.length) { b.disabled = false; return; }
+    const t = await advTopf(); if (!t || !t.gesamt) { b.disabled = false; return; }
     const r = new Uint32Array(1); crypto.getRandomValues(r);
     let x = r[0] % t.gesamt, win = t.liste[0];
     for (const p of t.liste) { if (x < p.lose) { win = p; break; } x -= p.lose; }
     const code = advCode(win.uid, "finale" + r[0]);
     try {
       const batch = FB.db.batch();
-      batch.set(FB.db.doc("adventZiehung/finale"), { name: win.name.split(" ")[0] + " " + (win.name.split(" ").slice(-1)[0] || "").slice(0, 1) + ".", mat: win.mat, lose: win.lose, gesamt: t.gesamt, teilnehmer: t.liste.length, at: FB.fv.serverTimestamp() });
+      batch.set(FB.db.doc("adventZiehung/finale"), { name: win.name.split(" ")[0] + " " + (win.name.split(" ").slice(-1)[0] || "").slice(0, 1) + ".", mat: win.mat, lose: win.lose, gesamt: t.gesamt, teilnehmer: t.liste.filter((p) => p.lose > 0).length, at: FB.fv.serverTimestamp() });
       batch.set(FB.db.doc("adventZiehung/intern"), { uid: win.uid, voll: win.name, stg: win.stg, at: FB.fv.serverTimestamp() });
       batch.set(FB.db.doc("adventGewinn/" + win.uid), { preis: "Airfryer", code, name: win.name, at: FB.fv.serverTimestamp() });
       await batch.commit(); advKonfetti(); advFinTeam();
@@ -946,11 +946,13 @@ async function advTopf(boxId = "advTopf") {
       if (cur) { cur.lose += l; cur.konten++; if (l > cur.max) { cur.max = l; cur.uid = d.id; } }
       else by.set(key, { uid: d.id, name: nm.name, mat: nm.mat, stg: nm.stg || "", lose: l, max: l, konten: 1 });
     });
-    const liste = [...by.values()].sort((a, b) => b.lose - a.lose);
-    return { liste, gesamt: liste.reduce((s, p) => s + p.lose, 0) };
+    /* Mehrere Konten: 5 Lose Abzug je zusätzlichem Konto (2 Konten −5, 3 Konten −10 …) */
+    const liste = [...by.values()].map((p) => { const abzug = 5 * (p.konten - 1); return { ...p, abzug, lose: Math.max(0, p.lose - abzug) }; })
+      .sort((a, b) => b.lose - a.lose);
+    return { liste, gesamt: liste.reduce((s, p) => s + p.lose, 0) };   /* wer bei 0 ist, bleibt sichtbar, kann aber nicht gezogen werden */
   } catch (e) { if (box) box.innerHTML = `<p class="prost-small">Fehler (${esc(e.code || e.message)}).</p>`; return null; }
 }
 function advTopfZeigen(t, boxId = "advTopf") {
   const box = $(boxId); if (!box) return;
-  box.innerHTML = `<p class="prost-small"><b>${t.gesamt}</b> Lose von <b>${t.liste.length}</b> Leuten im Topf.</p><div class="advt-list">${t.liste.slice(0, 600).map((p, i) => `<div class="advt-it"><b>${i + 1}</b><span>${esc(p.name)}<small>${esc([p.stg, p.mat ? p.mat + "er" : ""].filter(Boolean).join(" · "))}${p.konten > 1 ? ` · ${p.konten} Konten zusammengelegt` : ""}</small></span><em>${p.lose} ${p.lose === 1 ? "Los" : "Lose"}</em></div>`).join("")}</div>`;
+  box.innerHTML = `<p class="prost-small"><b>${t.gesamt}</b> Lose von <b>${t.liste.filter((p) => p.lose > 0).length}</b> Leuten im Topf.</p><div class="advt-list">${t.liste.slice(0, 600).map((p, i) => `<div class="advt-it"><b>${i + 1}</b><span>${esc(p.name)}<small>${esc([p.stg, p.mat ? p.mat + "er" : ""].filter(Boolean).join(" · "))}${p.konten > 1 ? ` · ${p.konten} Konten zusammengelegt, −${p.abzug} Lose` : ""}</small></span><em>${p.lose} ${p.lose === 1 ? "Los" : "Lose"}</em></div>`).join("")}</div>`;
 }
