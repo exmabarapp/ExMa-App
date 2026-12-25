@@ -626,3 +626,6 @@ Version 289
 
 Version 290
 - Bombe besser erkennbar, Grüne Null neu gestaltet.
+
+Version 291
+- Schatzsucher wieder mit Truhe.
