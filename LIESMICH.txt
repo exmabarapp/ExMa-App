@@ -572,3 +572,6 @@ Version 271
 
 Version 272
 - Ranglisten-Animation entlastet.
+
+Version 273
+- Casino-Lobby als Saal von oben mit Gästen und Personal (js/saal.js).
