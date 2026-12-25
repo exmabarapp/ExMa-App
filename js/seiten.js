@@ -1663,6 +1663,7 @@ function routeInner() {
   if (id === "advent") { setMenu(false); renderAdvent(); show(true); return; }
   if (id === "casino") { setMenu(false); Casino.open(); show(true); return; }
   if (id === "advent-team") { setMenu(false); renderAdventTeam(); show(true); return; }
+  if (id === "casino-stat") { setMenu(false); renderCasinoStat(); show(true); return; }
   if (id === "nutzung") { setMenu(false); renderNutzungTeam(); show(true); return; }
   if (id === "turnier") { renderTurnier(); show(true); return; }
   if (id === "turnier-team") { renderTurnierAdmin(); show(true); return; }
@@ -1709,7 +1710,7 @@ function tabFor(id) {
   if (id === "advent" || id === "casino") return "start";
   return null;
 }
-const TAB_HIDE = ["team", "turnier-team", "advent-team", "nutzung", "dj", "polnischen"];
+const TAB_HIDE = ["team", "turnier-team", "advent-team", "casino-stat", "nutzung", "dj", "polnischen"];
 let tabMode = "", tabAva = "";
 function tabbarRender() {
   const bar = $("tabbar"); if (!bar) return;
@@ -1967,6 +1968,7 @@ function renderLegal(which) {
       <p>· beim Eintragen eines Drinks: nur der Zeitpunkt Ihres letzten Eintrags zu dieser anonymen Kennung sowie die Erhöhung der Gesamtzähler (keine Angaben zu Ihrer Person);<br>· bei den Bestenlisten: der von Ihnen gewählte Name, Ihr Ergebnis (Beerpong: Becherzahl und Spielzeit; Busfahrer: Zahl der geschafften Karten; Zapfmeister: Punkte und Zahl der Gläser; verstecktes Spiel: Strecke und Zeit) und der Zeitpunkt;<br>· bei Wünschen: Ihr Wunsch und, falls angegeben, Name und Studiengang.</p>
       <p>Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (Betrieb der Funktionen) bzw. bei freiwilligen Angaben Art. 6 Abs. 1 lit. a DSGVO. Bestenliste und Wünsche löschen wir, sobald wir sie nicht mehr brauchen, spätestens zum Ende des Semesters. Google ist unter dem EU-US Data Privacy Framework zertifiziert. Weitere Informationen: <a href="https://firebase.google.com/support/privacy" target="_blank" rel="noopener">Datenschutz bei Firebase</a>.</p>
       <p><b>Abzeichen:</b> Welche Abzeichen Sie freigeschaltet haben und die dafür nötigen Angaben (z. B. an welchen Clubabenden die App geöffnet war oder welche Matrikel an einem Abend vorne lag) werden ausschließlich lokal auf Ihrem Gerät gespeichert (Browser-Speicher) und nicht an uns oder Dritte übertragen. Sie können sie jederzeit löschen, indem Sie die Websitedaten im Browser löschen.</p>
+      <p><b>Casino:</b> Wer im Casino mitspielt, steht mit dem gewählten Namen, Studiengang, Matrikel und Chip-Stand in der Rangliste. Außerdem zählt die App, wie gespielt wird (Spiel, Einsätze, Gewinne, genutzte Extras, Uhrzeit, Matrikel). Gespeichert werden davon nur Tages-Summen ohne Namen und ohne Gerätekennung, die nur das Clubteam sieht, um das Casino auszuwerten und zu verbessern (Art. 6 Abs. 1 lit. f DSGVO).</p>
       <p><b>Fotos der Clubabende:</b> Die Fotos eines Abends liegen in einem Ordner bei Google Drive (Google Ireland Limited). Wenn Sie die Fotos in der App ansehen, lädt Ihr Gerät die Bilder und die Liste der Fotos direkt von Servern von Google. Dabei wird Ihre IP-Adresse an Google übertragen. Wir erfahren nicht, wer welche Fotos ansieht. Wenn Sie auf einem Foto zu sehen sind und es entfernt haben möchten, tippen Sie im Vollbild auf „Entfernen lassen“ oder schreiben Sie an ${mail}. Wir löschen es umgehend (Art. 17 und Art. 21 DSGVO).</p>
       <p><b>Musikwünsche:</b> Wenn Sie am Clubabend einen Song wünschen, für einen Wunsch stimmen oder bei der Stimmung abstimmen, speichern wir Titel, Interpret, Albumbild-Adresse und die zufällige Kennung Ihres Geräts (kein Name, keine E-Mail) in unserer Datenbank (Google Firebase, Frankfurt). Die Wunschliste ist für alle Gäste sichtbar, ohne Angabe, wer gewünscht hat. Für die Songsuche wird Ihr Suchbegriff direkt an die iTunes-Suche von Apple (Apple Inc.) geschickt, dabei wird Ihre IP-Adresse an Apple übertragen; Albumbilder werden von Apple-Servern geladen.</p>
       <p><b>Benachrichtigungen:</b> Nur wenn Sie auf der Ich-Seite „Benachrichtigungen erlauben“ antippen und zustimmen, meldet Ihr Browser die App bei Firebase Cloud Messaging (Google Ireland Limited) an. Dabei entsteht eine zufällige Empfangsadresse für Ihr Gerät, über die wir Hinweise zu Clubabenden schicken können. Damit diese Hinweise automatisch verschickt werden können (z. B. am Tag eines Clubabends oder bei einer Absage), speichern wir diese Adresse in Firebase – ohne Namen oder andere Angaben, wir erfahren also nicht, wer Sie sind. Den Versand übernimmt ein automatischer Ablauf bei GitHub (GitHub Inc., USA), der dafür auf diese Adressen zugreift. Ungültige Adressen löschen wir automatisch. Rechtsgrundlage ist Ihre Einwilligung (Art. 6 Abs. 1 lit. a DSGVO). Abschalten können Sie die Benachrichtigungen jederzeit in den Einstellungen Ihres Handys bzw. Browsers.</p>
@@ -1977,7 +1979,7 @@ function renderLegal(which) {
       <p>Ihre Daten von diesem Gerät (Name und Studiengang im Adventskalender, Casino-Stand, eigene Einträge in den Bestenlisten) können Sie hier selbst löschen. Die Lose im Adventskalender enthalten nur Zeiten und keinen Namen und bleiben bestehen, damit die Ziehung fair bleibt.</p>
       <button type="button" class="adv-btn" id="meineDaten" style="margin-top:6px">Meine Daten löschen</button>
       <p id="meineDatenMsg" style="margin-top:8px"></p>
-      <p class="legal-date">Stand: November 2026</p>
+      <p class="legal-date">Stand: Dezember 2026</p>
       `}
       <p class="foot">${esc(CLUB.name)} · ${esc(CLUB.sub)}</p>
     </div>`;

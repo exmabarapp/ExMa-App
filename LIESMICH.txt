@@ -629,3 +629,7 @@ Version 290
 
 Version 291
 - Schatzsucher wieder mit Truhe.
+
+Version 292
+- Team: Casino-Analyse statt Advent-Kachel. Neue Firestore-Regeln nötig (casinoStat).
+- docs/ADVENTSKALENDER.md: so war der Kalender gebaut.

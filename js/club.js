@@ -618,7 +618,7 @@ const Live = (() => {
   const emit = (changed) => { const st = toState(flat); subs.forEach((fn) => fn(st, changed)); };
   const statsRef = () => FB.db.doc("live/stats");
   const page = () => location.hash.slice(1);
-  const OTHER = ["casino", "advent", "advent-team", "nutzung", "fotowand", "musik", "dj", "ranking", "team", "beerpong", "beerpong2", "busfahrer", "zapfmeister", "polnischen", "abzeichen", "impressum", "datenschutz", "paypal", "wuensche"];
+  const OTHER = ["casino", "advent", "advent-team", "casino-stat", "nutzung", "fotowand", "musik", "dj", "ranking", "team", "beerpong", "beerpong2", "busfahrer", "zapfmeister", "polnischen", "abzeichen", "impressum", "datenschutz", "paypal", "wuensche"];
   const menuVisible = () => { const id = page(); return !id || (!OTHER.includes(id) && !id.startsWith("fotos-") && !EVENTS.some((e) => e.id === id)); };
   const interval = () => (tresen ? 60000 : LIVE_POLL[page()] || (menuMs && menuVisible() ? menuMs : 0));
   const wanted = () => remote && !document.hidden && interval();
@@ -1306,7 +1306,7 @@ function renderTeam() {
       <a class="tm-go" href="#dj"><span aria-hidden="true">🎧</span><b>DJ-Pult</b><small>Musikwünsche</small></a>
       <a class="tm-go" href="#turnier-team"><span aria-hidden="true">🏆</span><b>Turnier</b><small>Turnierleitung</small></a>
       <a class="tm-go" href="#casino"><span aria-hidden="true">🎰</span><b>Casino</b><small>Test, nur fürs Team</small></a>
-      <a class="tm-go" href="#advent-team"><span aria-hidden="true">🎄</span><b>Advent</b><small>Türchen &amp; Gewinne</small></a>
+      <a class="tm-go" href="#casino-stat"><span aria-hidden="true">📈</span><b>Casino-Analyse</b><small>Spiele, Chips, Matrikel</small></a>
       <a class="tm-go" href="#nutzung"><span aria-hidden="true">📊</span><b>Nutzung</b><small>Wer die App nutzt</small></a>
     </div>
     <section class="cbox team" aria-label="Zähler">

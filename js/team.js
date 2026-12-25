@@ -559,3 +559,128 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http") && !inF
   document.addEventListener("visibilitychange", () => { if (document.hidden) return; if (pend) go(); else if (navigator.serviceWorker.controller) navigator.serviceWorker.getRegistration().then((r) => r && r.update()).catch(() => {}); });
   window.addEventListener("load", () => navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).catch(() => {}));
 }
+
+/* ================= Casino-Analyse =================
+   casinoStat/<Tag>_<0–4> = nur Summen, keine Namen:
+     g.<spiel> = { r: Runden, e: gesetzt, a: ausgezahlt, w: gewonnen, l: verloren, p: Einsatz zurück }
+     d = Details (Blätter, Bomben, Fächer …) · m.<Matrikel> = { r, e, a } · h.<Stunde> = Runden · x = Rad, Power-ups, Pleiten · u = Spieler je Tag
+   Gesammelt wird auf dem Handy und gebündelt geschickt. Team und Testphase zählen nicht mit. */
+const CasinoStat = (() => {
+  const K = "exmaCsStat", START = new Date("2027-01-04T20:00:00+01:00");
+  const lesen = () => { try { return JSON.parse(localStorage.getItem(K)) || {}; } catch { return {}; } };
+  const schreiben = (v) => { try { localStorage.setItem(K, JSON.stringify(v)); } catch {} };
+  const zaehlt = () => !window.__zeitVorschau && !FB.off && new Date() >= START && !(FB.user && !FB.user.isAnonymous);
+  const plus = (o, pfad, n) => { const k = pfad.split("."), ende = k.pop(); k.forEach((x) => { o = o[x] || (o[x] = {}); }); o[ende] = (o[ende] || 0) + n; };
+  let timer = 0;
+  function zaehle(liste) {
+    if (!zaehlt()) return;
+    const st = lesen(), t = Nutzung.tag(), p = (st.pend || (st.pend = {}))[t] || (st.pend[t] = {});
+    if (st.tag !== t) { st.tag = t; plus(p, "u", 1); }
+    liste.forEach(([pfad, n]) => plus(p, pfad, n === undefined ? 1 : n));
+    schreiben(st);
+    if (!timer) timer = setTimeout(senden, 180000);
+  }
+  /* eine Runde (bei Plinko: eine Serie mit n Kugeln) */
+  function runde(spiel, einsatz, zurueck, details = [], n = 1) {
+    const g = `g.${spiel}.`, m = (() => { try { return JSON.parse(localStorage.getItem("exmaCasino")).mat; } catch { return ""; } })() || store.get("exmaMatrikel") || "x", h = berlin({ hour: "2-digit", hourCycle: "h23" }).formatToParts(new Date()).find((x) => x.type === "hour").value;
+    zaehle([[g + "r", n], [g + "e", einsatz], [g + "a", zurueck], [g + (zurueck > einsatz ? "w" : zurueck < einsatz ? "l" : "p")],
+      [`m.${m}.r`, n], [`m.${m}.e`, einsatz], [`m.${m}.a`, zurueck], [`h.${+h}`, n],
+      [`d.${spiel}_einsatz_${einsatz < 100 ? "a" : einsatz < 500 ? "b" : einsatz < 2500 ? "c" : einsatz < 10000 ? "d" : "e"}`], ...details.map((x) => ["d." + x])]);
+  }
+  const extra = (k) => zaehle([[(k.startsWith("dc_") ? "d." : "x.") + k]]);
+  let laeuft = false;
+  async function senden() {
+    clearTimeout(timer); timer = 0;
+    if (laeuft || !Live.remote || !FB.user || !zaehlt()) return;
+    const st = lesen(); if (!st.pend) return;
+    laeuft = true;
+    let shard = +store.get("exmaNutzShard"); if (!(shard >= 0 && shard <= 4)) shard = 0;
+    const inc = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, typeof v === "number" ? FB.fv.increment(v) : inc(v)]));
+    for (const t of Object.keys(st.pend)) {
+      const p = st.pend[t]; delete st.pend[t]; schreiben(st);
+      try { await FB.db.doc(`casinoStat/${t}_${shard}`).set(inc(p), { merge: true }); }
+      catch (e) {
+        console.warn("Casino-Analyse", e);
+        /* für später aufheben – außer der Tag ist zu alt für die Regeln */
+        if (t === Nutzung.tag()) { const s = lesen(), z = (s.pend || (s.pend = {}))[t] || (s.pend[t] = {}); (function dazu(a, b) { for (const [k, v] of Object.entries(b)) if (typeof v === "number") a[k] = (a[k] || 0) + v; else dazu(a[k] || (a[k] = {}), v); })(z, p); schreiben(s); }
+      }
+    }
+    laeuft = false;
+  }
+  addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") senden(); });
+  addEventListener("pagehide", senden);
+  return { runde, extra, senden };
+})();
+
+/* ---------- Team: Casino-Analyse ansehen ---------- */
+let csaSicht = "alle", csaDaten = null;
+function renderCasinoStat() {
+  if (!teamAuthed) { location.hash = "team"; return; }
+  csaDaten = null;
+  pageShell("nutz-team team-page", "Casino-Analyse", `<section class="cbox team nz">
+    <div class="nz-tabs" role="group" aria-label="Zeitraum">${[["heute", "Heute"], ["alle", "Insgesamt"]].map(([k, t]) => `<button type="button" data-csa="${k}" class="${k === csaSicht ? "on" : ""}">${t}</button>`).join("")}</div>
+    <div id="csaBox">${skelRows(3)}</div>
+    <p class="nz-note">Spielzahlen sind reine Summen ohne Namen (Tag von 6 bis 6 Uhr), ab dem Start am 4.1. um 20 Uhr, ohne Team. Sie kommen mit ein paar Minuten Verzögerung an. Spieler, Matrikel und Studiengang stammen aus der Rangliste.</p></section>`);
+  document.querySelectorAll("[data-csa]").forEach((b) => b.addEventListener("click", () => { csaSicht = b.dataset.csa; document.querySelectorAll("[data-csa]").forEach((x) => x.classList.toggle("on", x === b)); csaZeigen(); }));
+  csaZeigen();
+}
+async function csaZeigen() {
+  const box = $("csaBox"); if (!box) return;
+  if (!csaDaten) {
+    try {
+      const [s, r] = await Promise.all([FB.db.collection("casinoStat").get(), FB.db.collection("casino").get()]);
+      csaDaten = { tage: s.docs.map((d) => [d.id.slice(0, 10), d.data()]), spieler: r.docs.map((d) => d.data()) };
+    } catch (e) { box.innerHTML = `<p class="prost-small">Fehler (${esc(e.code || e.message)}). Sind die neuen Firestore-Regeln veröffentlicht?</p>`; return; }
+  }
+  const sum = {}, dazu = (a, b) => { for (const [k, v] of Object.entries(b)) if (typeof v === "number") a[k] = (a[k] || 0) + v; else dazu(a[k] || (a[k] = {}), v); };
+  const proTag = {};
+  csaDaten.tage.forEach(([t, v]) => { proTag[t] = (proTag[t] || 0) + Object.values(v.g || {}).reduce((a, g) => a + (g.r || 0), 0); if (csaSicht === "alle" || t === Nutzung.tag()) dazu(sum, v); });
+  const zahl = (n) => Math.abs(n) >= 1e6 ? (n / 1e6).toLocaleString("de-DE", { maximumFractionDigits: 1 }) + " Mio." : Math.round(n || 0).toLocaleString("de-DE");
+  const pct = (a, b) => (b ? (100 * a / b).toLocaleString("de-DE", { maximumFractionDigits: 1 }) : "0") + "&thinsp;%";
+  const vz = (n) => (n > 0 ? "+" : n < 0 ? "−" : "±") + zahl(Math.abs(n));
+  const kpi = (l) => `<div class="nz-kpi">${l.map(([v, t]) => `<div><b>${v}</b><small>${t}</small></div>`).join("")}</div>`;
+  const balken = (titel, rechts, l) => { const max = Math.max(1, ...l.map((x) => x[1])); return l.length ? `<h4>${titel} <span>${rechts}</span></h4><div class="nz-pages">${l.map(([n, v, t]) => `<div>${esc(n)}<i style="--w:${Math.max(0, 100 * v / max).toFixed(0)}%"></i><b>${t === undefined ? zahl(v) : t}</b></div>`).join("")}</div>` : ""; };
+  const NAME = { bj: "Blackjack", pk: "Bilderpoker", rl: "Roulette", kf: "Diamantenfeld", dc: "Plinko" }, ZIEL = { rl: "110 %", dc: "101 %" };
+  const spiele = Object.entries(sum.g || {}).sort((a, b) => (b[1].r || 0) - (a[1].r || 0));
+  const ges = spiele.reduce((a, [, g]) => ({ r: a.r + (g.r || 0), e: a.e + (g.e || 0), a: a.a + (g.a || 0) }), { r: 0, e: 0, a: 0 });
+  const D = sum.d || {}, X = sum.x || {};
+  const det = (pre, namen) => Object.entries(namen).filter(([k]) => D[pre + k]).map(([k, n]) => [n, D[pre + k]]);
+  const EINSATZ = { a: "unter 100", b: "100–499", c: "500–2.499", d: "2.500–9.999", e: "ab 10.000" };
+  const DETAIL = {
+    bj: [["Besonderes", { blackjack: "Blackjack", doppeln: "Verdoppelt", teilen: "Geteilt" }]],
+    pk: [["Blätter der Spieler", { paar: "Paar", zweipaare: "Zwei Paare", drilling: "Drilling", fullhouse: "Full House", vierling: "Vierling", fuenfling: "Fünfling", nichts: "Nichts" }]],
+    rl: [["Gesetzte Felder", { z0: "0", zahl: "Einzelne Zahl", farbe: "Rot/Schwarz", rest: "Andere Felder" }], ["Gefallen", { n: "Null", r: "Rot", s: "Schwarz" }]],
+    kf: [["Bomben gewählt", Object.fromEntries(Array.from({ length: 24 }, (_, i) => ["m" + (i + 1), `${i + 1} Bomben`]))], ["Ausgang", { cash: "Mitgenommen", bombe: "Bombe" }]],
+    dc: [["Kugeln pro Fach", Object.fromEntries([16, 9, 2, 14, 12, 11, 10, 6].map((x) => ["x" + x, "×" + (x >= 10 && x !== 16 ? x / 10 : x === 6 ? 0.6 : x).toLocaleString("de-DE")]))]]
+  };
+  const spieler = csaDaten.spieler, chips = spieler.map((p) => p.chips || 0).sort((a, b) => a - b);
+  const gruppe = (feld, leer, name) => {
+    const g = {}; spieler.forEach((p) => { const k = (p[feld] || "").trim().toLowerCase() || leer; const x = g[k] || (g[k] = { n: 0, c: 0, max: 0, t: p[feld] || leer }); x.n++; x.c += p.chips || 0; x.max = Math.max(x.max, p.chips || 0); });
+    const l = Object.entries(g).map(([k, x]) => ({ ...x, k, s: x.c / x.n })).sort((a, b) => b.s - a.s);
+    return l.length ? `${balken(name + " – Schnitt pro Kopf", "Chips", l.slice(0, 8).map((x) => [`${name === "Matrikel" && x.t !== leer ? x.t + "er" : x.t} (${x.n})`, x.s]))}
+      ${balken(name + " – Chips gesamt", "Chips", [...l].sort((a, b) => b.c - a.c).slice(0, 8).map((x) => [name === "Matrikel" && x.t !== leer ? x.t + "er" : x.t, x.c]))}` : "";
+  };
+  const stunden = Object.entries(sum.h || {}).map(([h, v]) => [(+h + 18) % 24, h, v]).sort((a, b) => a[0] - b[0]);
+  const hmax = Math.max(1, ...stunden.map((x) => x[2]));
+  const RADN = { 100: "100 Chips", 150: "150 Chips", 250: "250 Chips", 1000: "1.000 Chips", rettung: "Rettungsring", dop: "Doppelt", blind: "Blindgänger", tausch: "Extra-Tausch", wurf: "3 Balken", spion: "Spion" };
+  box.innerHTML = `
+    ${kpi([[zahl(spieler.length), "Spieler (gesamt)"], [zahl(sum.u || 0), csaSicht === "alle" ? "Spieltage aller Geräte" : "aktive Geräte"], [zahl(ges.r), "Runden"]])}
+    ${kpi([[zahl(ges.e), "gesetzt"], [vz(ges.a - ges.e), "Spieler gesamt"], [pct(ges.a, ges.e), "Rückzahlquote"]])}
+    ${balken("Beliebteste Spiele", "Runden", spiele.map(([k, g]) => [NAME[k] || k, g.r || 0]))}
+    ${spiele.map(([k, g]) => `<h4>${NAME[k] || k} <span>${ZIEL[k] ? "Ziel " + ZIEL[k] : ""}</span></h4>
+      ${kpi([[pct(g.a, g.e), "Rückzahlquote"], [vz((g.a || 0) - (g.e || 0)), "Chips der Spieler"], [zahl((g.e || 0) / (g.r || 1)), "Ø Einsatz"]])}
+      ${kpi([[zahl(g.w), k === "dc" ? "Serien im Plus" : "gewonnen"], [zahl(g.l), k === "dc" ? "Serien im Minus" : "verloren"], [zahl(g.p), "Einsatz zurück"]])}
+      ${(DETAIL[k] || []).map(([t, n]) => balken(t, "Anzahl", det(k + "_", n))).join("")}
+      ${balken(k === "dc" ? "Einsatz je Serie" : "Einsatzhöhe", "Anzahl", det(k + "_einsatz_", EINSATZ))}`).join("") || `<p class="prost-small">Noch keine Runden.</p>`}
+    ${balken("Glücksrad", "Gewinne", Object.entries(RADN).filter(([k]) => X["rad_" + k]).map(([k, n]) => [n, X["rad_" + k]]))}
+    ${balken("Power-ups eingesetzt", "Anzahl", Object.entries(RADN).filter(([k]) => X["pw_" + k]).map(([k, n]) => [n, X["pw_" + k]]))}
+    ${X.pleite ? kpi([[zahl(X.pleite), "mal pleite"]]) : ""}
+    ${stunden.length ? `<h4>Runden pro Stunde</h4><div class="nz-hours">${stunden.map(([, h, v]) => `<div><b>${v > 999 ? (v / 1000).toFixed(1) + "k" : v}</b><span class="${v === hmax ? "pk" : ""}" style="height:${Math.max(3, Math.round(78 * v / hmax))}px"></span><small>${h}</small></div>`).join("")}</div>` : ""}
+    ${balken("Runden pro Tag", "", Object.keys(proTag).sort().slice(-10).map((t) => [t.slice(8) + "." + t.slice(5, 7) + ".", proTag[t]]))}
+    ${balken("Runden je Matrikel", "", Object.entries(sum.m || {}).map(([k, v]) => [k === "x" ? "ohne" : k === "andere" ? "andere" : k + "er", v.r || 0]))}
+    ${balken("Rückzahlquote je Matrikel", "", Object.entries(sum.m || {}).map(([k, v]) => [k === "x" ? "ohne" : k === "andere" ? "andere" : k + "er", v.e ? v.a / v.e : 0, pct(v.a, v.e)]))}
+    ${gruppe("mat", "ohne", "Matrikel")}
+    ${gruppe("stg", "ohne", "Studiengang")}
+    ${spieler.length ? kpi([[zahl(chips[Math.floor(chips.length / 2)]), "mittlerer Kontostand"], [zahl(chips[chips.length - 1]), "höchster"], [zahl(chips.filter((c) => !c).length), "bei 0"]]) : ""}
+    ${balken("Top 10", "Chips", [...spieler].sort((a, b) => b.chips - a.chips).slice(0, 10).map((p, i) => [`${i + 1}. ${p.name}`, p.chips]))}`;
+}
