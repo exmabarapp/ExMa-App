@@ -97,6 +97,10 @@ const Casino = (() => {
      Vor dem Start (4.1.) landet alles in „casinoTest“, damit Testläufe nicht in der echten Liste stehen.
      Ab dem Start spielt das Clubteam (Team-Login) außer Konkurrenz und wird nicht eingetragen. */
   const START = new Date("2027-01-04T20:00:00+01:00");
+  const CS_BED = `Veranstalter ist die ExMa Bar (Studentenclub der DHSN Glauchau). Teilnehmen dürfen alle Gäste ab 18 Jahren, das Clubteam spielt außer Konkurrenz. Die Teilnahme ist kostenlos, Chips haben keinen Geldwert und können nicht gekauft werden.
+Zeitraum: 4.1.2027, 20 Uhr, bis 20.1.2027, 22 Uhr. Es gewinnen die höchsten Chip-Stände bei Spielschluss, bei Gleichstand, wer den Stand zuerst hatte.
+Preise: 1. Platz 10er-Getränkekarte und Pokerset, 2. Platz 5er-Getränkekarte und Rouletteset, 3. Platz 3er-Getränkekarte und Beerpong-Set. Abholung im Club, keine Barauszahlung.
+Ein Konto pro Person, echter Name. Das Clubteam kann auffällige Chip-Stände prüfen und bei Verdacht auf Manipulation oder mehrfache Teilnahme vom Gewinn ausschließen.`;
   /* Bonus-Regel: fair = Auszahlung ohne Bonus, plus = Gewinn ohne Bonus der Treffer. Wer (fast) nicht verlieren kann, bekommt keinen Bonus.
      Bei einem einzelnen Feld bleibt die Quote genau wie vorher. */
   const mitBonus = (fair, plus, bonus, einsatz) => Math.floor(fair + bonus * (plus > 0 ? Math.max(0, Math.min(1, (fair - einsatz) / plus)) : 0) + 1e-6);
@@ -104,7 +108,7 @@ const Casino = (() => {
   const live = { top: [], n: 0, ueber: 0, t: 0, ok: false };
   const istTeam = () => !!(FB.user && !FB.user.isAnonymous);
   const beta = () => BETA && (location.hostname === "localhost" || istTeam());
-  const darfMelden = () => !window.__zeitVorschau && FB.ready && FB.user && S && S.name && !vorbei() && !(now() >= START && istTeam());
+  const darfMelden = () => !window.__zeitVorschau && FB.ready && FB.user && S && S.name && S.ok && !vorbei() && !(now() >= START && istTeam());
   let meldeT = 0, gemeldet = -1;
   async function melden(sofort) {
     clearTimeout(meldeT);
@@ -628,12 +632,14 @@ const Casino = (() => {
     const ende = vorbei() ? endeKarte(r, me) : "";
     ladeRang();
     /* Neu im Casino: Fenster mit Name und Matrikel (Felder im Stil der Adventskalender-Anmeldung) */
-    const anm = S.name ? "" : `<div class="cs-pop" id="csPop"><form class="adv-form cs-anm" id="csAnmForm">
+    const anm = S.name && S.ok ? "" : `<div class="cs-pop" id="csPop"><form class="adv-form cs-anm" id="csAnmForm">
         <b>Willkommen im ExMa Royale 🎰</b>
         <small style="margin-top:-4px">Für die Live-Rangliste brauchen wir Name, Studiengang und Matrikel.</small>
-        <input id="csName" maxlength="16" autocomplete="name" placeholder="Dein Name" value="${esc(vorname())}">
+        <input id="csName" maxlength="16" autocomplete="name" placeholder="Dein Name" value="${esc(S.name || vorname())}">
         <input id="csStg" maxlength="40" placeholder="Studiengang" value="${esc(S.stg || studiengang())}">
         <div class="adv-mats">${["24", "25", "26"].map((m) => `<button type="button" data-mat="${m}" aria-pressed="${(S.mat || store.get("exmaMatrikel")) === m}">${m}er</button>`).join("")}</div>
+        <details class="adv-bed"><summary>Teilnahmebedingungen</summary><p>${esc(CS_BED).replace(/\n/g, "<br>")}</p></details>
+        <label class="advt-chk"><input type="checkbox" id="csOk"> <span>Ich bin mindestens 18, akzeptiere die Teilnahmebedingungen und den <a href="#datenschutz">Datenschutz</a>.</span></label>
         <button type="submit" class="adv-btn">Los geht’s</button>
         <small>In der Rangliste sehen andere nur deinen Namen. Das Clubteam sieht zur Prüfung deinen Spielverlauf.</small></form></div>`;
     /* Nur fürs Clubteam (Team-Login): Chips zum Testen. Team steht ab dem Start ohnehin nicht in der Rangliste. */
@@ -700,7 +706,8 @@ const Casino = (() => {
         const stg = $("csStg").value.trim().slice(0, 40);
         if (stg.length < 2) return toast("Bitte deinen Studiengang eintragen.");
         if (!["24", "25", "26"].includes(mat)) return toast("Bitte deine Matrikel wählen.");
-        S.name = n; S.stg = stg; S.mat = mat; save(); gemeldet = -1; melden(true).then(() => { live.t = 0; ladeRang(); }); render();
+        if (!$("csOk").checked) return toast("Bitte Bedingungen und Datenschutz akzeptieren.");
+        S.name = n; S.stg = stg; S.mat = mat; S.ok = 1; save(); gemeldet = -1; melden(true).then(() => { live.t = 0; ladeRang(); }); render();
         if (rangDirekt) { rangDirekt = false; setTimeout(rangAuf, 250); }
       });
     }
