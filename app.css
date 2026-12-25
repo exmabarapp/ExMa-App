@@ -3483,10 +3483,11 @@ s.abg { text-decoration-color: #ff3b3b; text-decoration-thickness: 2px; opacity:
   /* Fortschritt im Knopf */
   .prog { position: relative; overflow: hidden; isolation: isolate; }
   .prog::before { content: ""; position: absolute; inset: 0; z-index: -1; background: rgba(255, 255, 255, .28); transform: scaleX(var(--pg, 0)); transform-origin: left; transition: transform .45s ease-out; }
-  /* Karten nacheinander (nur beim ersten Öffnen) */
-  #menuGrid.stg > * { animation: stg .5s cubic-bezier(.2, .8, .2, 1) backwards; animation-delay: calc(var(--i, 7) * 55ms + 70ms); }
-  #menuGrid.stg > :nth-child(1) { --i: 0; } #menuGrid.stg > :nth-child(2) { --i: 1; } #menuGrid.stg > :nth-child(3) { --i: 2; } #menuGrid.stg > :nth-child(4) { --i: 3; } #menuGrid.stg > :nth-child(5) { --i: 4; } #menuGrid.stg > :nth-child(6) { --i: 5; }
-  @keyframes stg { from { opacity: 0; transform: translateY(18px); } }
+  /* Startseite: Skeleton bis alles geladen ist */
+  #menuGrid.laedt > * { opacity: 0; }
+  .start-sk { display: grid; gap: 12px; padding: 4px 14px; align-content: start; grid-auto-rows: max-content; position: relative; z-index: 2; }
+  .start-sk .sk { height: 120px; width: 100%; border-radius: 22px; }
+  .start-sk .sk.gross { height: 340px; }
   /* Türchen-Bild zieht sich auf */
   .adv-img { animation: rev .95s cubic-bezier(.3, .7, .2, 1) backwards; }
   @keyframes rev { from { clip-path: circle(0 at 50% 50%); transform: scale(1.12); } to { clip-path: circle(150% at 50% 50%); transform: none; } }

@@ -103,14 +103,31 @@
   addEventListener("hashchange", () => requestAnimationFrame(() => {
     const id = location.hash.slice(1);
     const v = document.getElementById(!id ? "menuGrid" : id === "ranking" ? "club" : "detail");
-    if (v) nacheinander(teile(v));
+    if (!v) return;
+    if (!id) { v.classList.add("anim-off"); setTimeout(() => v.classList.remove("anim-off"), 1100); }
+    nacheinander(teile(v));
   }));
   new MutationObserver((liste) => liste.forEach((m) => {
     const weg = [...m.removedNodes].some((n) => n.nodeType === 1 && (n.matches(".skel") || n.querySelector(".skel")));
     if (weg && m.target.isConnected && !m.target.querySelector(".skel")) nacheinander([...m.target.children]);
   })).observe(document.body, { subtree: true, childList: true });
 
-  /* ---- Karten auf der Startseite beim ersten Öffnen ---- */
+  /* ---- Startseite: Skeleton, bis alles fertig geladen ist, dann flüssig auftauchen ----
+     Solange die Teile erscheinen, stehen die Deko-Animationen still, damit nichts ruckelt. */
   const g = document.getElementById("menuGrid");
-  if (g) { g.classList.add("stg"); setTimeout(() => g.classList.remove("stg"), 1600); }
+  if (g && !location.hash) {
+    const sk = document.createElement("div");
+    sk.className = "start-sk"; sk.setAttribute("aria-hidden", "true");
+    sk.innerHTML = '<i class="sk gross"></i><i class="sk"></i><i class="sk"></i>';
+    g.before(sk); g.classList.add("laedt", "anim-off");
+    const bild = () => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)));
+    const fertig = new Promise((ok) => (document.readyState === "complete" ? ok() : addEventListener("load", ok, { once: true })))
+      .then(() => document.fonts && document.fonts.ready)
+      .then(() => new Promise((ok) => (window.requestIdleCallback ? requestIdleCallback(ok, { timeout: 500 }) : setTimeout(ok, 200))));
+    Promise.race([fertig, new Promise((ok) => setTimeout(ok, 2500))]).then(bild).then(() => {
+      sk.remove(); g.classList.remove("laedt");
+      nacheinander(teile(g));
+      setTimeout(() => g.classList.remove("anim-off"), 1100);
+    });
+  }
 })();

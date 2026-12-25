@@ -608,3 +608,6 @@ Version 283
 
 Version 284
 - Seiten blenden ihre Teile nacheinander ein, auch wenn nach dem Skeleton die Daten kommen.
+
+Version 285
+- Startseite: Skeleton, bis alles geladen ist, dann flüssig einblenden.
