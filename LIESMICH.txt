@@ -623,3 +623,6 @@ Version 288
 
 Version 289
 - Schatzsucher: Bombe in der Mitte, grüne Diamanten. Neues Roulette-Abzeichen „Grüne Null“.
+
+Version 290
+- Bombe besser erkennbar, Grüne Null neu gestaltet.
