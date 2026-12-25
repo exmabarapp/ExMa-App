@@ -1587,11 +1587,11 @@ const Casino = (() => {
   }
   function kfCash() { const m = kfMult(kf.open.length, kf.n), roh = Math.floor(kf.bet * m), z = abrechnen(kf.bet, roh, kf.dop); chips(z.zurueck); kf.done = true; kf.cash = true; say(`Mitgenommen: +${fmt(roh - kf.bet)}${m >= 100 ? " (×100 erreicht)" : ""}${z.txt}`, "win"); rKf(); }
 
-  /* ---------- Plinko: 12 Reihen, ~105 % zurück. Power-up: 3 Balken für 10 Bälle (höchstens 250 je Ball) ---------- */
-  const PL_M = [16, 9, 2, 1.4, 1.1, 1, .55, 1, 1.1, 1.4, 2, 9, 16];
-  const PL_F = ["#e0103c", "#ee2b33", "#f4502a", "#fb7322", "#fd9016", "#ffa90e", "#ffc400"];
-  const PL_D = 24.4, PL_CX = 175, PL_MAX = 250;
-  const plY = (r) => 26 + r * 26;
+  /* ---------- Plinko: 16 Reihen, ~101 % zurück. Power-up: 3 Balken für 10 Bälle (höchstens 250 je Ball) ---------- */
+  const PL_M = [16, 9, 2, 1.4, 1.4, 1.2, 1.1, 1, .6, 1, 1.1, 1.2, 1.4, 1.4, 2, 9, 16];
+  const PL_F = ["#e0103c", "#ee2b33", "#f4392c", "#f94f28", "#fb6a23", "#fd801b", "#fd9514", "#ffab0c", "#ffc400"];
+  const PL_D = 19.5, PL_CX = 175, PL_MAX = 250;
+  const plY = (r) => 22 + r * 20;
   const plPinX = (r, j) => PL_CX + (j - (r + 2) / 2) * PL_D;       /* Reihe r hat r+3 Nadeln */
   const plPos = () => S.pl || (S.pl = { b: [], rest: 0 });
   const plDa = () => hat("wurf") || plPos().rest > 0;              /* Balken-Extra nutzbar */
@@ -1602,14 +1602,14 @@ const Casino = (() => {
   const plIcon = (n) => `<svg viewBox="-18 -18 36 36" aria-hidden="true"><circle r="16.8" fill="#b8964f"/><circle r="15.4" fill="#7a3d12"/>${[[-9, -5, 3, -10], [-4, 3, 8, -2], [-9, 10, 3, 5]].map((l, i) => `<line x1="${l[0]}" y1="${l[1]}" x2="${l[2]}" y2="${l[3]}" stroke="${i >= 3 - n ? "#8d857a" : "#ffd98a"}" stroke-width="3.6" stroke-linecap="round"/>`).join("")}</svg>`;
 
   function plBalken() {
-    return plPos().b.map(([r, j, d]) => { const a = plPinX(r, j), b = plPinX(r, j + 1), y = plY(r); return `<line x1="${a}" y1="${y + (d ? -5 : 4)}" x2="${b}" y2="${y + (d ? 4 : -5)}" stroke="#ffd23f" stroke-width="6" stroke-linecap="round"/>`; }).join("");
+    return plPos().b.map(([r, j, d]) => { const a = plPinX(r, j), b = plPinX(r, j + 1), y = plY(r); return `<line x1="${a}" y1="${y + (d ? -5 : 4)}" x2="${b}" y2="${y + (d ? 4 : -5)}" stroke="#ffd23f" stroke-width="5" stroke-linecap="round"/>`; }).join("");
   }
   function plBrett() {
     let s = "";
-    for (let r = 0; r < 12; r++) for (let j = 0; j < r + 3; j++) s += `<circle cx="${plPinX(r, j)}" cy="${plY(r)}" r="3.4" fill="#f4efe2"/>`;
-    PL_M.forEach((m, k) => { const x = PL_CX + (k - 6) * PL_D; s += `<g id="plF${k}" class="pl-fach"><rect x="${x - 11.6}" y="${plY(12) - 8}" width="23.2" height="26" rx="5" fill="${PL_F[Math.min(k, 12 - k)]}"/><text x="${x}" y="${plY(12) + 9}" text-anchor="middle">${String(m).replace(".", ",")}</text></g>`; });
+    for (let r = 0; r < 16; r++) for (let j = 0; j < r + 3; j++) s += `<circle cx="${plPinX(r, j)}" cy="${plY(r)}" r="2.6" fill="#f4efe2"/>`;
+    PL_M.forEach((m, k) => { const x = PL_CX + (k - 8) * PL_D; s += `<g id="plF${k}" class="pl-fach"><rect x="${x - 9.3}" y="${plY(16) - 8}" width="18.6" height="24" rx="4" fill="${PL_F[Math.min(k, 16 - k)]}"/><text x="${x}" y="${plY(16) + 7}" text-anchor="middle">${String(m).replace(".", ",")}</text></g>`; });
     /* Vormachen: Finger zieht eine Brücke, bis man selbst einen Balken gesetzt hat */
-    const x0 = plPinX(4, 2), x1 = plPinX(4, 3), y = plY(4);
+    const x0 = plPinX(5, 3), x1 = plPinX(5, 4), y = plY(5);
     const zeig = plEdit && !plGeuebt ? `<g class="pl-zeig" pointer-events="none"><line class="pl-zstrich" x1="${x0}" y1="${y - 5}" x2="${x1}" y2="${y + 4}" pathLength="1"/><g class="pl-finger"><g transform="translate(${x0} ${y - 3})"><path d="M-3 0a3 3 0 0 1 6 0v11l8 2q4 1 3 6l-2 10H-4l-8-12q-1-4 3-3l6 4Z" fill="#fff" stroke="#1a1208" stroke-width="1.6" stroke-linejoin="round"/></g></g></g>` : "";
     return `<svg class="pl-brett${plEdit ? " edit" : ""}" id="plSvg" viewBox="0 0 350 362" role="img" aria-label="Plinko-Brett">${s}<g id="plB">${plBalken()}</g><g id="plK"></g>${zeig}</svg>`;
   }
@@ -1641,7 +1641,7 @@ const Casino = (() => {
     svg.onpointerup = (e) => {
       if (!ab || plLauf) return;
       const a = ab, b = punkt(e), dx = b.x - a.x, P = plPos(); ab = null;
-      const r = Math.round((a.y - 26) / 26); if (r < 0 || r > 11) return;
+      const r = Math.round((a.y - 22) / 20); if (r < 0 || r > 15) return;
       const gap = (x) => Math.max(0, Math.min(r + 1, Math.floor((x - plPinX(r, 0)) / PL_D)));
       if (Math.abs(dx) < 8) {                                       /* Antippen: Balken löschen */
         const i = P.b.findIndex((p) => p[0] === r && p[1] === gap(a.x));
@@ -1717,7 +1717,7 @@ const Casino = (() => {
       }
       const a = b.weg[s], e = b.weg[s + 1], u = Math.max(0, z / b.dauer(s));
       b.el.setAttribute("cx", a[0] + (e[0] - a[0]) * u);
-      b.el.setAttribute("cy", a[1] + (e[1] - a[1]) * u * u - Math.sin(Math.PI * u) * 7);
+      b.el.setAttribute("cy", a[1] + (e[1] - a[1]) * u * u - Math.sin(Math.PI * u) * 5);
     }
     if (!L.halten && !L.baelle.length) return plEnde();
     L.raf = requestAnimationFrame((x) => plTakt(L, x));
@@ -1732,17 +1732,17 @@ const Casino = (() => {
       if (!--P.rest) P.b = [];
     }
     const weg = [[PL_CX, -2]]; let i = 0;
-    for (let r = 0; r < 12; r++) {
+    for (let r = 0; r < 16; r++) {
       weg.push([plPinX(r, i + 1), plY(r) - 8]);
       const b = balken && balken.find((p) => p[0] === r && (p[1] === i || p[1] === i + 1));
       i += b ? b[2] : rnd(2);
     }
-    weg.push([PL_CX + (i - 6) * PL_D, plY(12) - 4]);
+    weg.push([PL_CX + (i - 8) * PL_D, plY(16) - 4]);
     const win = Math.round(L.bet * PL_M[i]);
     L.ein += L.bet; L.aus += win; L.offen += win; L.n++; chips(win - L.bet);
     const el = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-    el.setAttribute("r", "5"); el.setAttribute("class", "pl-ball" + (letzter ? " letzter" : "")); el.setAttribute("cx", PL_CX); el.setAttribute("cy", -2); k.appendChild(el);
-    L.baelle.push({ t0: t, weg, win, fach: i, el, dauer: letzter ? (s) => 150 + s * s * 4 : () => 120 });   /* der letzte wird immer langsamer */
+    el.setAttribute("r", "4"); el.setAttribute("class", "pl-ball" + (letzter ? " letzter" : "")); el.setAttribute("cx", PL_CX); el.setAttribute("cy", -2); k.appendChild(el);
+    L.baelle.push({ t0: t, weg, win, fach: i, el, dauer: letzter ? (s) => 130 + s * s * 2 : () => 100 });   /* der letzte wird immer langsamer */
     const bal = document.getElementById("csBal"); if (bal) bal.textContent = kurz(S.chips - L.offen);
     plMax();
     if (balken) {

@@ -593,3 +593,6 @@ Version 278
 
 Version 279
 - Plinko: Antippen oder Halten, langsamer letzter Ball, kleinere Bälle, Anzeige max. Bälle.
+
+Version 280
+- Plinko: 16 Reihen, ~101 % Rückfluss.
