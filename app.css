@@ -3644,12 +3644,6 @@ s.abg { text-decoration-color: #ff3b3b; text-decoration-thickness: 2px; opacity:
 .cs-wrap:is(.cs-v-bj, .cs-v-dc, .cs-v-pk, .cs-v-kf):not(.quer) > :last-child { margin-bottom: auto; }
 .cs-wrap.cs-v-bj:not(.quer) > .bj-tisch { width: 100%; margin-left: auto; margin-right: auto; flex: none; }
 /* Gewinn-Moment */
-.cs-regen { position: fixed; inset: 0; z-index: 70; overflow: hidden; pointer-events: none; }
-.cs-regen i { position: absolute; top: -40px; width: 9px; height: 14px; border-radius: 2px; background: linear-gradient(150deg, #fff3c4, #d9a83c); animation: csFall 1.6s cubic-bezier(.3,.4,.6,1) both; }
-.cs-regen i:nth-child(3n+1) { width: 34px; height: 34px; background: none; }
-.cs-regen:not(.gross) i:nth-child(3n+1) { width: 7px; height: 7px; border-radius: 50%; background: #ffe7a8; }
-.cs-regen i svg { width: 100%; height: 100%; }
-.cs-regen b { position: absolute; left: 0; right: 0; top: 36%; text-align: center; font: 400 52px var(--f-display); color: #ffe39a; text-shadow: 0 4px 0 #7a4a08, 0 0 30px rgba(255,190,80,.9); animation: csRuf 2.2s ease both; }
 @keyframes csFall { to { transform: translate(var(--x), 108vh) rotate(var(--r)); } }
 @keyframes csRuf { 0% { opacity: 0; transform: scale(.5); } 15% { opacity: 1; transform: scale(1.12); } 25%, 75% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-20px); } }
 @media (prefers-reduced-motion: reduce) { .cs-luft b, .cs-luft i { animation: none; } }
@@ -3897,3 +3891,14 @@ input, textarea, select, [contenteditable="true"] { -webkit-user-select: text; u
 .adv-sbar small { font: 800 10.5px var(--f-body); letter-spacing: .14em; text-transform: uppercase; color: #7a0a1c; }
 .adv-sbar b { font: 400 25px/1.15 "Gloock", serif; color: #4a0d1c; }
 .adv-sbar em { font: 700 12px var(--f-body); font-style: normal; }
+
+/* v270: einheitlicher Druck-Effekt (scale verträgt sich mit vorhandenen transforms) */
+:where(button:not(:disabled), a.tile, a.mtile, a.adv-tile, a.club-card, a.tp-hero, a.adv-btn, .tabbar a) { transition-property: scale; transition-duration: .12s; }
+button:not(:disabled):active, a.tile:active, a.mtile:active, a.adv-tile:active, a.club-card:active, a.tp-hero:active, a.adv-btn:active, .tabbar a:active { scale: .96; }
+.cs-toast { position: fixed; left: 16px; right: 16px; top: calc(14px + env(safe-area-inset-top)); z-index: 960; padding: 13px 16px; border-radius: 14px; background: #fff7dc; color: #3a1606; font: 800 14px/1.35 var(--f-body); text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,.45); animation: csToast .2s ease-out; pointer-events: none; }
+@keyframes csToast { from { opacity: 0; transform: translateY(-10px); } }
+.tabbar.pg { position: absolute; }
+.tabbar > .pgp { background: rgba(255,255,255,.16); box-shadow: inset 0 1px 0 rgba(255,255,255,.25), 0 0 0 1px rgba(255,255,255,.12); }
+.tabbar.pg > a, .tabbar.pg > .tb-side a, .pg > button { position: relative; z-index: 1; }
+.tabbar.pg a.on:not(.tb-fab) { box-shadow: none; }
+@media (prefers-reduced-motion: reduce) { .cs-toast { animation: none; } }

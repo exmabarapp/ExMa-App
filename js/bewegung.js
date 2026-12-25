@@ -30,7 +30,7 @@
   if (REDUCE) return;
 
   /* ---- Gleitende Pille bei den Umschaltern (Wunsch-Art, Spiel-Liste, Nutzungs-Zeitraum) ---- */
-  const PG = ".wish-toggle, .tl-tabs, .nz-tabs", last = {};
+  const PG = ".wish-toggle, .tl-tabs, .nz-tabs, .adv-mats, .prost-pick, .ph-pick, .tabbar", last = {};
   function place(c) {
     const s = c.querySelector('[aria-pressed="true"], .on'); if (!s) return;
     const cr = c.getBoundingClientRect(), r = s.getBoundingClientRect(); if (!cr.width || !r.width) return;
@@ -64,10 +64,16 @@
 
   /* ---- Fortschritt im Knopf (Eintragen, Wunsch abschicken) ---- */
   document.addEventListener("click", (e) => {
-    const b = e.target.closest && e.target.closest("#wSend, #bpSave, #busSave, #zfSave, #plSave"); if (!b) return;
+    const b = e.target.closest && e.target.closest("#wSend, #muSend, #bpSave, #busSave, #zfSave, #plSave, #tnSave, #aeSave"); if (!b) return;
     b.classList.add("prog"); b.style.setProperty("--pg", ".35");
     setTimeout(() => b.style.setProperty("--pg", ".75"), 600);
     setTimeout(() => { if (b.isConnected) { b.classList.remove("prog"); b.style.removeProperty("--pg"); } }, 3500);
+  });
+
+  /* ---- Weicher Seitenwechsel ---- */
+  addEventListener("hashchange", () => {
+    const v = document.getElementById(location.hash.length > 1 ? "detail" : "menu");
+    if (v && v.animate) v.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: "ease-out" });
   });
 
   /* ---- Karten nacheinander: nur beim ersten Öffnen der Startseite ---- */

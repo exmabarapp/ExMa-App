@@ -229,20 +229,6 @@ const Casino = (() => {
       return `<i style="left:${(i * 37 + 7) % 96}%;animation-duration:${d}s;animation-delay:${(-((t + i * 3.1) % d)).toFixed(2)}s"></i>`;
     }).join("")}</span>`;
   }
-  /* Gewinn-Moment: Guthaben zählt hoch, ab dem Vierfachen vom Einsatz regnet es Gold. Liegt über der Seite und stört nichts. */
-  function feier(gewinn, einsatz, spaeter = 0) {
-    if (gewinn <= 0) return;
-    setTimeout(() => {
-      if (location.hash !== "#casino" || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-      const gross = gewinn >= einsatz * 4 || gewinn >= 5000, ziel = S.chips, von = Math.max(0, ziel - gewinn), t0 = performance.now();
-      const zaehl = (t) => { const b = $("csBal"); if (!b || S.chips !== ziel) return; const p = Math.min(1, (t - t0) / 700); b.textContent = fmt(von + (ziel - von) * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(zaehl); };
-      requestAnimationFrame(zaehl);
-      const el = document.createElement("div"); el.className = "cs-regen" + (gross ? " gross" : ""); el.setAttribute("aria-hidden", "true");
-      el.innerHTML = (gross ? `<b>+${fmt(gewinn)}</b>` : "") + Array.from({ length: gross ? 36 : 10 }, (_, i) =>
-        `<i style="left:${(i * 29 + rnd(9)) % 100}%;--x:${rnd(80) - 40}px;--r:${rnd(540) - 270}deg;animation-delay:${rnd(gross ? 600 : 250)}ms">${gross && i % 3 === 0 ? ch(FARBE[250]) : ""}</i>`).join("");
-      document.body.appendChild(el); setTimeout(() => el.remove(), 2400);
-    }, spaeter);
-  }
   let letzterSpruch = "";
   const ZOOM = {};
   const UNTEN = {};                      /* Höhe des Bedienbereichs je Spiel und Bildschirm */
@@ -555,10 +541,11 @@ const Casino = (() => {
     const liste = r.slice(3).map((x, i) => `<div class="${x.me ? "me" : ""}"><span class="n">${x.me ? platz() : i + 4}</span>
       <span class="av" style="background:${AV[(i + 3) % AV.length]}"></span><span class="nm">${esc(x.n)}</span>
       <b>${fmt(x.v)}</b></div>`).join("");
+    const laedt = !live.ok && FB.ready && Date.now() - live.t < 5000;
     const fehlt = me > 0 ? r[me - 1].v - S.chips + 10 : 0;
     return `
       <div class="cs-pod">${pod}</div>
-      <div class="cs-glass cs-rang">${liste}</div>
+      <div class="cs-glass cs-rang">${laedt ? skelRows(3) : liste}</div>
       <div class="cs-glass" style="display:flex;align-items:center;gap:12px">
         <span style="flex:1"><span style="font-size:11px;color:#b9b3a3;display:block">${me > 0 ? "Bis Platz " + me + " fehlen" : "Du liegst vorn"}</span>
         <b style="font-family:var(--f-display);font-size:20px;color:#C8A951">${me > 0 ? fmt(fehlt) + " Chips" : fmt(S.chips) + " Chips"}</b></span>
@@ -1017,7 +1004,6 @@ const Casino = (() => {
           if (bjVal(bj.d) === 21) { bj.erg = "push"; chips(P.bet); say("Beide Blackjack – Einsatz zurück."); }
           else { bj.erg = "win"; const z = abrechnen(P.bet, P.bet + Math.floor(P.bet * 1.5), bj.dop); bj.plus = z.netto; chips(z.zurueck); say(`Blackjack! +${fmt(Math.floor(P.bet * 1.5))}${z.txt}`, "win"); }
           Object.assign(bjPlan, { flip: 4 * T, wert: 4 * T + 500, ende: 4 * T + 500, bal });
-          if (bj.erg === "win") feier(bj.plus, P.bet, 4 * T + 500);
         }
         rBj(); nachOben();
       };
@@ -1062,7 +1048,7 @@ const Casino = (() => {
     else say("Die Bank gewinnt.", "lose");
     tip += z.txt;
     bjPlan = { p: pNeu, d, flip, wert: ende, ende, bal };
-    feier(z.netto, einsatz, ende);
+   
     rBj();
   }
 
@@ -1349,7 +1335,7 @@ const Casino = (() => {
         else say(`${DNAME === "Kater" ? "Der Kater" : "Der Croupier"} hat das bessere Blatt.`, "lose");
         tip += z.txt;
         pkPlan = { p: pNeu, d: dNeu, auf, ende, bal };
-        feier(z.netto, pk.bet, ende);
+       
         rPk(); nachOben();
       };
     } else {
@@ -1461,7 +1447,7 @@ const Casino = (() => {
         say(netto > 0 ? `${z} · ${farbe} – gewonnen! +${fmt(netto)}` : netto === 0 ? `${z} · ${farbe} – Einsatz zurück.` : zurueck ? `${z} · ${farbe} – ${fmt(zurueck)} zurück (−${fmt(-netto)})` : `${z} · ${farbe} – leider nicht.`, netto > 0 ? "win" : netto < 0 ? "lose" : "");
         tip += a.txt;
         if (view === "rl" && $("detail").classList.contains("casino-page")) rRl();
-        feier(a.netto, einsatz);
+       
       };
       requestAnimationFrame(schritt);
     };
@@ -1510,7 +1496,7 @@ const Casino = (() => {
       };
     }
   }
-  function kfCash() { const m = kfMult(kf.open.length, kf.n), roh = Math.floor(kf.bet * m), z = abrechnen(kf.bet, roh, kf.dop); chips(z.zurueck); kf.done = true; kf.cash = true; say(`Mitgenommen: +${fmt(roh - kf.bet)}${m >= 100 ? " (×100 erreicht)" : ""}${z.txt}`, "win"); rKf(); feier(z.netto, kf.bet); }
+  function kfCash() { const m = kfMult(kf.open.length, kf.n), roh = Math.floor(kf.bet * m), z = abrechnen(kf.bet, roh, kf.dop); chips(z.zurueck); kf.done = true; kf.cash = true; say(`Mitgenommen: +${fmt(roh - kf.bet)}${m >= 100 ? " (×100 erreicht)" : ""}${z.txt}`, "win"); rKf(); }
 
   /* LUCK↑7↓ DICE: Felder mehrfach setzen (Einsatz je Feld). Mit genau einem Feld gibt es nach einem Treffer die Leiter. */
   const DC = [["unter 7", (s) => s < 7, 2.65, 2.4], ["über 7", (s) => s > 7, 2.65, 2.4], ["2–5", (s) => s <= 5, 4, 3.6], ["6–8", (s) => s >= 6 && s <= 8, 2.5, 2.25], ["9–12", (s) => s >= 9, 4, 3.6]];   /* 4. Wert: faire Quote */   /* ~110 %: Quote ≈ 1,1 / Wahrscheinlichkeit */
@@ -1537,11 +1523,11 @@ const Casino = (() => {
         dc.hit = f[1](s) ? [dc.sel[0]] : [];
         if (dc.hit.length) {
           dc.pot = Math.min(MAXPOT, Math.floor(dc.pot * f[2])); dc.stufe++; say(`Treffer! Stufe ${dc.stufe}`, "win");
-          if (dc.pot >= MAXPOT) { const z = abrechnen(dc.bet, dc.pot, dc.dop); chips(z.zurueck); say(`Ganz oben! +${fmt(dc.pot)} sind auf deinem Konto.${z.txt}`, "win"); feier(z.netto, dc.bet, 500); dc.pot = 0; dc.stufe = 0; }
+          if (dc.pot >= MAXPOT) { const z = abrechnen(dc.bet, dc.pot, dc.dop); chips(z.zurueck); say(`Ganz oben! +${fmt(dc.pot)} sind auf deinem Konto.${z.txt}`, "win"); dc.pot = 0; dc.stufe = 0; }
         } else { dc.pot = 0; dc.stufe = 0; const z = abrechnen(dc.bet, 0, dc.dop); if (z.zurueck) chips(z.zurueck); say("Daneben – die Leiter ist weg." + z.txt, "lose"); }
         rDc(true);
       };
-      $("dcTake").onclick = () => { const p = dc.pot, z = abrechnen(dc.bet, p, dc.dop); chips(z.zurueck); say(`Mitgenommen: +${fmt(p)}${z.txt}`, "win"); dc.pot = 0; dc.stufe = 0; rDc(); feier(z.netto, dc.bet); };
+      $("dcTake").onclick = () => { const p = dc.pot, z = abrechnen(dc.bet, p, dc.dop); chips(z.zurueck); say(`Mitgenommen: +${fmt(p)}${z.txt}`, "win"); dc.pot = 0; dc.stufe = 0; rDc(); };
     } else {
       document.querySelectorAll("[data-d]").forEach((b) => b.addEventListener("click", () => { const i = +b.dataset.d; dc.sel = dc.sel.includes(i) ? dc.sel.filter((x) => x !== i) : [...dc.sel, i]; dc.hit = null; say(""); rDc(); }));
       wireSetz(() => Math.floor(S.chips / Math.max(1, dc.sel.length)));
@@ -1562,7 +1548,7 @@ const Casino = (() => {
           const sum = (fn) => dc.hit.reduce((a, i) => a + bet * fn(DC[i]), 0), einsatz = bet * dc.sel.length;
           let w = mitBonus(sum((d) => d[3]), sum((d) => d[3] - 1), sum((d) => d[2] - d[3]), einsatz);
           if (dc.sel.length === DC.length) w = Math.min(w, einsatz);   /* alle Felder: höchstens der Einsatz zurück */
-          const netto = w - einsatz, z = abrechnen(einsatz, w, dc.dop); chips(z.zurueck); feier(z.netto, einsatz, 500);
+          const netto = w - einsatz, z = abrechnen(einsatz, w, dc.dop); chips(z.zurueck);
           say((netto > 0 ? `Gewonnen: +${fmt(netto)}` : netto === 0 ? "Einsatz zurück." : `${fmt(w)} zurück (−${fmt(-netto)})`) + z.txt, netto > 0 ? "win" : netto < 0 ? "lose" : "");
         }
         else { const z = abrechnen(dc.bet, 0, dc.dop); if (z.zurueck) chips(z.zurueck); say(`${s} – leider nicht.` + z.txt, "lose"); }

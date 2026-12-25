@@ -112,14 +112,14 @@ function renderNutzungTeam() {
   if (!teamAuthed) { location.hash = "team"; return; }
   pageShell("nutz-team team-page", "Nutzung", `<section class="cbox team nz">
     <div class="nz-tabs" role="group" aria-label="Zeitraum">${[["abend", "Letzter Abend"], ["heute", "Heute"], ["alle", "Insgesamt"]].map(([k, t]) => `<button type="button" data-nz="${k}" class="${k === nutzSicht ? "on" : ""}">${t}</button>`).join("")}</div>
-    <div id="nzBox"><p class="prost-small">Lädt …</p></div>
+    <div id="nzBox">${skelRows(2)}</div>
     <p class="nz-note">Gezählt werden nur Summen pro Tag (6 bis 6 Uhr) – keine Namen, keine Geräte-Kennungen. Das Team-Handy zählt nicht mit. Benachrichtigungs-Zahlen gibt es ab Version 155.</p></section>`);
   document.querySelectorAll("[data-nz]").forEach((b) => b.addEventListener("click", () => { nutzSicht = b.dataset.nz; document.querySelectorAll("[data-nz]").forEach((x) => x.classList.toggle("on", x === b)); nutzZeigen(); }));
   nutzZeigen();
 }
 async function nutzZeigen() {
   const box = $("nzBox"); if (!box) return;
-  box.innerHTML = `<p class="prost-small">Lädt …</p>`;
+  box.innerHTML = `${skelRows(2)}`;
   const heute = Nutzung.tag(), now = new Date();
   const abende = EVENTS.filter((e) => new Date(e.startDate) <= now).map((e) => ({ e, t: isoDay(new Date(e.startDate)) }));
   const letzter = abende[abende.length - 1];

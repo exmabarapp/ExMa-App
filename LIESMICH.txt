@@ -563,3 +563,6 @@ Version 268
 
 Version 269
 - Siegerbalken golden und an der Kachel.
+
+Version 270
+- Druck-Effekt, gleitende Pille auch unten, Fortschritt in Knöpfen, sichtbare Casino-Hinweise, weicher Seitenwechsel, Lade-Platzhalter. Goldregen und Hochzählen im Casino entfernt.

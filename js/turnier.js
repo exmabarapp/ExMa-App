@@ -173,7 +173,7 @@ function tnShell(cls, kicker, title, back) {
     </header>
     <div class="tn-wrap">
       <div class="tn-ttl"><small>${kicker}</small><h2>${title}</h2></div>
-      <div id="tnBody"><p class="tn-muted">Lädt …</p></div>
+      <div id="tnBody">${skelRows(2)}</div>
     </div>
     <div class="tn-sheet" id="tnSheet" hidden></div>
     <div class="tn-toast" id="tnToast" hidden></div>`;

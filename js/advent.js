@@ -779,7 +779,7 @@ function renderAdventTeam() {
   pageShell("adv-team team-page", "Advent · Team", `
     <section class="cbox team"><h3>Türchen bearbeiten</h3>
       <div class="advt-days">${Array.from({ length: 24 }, (_, i) => `<button type="button" data-tn="${i + 1}" aria-pressed="${i + 1 === n0}">${i + 1}</button>`).join("")}</div>
-      <div id="advEd"><p class="prost-small">Lädt …</p></div>
+      <div id="advEd">${skelRows(2)}</div>
       <div class="team-row"><button type="button" id="advSeed">Vorlage in leere Türchen einspielen</button></div>
       <p class="prost-small">Türchen gehen um 8 Uhr auf – Änderungen bitte bis zum Vorabend.</p></section>
     <section class="cbox team"><h3>Stand</h3><p class="prost-small">Zählt alle Lose im Topf (1 Lesezugriff pro Teilnehmer).</p>
@@ -788,7 +788,7 @@ function renderAdventTeam() {
       <div class="advt-row"><select id="advE5">${[2, 9].concat(Array.from({ length: 24 }, (_, i) => i + 1).filter((x) => x !== 2 && x !== 9)).map((x) => `<option value="${x}">Türchen ${x}</option>`).join("")}</select><button type="button" id="advE5Go">Laden</button></div>
       <div id="advE5List"></div></section>
     <section class="cbox team"><h3>Finale · Airfryer</h3>
-      <div id="advFin"><p class="prost-small">Lädt …</p></div></section>`);
+      <div id="advFin">${skelRows(2)}</div></section>`);
   document.querySelectorAll("[data-tn]").forEach((b) => b.addEventListener("click", () => { advTeamN = +b.dataset.tn; document.querySelectorAll("[data-tn]").forEach((x) => x.setAttribute("aria-pressed", x === b)); advEditor(advTeamN); }));
   $("advSeed").addEventListener("click", advSeed);
   $("advE5Go").addEventListener("click", () => advErste5($("advE5").value));
@@ -868,7 +868,7 @@ async function advSeed() {
   b.disabled = false;
 }
 async function advErste5(n) {
-  const box = $("advE5List"); box.innerHTML = `<p class="prost-small">Lädt …</p>`;
+  const box = $("advE5List"); box.innerHTML = `${skelRows(2)}`;
   try {
     const ds = await FB.db.doc("advent/t" + n).get(), dv = ds.exists ? ds.data() : advVorlage(n) || {};
     const pl = dv.art === "glueck" && dv.plaetze && dv.plaetze.length ? dv.plaetze.map(Number).sort((a, b) => a - b) : [1, 2, 3, 4, 5];
@@ -1053,7 +1053,7 @@ function advSiegPop() {
 
 /* Alle Lose laden, Team ausschließen, doppelte Namen zusammenlegen */
 async function advTopf(boxId = "advTopf") {
-  const box = $(boxId); if (box) box.innerHTML = `<p class="prost-small">Lädt …</p>`;
+  const box = $(boxId); if (box) box.innerHTML = `${skelRows(2)}`;
   try {
     const [ts, ns, ds] = await Promise.all([FB.db.collection("adventT").get(), FB.db.collection("adventName").get(), FB.db.collection("advent").get()]);
     const qok = {};
