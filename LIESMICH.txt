@@ -566,3 +566,6 @@ Version 269
 
 Version 270
 - Druck-Effekt, gleitende Pille auch unten, Fortschritt in Knöpfen, sichtbare Casino-Hinweise, weicher Seitenwechsel, Lade-Platzhalter. Goldregen und Hochzählen im Casino entfernt.
+
+Version 271
+- Blackjack: Hinweis ohne Einsatz.

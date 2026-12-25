@@ -995,6 +995,7 @@ const Casino = (() => {
       wireSetz();
       document.querySelectorAll("[data-add],[data-bet]").forEach((b) => b.addEventListener("click", () => { const k = $("bjKreis"); if (k) k.innerHTML = bjStapel(bet); }));
       $("bjGo").onclick = () => {
+        if (!bet) return toast("Erst Chips setzen.");
         if (!nimm(bet)) return rBj();
         bj = { hs: [{ p: [bjCard(), bjCard()], bet, dbl: false }], h: 0, d: [bjCard(), bjCard()], done: false, erg: null, plus: 0, zeig: {}, dop: dopAn() }; say("");
         const T = BJ_T, P = bj.hs[0];
