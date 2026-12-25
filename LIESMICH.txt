@@ -575,3 +575,6 @@ Version 272
 
 Version 273
 - Casino-Lobby als Saal von oben mit Gästen und Personal (js/saal.js).
+
+Version 274
+- Casino ohne 1-Million-Deckel (Regeln neu veröffentlichen!), Zahlen mit K/M/B, Würfel: je Gruppe nur ein Feld.

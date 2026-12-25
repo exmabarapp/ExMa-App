@@ -44,6 +44,10 @@ const Casino = (() => {
   const vorbei = () => now() >= ENDE;
   const rnd = (n) => { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; };
   const fmt = (n) => fmtNum(Math.floor(n));
+  /* ab 6 Stellen kurz (123,4K · 1M · 2,5B); immer abgerundet, damit nie mehr dasteht als da ist */
+  const kurz = (n) => { if (n < 100000) return fmt(n);
+    const [t, z] = n < 1e6 ? [1e3, "K"] : n < 1e9 ? [1e6, "M"] : n < 1e12 ? [1e9, "B"] : [1e12, "T"];
+    return String(Math.floor(n / (t / 10)) / 10).replace(".", ",") + z; };
 
   function ownBadges() { try { return Object.keys(JSON.parse(localStorage.getItem("exmaBadges")) || {}); } catch { return []; } }
   function wert(id) {
@@ -71,7 +75,7 @@ const Casino = (() => {
     if (S.tag !== tag()) { S.tag = tag(); if (S.chips < 100 && !vorbei()) { S.chips = 100; S.at = now().getTime(); msgs.push("Neuer Tag: wieder aufgefüllt auf 100 Chips"); } }
     save(); return msgs;
   }
-  function chips(d) { S.chips = Math.min(1000000, Math.max(0, Math.floor(S.chips + d))); S.at = now().getTime(); save(); melden(); }
+  function chips(d) { S.chips = Math.min(1e15, Math.max(0, Math.floor(S.chips + d)));   /* 1e15 nur technisch, wie in firestore.rules */ S.at = now().getTime(); save(); melden(); }
 
   /* ---------- Live-Rangliste über Firebase ----------
      Ein Dokument pro Gerät: casino/{uid} = { name, mat, chips, at }. Sparsam:
@@ -239,7 +243,7 @@ const Casino = (() => {
     document.documentElement.classList.toggle("cs-spiel", location.hash === "#casino");
     d.style.cssText = "";
     const html = `<div class="cs-wrap cs-v-${view}">
-      <header class="cs-head"><button class="cs-back" id="backBtn" type="button" aria-label="Zurück"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><b>${title}</b><span class="cs-bal" id="csBal">${fmt(S.chips)}</span></header>
+      <header class="cs-head"><button class="cs-back" id="backBtn" type="button" aria-label="Zurück"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><b>${title}</b><span class="cs-bal" id="csBal">${kurz(S.chips)}</span></header>
       <span class="cs-dop" id="csDop" hidden><small>DOPPELT</small><b></b></span>
       ${inner}</div>`;
     /* Erklärfenster weg (z. B. Zurück im Browser): wartende Doppelt-Zeit jetzt starten */
@@ -535,12 +539,12 @@ const Casino = (() => {
       const x = r[idx]; if (!x) return "";
       const p = idx + 1, h = p === 1 ? 86 : p === 2 ? 64 : 48;
       return `<div class="pd"><span class="av" style="background:${AV[idx % AV.length]}"></span>
-        <span class="nm">${esc(x.n)}</span><b>${fmt(x.v)}</b>
+        <span class="nm">${esc(x.n)}</span><b>${kurz(x.v)}</b>
         <span class="bl ${p === 1 ? "eins" : ""}" style="height:${h}px">${p}</span></div>`;
     }).join("");
     const liste = r.slice(3).map((x, i) => `<div class="${x.me ? "me" : ""}"><span class="n">${x.me ? platz() : i + 4}</span>
       <span class="av" style="background:${AV[(i + 3) % AV.length]}"></span><span class="nm">${esc(x.n)}</span>
-      <b>${fmt(x.v)}</b></div>`).join("");
+      <b>${kurz(x.v)}</b></div>`).join("");
     const laedt = !live.ok && FB.ready && Date.now() - live.t < 5000;
     const fehlt = me > 0 ? r[me - 1].v - S.chips + 10 : 0;
     return `
@@ -548,7 +552,7 @@ const Casino = (() => {
       <div class="cs-glass cs-rang">${laedt ? skelRows(3) : liste}</div>
       <div class="cs-glass" style="display:flex;align-items:center;gap:12px">
         <span style="flex:1"><span style="font-size:11px;color:#b9b3a3;display:block">${me > 0 ? "Bis Platz " + me + " fehlen" : "Du liegst vorn"}</span>
-        <b style="font-family:var(--f-display);font-size:20px;color:#C8A951">${me > 0 ? fmt(fehlt) + " Chips" : fmt(S.chips) + " Chips"}</b></span>
+        <b style="font-family:var(--f-display);font-size:20px;color:#C8A951">${me > 0 ? kurz(fehlt) + " Chips" : kurz(S.chips) + " Chips"}</b></span>
         <button type="button" class="cs-btn gd" id="rgGo" style="flex:0 0 108px">Spielen</button></div>
       <p class="cs-dim" style="text-align:center;font-size:11px">Spielschluss 20.1., 22 Uhr · bei Gleichstand zählt, wer zuerst da war
         · das Clubteam spielt außer Konkurrenz</p>`;
@@ -605,7 +609,7 @@ const Casino = (() => {
   function lobby() {
     const r = rangliste(), me = r.findIndex((x) => x.me), zeig = r.slice(0, 5);
     if (me >= 5) zeig.push(r[me]);
-    const rows = zeig.map((x) => `<div class="${x.me ? "me" : ""}"><span class="n">${x.me ? platz() : r.indexOf(x) + 1}</span><span class="av" style="background:${AV[r.indexOf(x) % AV.length]}"></span><span class="nm">${esc(x.n)}</span><b>${fmt(x.v)}</b></div>`).join("");
+    const rows = zeig.map((x) => `<div class="${x.me ? "me" : ""}"><span class="n">${x.me ? platz() : r.indexOf(x) + 1}</span><span class="av" style="background:${AV[r.indexOf(x) % AV.length]}"></span><span class="nm">${esc(x.n)}</span><b>${kurz(x.v)}</b></div>`).join("");
     rangOffen = false; radOffen = false;
     const extras = Object.keys(EX).filter(hat).map((k) => EX[k]);
     const T = [["bj", "Blackjack", "Bank zieht bis 16", "3:2"], ["pk", "Bilderpoker", "Schlag den Croupier", "bis ×5"],
@@ -627,7 +631,7 @@ const Casino = (() => {
     shell("ExMa Royale", `
       ${anm}${ende}
       <div class="cs-hero">
-        <span><span class="cs-kick">DEIN GUTHABEN</span><b class="cs-num${S.chips >= 1000000 ? " lang2" : S.chips >= 100000 ? " lang1" : ""}">${fmt(S.chips)}</b>
+        <span><span class="cs-kick">DEIN GUTHABEN</span><b class="cs-num">${kurz(S.chips)}</b>
           <span class="cs-dim" style="display:block;margin-top:2px;font-size:11px">Platz ${platz()} von ${anzahl()} \u00b7 ${vorbei() ? "Spielschluss" : "noch " + Math.max(0, Math.ceil((ENDE - now()) / 864e5)) + " Tage"}</span>${extras.length ? `<span class="cs-extras">${extras.join(" · ")}</span>` : ""}</span>
         ${S.name && !vorbei() ? `<button type="button" class="cs-radknopf${darfDrehen() ? " bereit" : ""}" id="csRadAuf" ${darfDrehen() ? "" : "disabled"} aria-label="Glücksrad">${radBild()}<b>${darfDrehen() ? "Drehen!" : "Morgen"}</b></button>`
           : `<span class="cs-stack"><i>${ch(FARBE[250])}</i><i>${ch(FARBE[100])}</i><i>${ch(FARBE[50])}</i></span>`}
@@ -962,7 +966,7 @@ const Casino = (() => {
         <div class="cs-row"><button type="button" class="cs-btn" id="bjDbl" ${!sperr && kannDbl ? "" : "disabled"}>Doppeln</button><button type="button" class="cs-btn" id="bjSplit" ${!sperr && kannSplit ? "" : "disabled"}>Teilen</button>${spionKnopf}</div>`
         : `${setz(sperr)}<button type="button" class="cs-go" id="bjGo" ${sperr ? "disabled" : ""}>${bj ? "Neue Runde" : "Geben"}</button>`}</div>`);
     if (pl) {
-      if (pl.bal != null) { const b = $("csBal"); if (b) b.textContent = fmt(pl.bal); }
+      if (pl.bal != null) { const b = $("csBal"); if (b) b.textContent = kurz(pl.bal); }
       busy = true; clearTimeout(bjTimer);
       bjTimer = setTimeout(() => {
         busy = false; bjPlan = null;
@@ -1295,7 +1299,7 @@ const Casino = (() => {
         <button type="button" class="cs-go" id="pkDraw"${pl ? " disabled" : ""}>Tauschen</button>`
         : `${setz(!!pl)}<button type="button" class="cs-go" id="pkGo"${pl ? " disabled" : ""}>${pk ? "Neue Runde" : "Geben"}</button>`}</div>`);
     if (pl) {
-      if (pl.bal != null) { const b = $("csBal"); if (b) b.textContent = fmt(pl.bal); }
+      if (pl.bal != null) { const b = $("csBal"); if (b) b.textContent = kurz(pl.bal); }
       busy = true; clearTimeout(pkTimer);
       pkTimer = setTimeout(() => { busy = false; pkPlan = null; if (view === "pk" && $("detail").classList.contains("casino-page")) rPk(); }, pl.ende + 400);
       return;
@@ -1530,7 +1534,7 @@ const Casino = (() => {
       };
       $("dcTake").onclick = () => { const p = dc.pot, z = abrechnen(dc.bet, p, dc.dop); chips(z.zurueck); say(`Mitgenommen: +${fmt(p)}${z.txt}`, "win"); dc.pot = 0; dc.stufe = 0; rDc(); };
     } else {
-      document.querySelectorAll("[data-d]").forEach((b) => b.addEventListener("click", () => { const i = +b.dataset.d; dc.sel = dc.sel.includes(i) ? dc.sel.filter((x) => x !== i) : [...dc.sel, i]; dc.hit = null; say(""); rDc(); }));
+      document.querySelectorAll("[data-d]").forEach((b) => b.addEventListener("click", () => { const i = +b.dataset.d; const gruppe = (x) => x < 2; dc.sel = dc.sel.includes(i) ? dc.sel.filter((x) => x !== i) : [...dc.sel.filter((x) => gruppe(x) !== gruppe(i)), i];   /* höchstens unter ODER über 7, und höchstens ein Zahlenfeld */ dc.hit = null; say(""); rDc(); }));
       wireSetz(() => Math.floor(S.chips / Math.max(1, dc.sel.length)));
       if ($("dcNochmal")) $("dcNochmal").onclick = () => { dc.nochmal = !dc.nochmal; rDc(); };
       $("dcGo").onclick = () => {
