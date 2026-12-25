@@ -437,7 +437,9 @@ const Badges = (() => {
       if (all.length && all.every((g) => log.tot.spill.includes(g))) unlock("sauerei");
     },
     /* sichtbare Abzeichen: Abzeichen kommender Abende erst ab Beginn des Abends zeigen */
-    list() { const now = new Date(); return BADGE_LIST.filter((b) => have[b.id] || (!EVENTS.some((e) => e.abzeichen === b.id && now < e.startDate) && !(BADGE_AB[b.id] && now < BADGE_AB[b.id]))); },
+    list() { const now = new Date(); /* vergangene Abende: nicht geholte Abzeichen ausblenden */
+      const weg = (b) => b.id === "eiskalt" || EVENTS.some((e) => e.abzeichen === b.id && isPast(e, now));
+      return BADGE_LIST.filter((b) => have[b.id] || (!weg(b) && !EVENTS.some((e) => e.abzeichen === b.id && now < e.startDate) && !(BADGE_AB[b.id] && now < BADGE_AB[b.id]))); },
     /* Musikwünsche: Feuer verteilt, eigener Wunsch auf Platz 1, eigene Richtung vorn */
     musik(d, u, mineKs) {
       const all = Object.values(d.w || {});

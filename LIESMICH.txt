@@ -617,3 +617,6 @@ Version 286
 
 Version 287
 - Neue Abzeichen neu gezeichnet, im Stil der vorhandenen.
+
+Version 288
+- Abzeichen ragen weniger über den Chip; verpasste Abzeichen vergangener Abende sind ausgeblendet.
