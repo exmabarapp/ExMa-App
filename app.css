@@ -3977,3 +3977,13 @@ button:not(:disabled):active, a.tile:active, a.mtile:active, a.adv-tile:active, 
 }
 @keyframes mzAus { 0% { opacity: 0; } 8%, 85% { opacity: 1; } 100% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .cs-muenze, .cs-muenze .mz, .casino-page .cs-pwr { animation: none; } .mz-funken { display: none; } }
+
+/* v277: Rad und Personal flüssiger */
+#csRad { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(5,8,14,.9); }
+#csRad > * { grid-area: 1 / 1; }
+.cs-radfeld.weg { animation: radWeg .3s ease-in forwards; pointer-events: none; }
+@keyframes radWeg { to { opacity: 0; transform: scale(.86); } }
+#csRad .cs-info { animation: radKarte .42s cubic-bezier(.2,.9,.25,1.15) both; }
+@keyframes radKarte { from { opacity: 0; transform: translateY(18px) scale(.82); } }
+.cs-saal .sl-lauf, .cs-saal .sl-dreh, .cs-saal .sl-fuss, .cs-saal .sl-koerper, .cs-saal .sl-tab { will-change: transform; backface-visibility: hidden; }
+@media (prefers-reduced-motion: reduce) { .cs-radfeld.weg, #csRad .cs-info { animation-duration: .01s; } }

@@ -584,3 +584,6 @@ Version 275
 
 Version 276
 - Power-ups als runde Knöpfe, Lupe beim Spion, Münz-Animation, Tipp beim Extra-Tausch.
+
+Version 277
+- Glücksrad und Personal flüssiger, Erklärung direkt nach dem Dreh, Kachel heißt Lucky Dice.

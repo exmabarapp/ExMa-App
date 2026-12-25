@@ -491,7 +491,7 @@ const Casino = (() => {
   }
   /* Saalplan: fünf Tische im Raum */
   const SAAL = [["bj", 92, 74, "Blackjack"], ["pk", 250, 60, "Poker"], ["rl", 90, 212, "Roulette"],
-                ["kf", 252, 196, "Diamanten"], ["dc", 172, 324, "LUCK↑7↓"]];
+                ["kf", 252, 196, "Diamanten"], ["dc", 172, 324, "Lucky Dice"]];
   function saal() {
     return `<div class="cs-saal">
       <span class="teppich"></span>
@@ -617,7 +617,7 @@ const Casino = (() => {
     const extras = Object.keys(EX).filter(hat).map((k) => EX[k]);
     const T = [["bj", "Blackjack", "Bank zieht bis 16", "3:2"], ["pk", "Bilderpoker", "Schlag den Croupier", "bis ×5"],
       ["rl", "Roulette", "Chips auf Zahlen &amp; Felder", "bis ×39"], ["kf", "Diamantenfeld", "Diamanten finden, 1–5 Bomben", "bis ×100"],
-      ["dc", "LUCK↑7↓ DICE", "Drüber, drunter, Leiter", "bis ×4"]];
+      ["dc", "Lucky Dice", "Drüber, drunter, Leiter", "bis ×4"]];
     const ende = vorbei() ? endeKarte(r, me) : "";
     ladeRang();
     /* Neu im Casino: Fenster mit Name und Matrikel (Felder im Stil der Adventskalender-Anmeldung) */
@@ -715,7 +715,7 @@ const Casino = (() => {
   const RAD = ["100", "rettung", "150", "dop", "250", "blind", "100", "tausch", "150", "wurf", "1000", "spion"];
   const CHANCEN = { 100: 60, 150: 40, 250: 20, 1000: 4, rettung: 18, dop: 18, blind: 10, tausch: 10, wurf: 10, spion: 10 };
   const DAUER = [[30, 8], [60, 4], [90, 2], [120, 2], [150, 1], [300, 1]];          /* Doppelt: Sekunden, Gewicht (zusammen 18) */
-  const DREH_MS = 3800;
+  const DREH_MS = 4600;
   let radOffen = false, radDreht = false, radPause = 0;
   const rad = () => S.rad || (S.rad = {});
   const hat = (k) => (k === "rettung" ? rad().rettung === tag() : (rad()[k] || 0) > now().getTime());
@@ -821,8 +821,8 @@ const Casino = (() => {
     const scheibe = $("csScheibe"), knopf = $("radLos"), ruhig = matchMedia("(prefers-reduced-motion: reduce)").matches;
     knopf.disabled = true;
     scheibe.dataset.feld = i; scheibe.dataset.preis = k;
-    scheibe.style.transition = `transform ${ruhig ? 0 : DREH_MS - 200}ms cubic-bezier(.16,.8,.22,1)`;
-    scheibe.style.transform = `rotate(${360 * 6 - (i * 30 + 15) + rnd(17) - 8}deg)`;
+    scheibe.style.transition = `transform ${ruhig ? 0 : DREH_MS - 200}ms cubic-bezier(.3,.06,.12,1)`;
+    scheibe.style.transform = `rotate(${360 * 4 - (i * 30 + 15) + rnd(17) - 8}deg)`;
     setTimeout(() => {
       radDreht = busy = false;
       if (!$("radText")) return;
@@ -834,10 +834,11 @@ const Casino = (() => {
         knopf.disabled = true;
         setTimeout(() => {
           if (!feld.isConnected || !radOffen) return;
-          feld.hidden = true;
+          feld.classList.add("weg");
           $("csRad").insertAdjacentHTML("beforeend", `<div class="cs-info cs-anm" role="dialog" aria-label="Extra erhalten">${info(k, sek)}</div>`);
           $("radOk").onclick = radZu;
-        }, 900);
+          setTimeout(() => { feld.hidden = true; }, 320);
+        }, 120);
       }
     }, ruhig ? 300 : DREH_MS);
   }

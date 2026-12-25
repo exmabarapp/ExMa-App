@@ -51,7 +51,7 @@
     const xm = x0 + (x1 - x0) * .55, xn = x0 + (x1 - x0) * .3;
     const teile = [["geh", 3.2, x0, xm], ["serv", 2.4, -90], ["geh", 2.6, xm, x1], ["dreh", .9, 0, 180], ["geh", 3, x1, xn], ["serv", 2.4, 90], ["geh", 2, xn, x0], ["dreh", .9, 180, 360]];
     const gesamt = teile.reduce((a, t) => a + t[1], 0), weich = (t) => t * t * t * (t * (t * 6 - 15) + 10);
-    const N = 420, lauf = [], dreh = [], f1 = [], f2 = [], koerper = [], tab = [];
+    const N = 900, lauf = [], dreh = [], f1 = [], f2 = [], koerper = [], tab = [];
     let x = x0, w = 0, weg = 0, vor = x0;
     for (let k = 0; k <= N; k++) {
       let t = k / N * gesamt, i = 0; while (i < teile.length - 1 && t > teile[i][1]) t -= teile[i++][1];
@@ -65,7 +65,7 @@
         neig = aus * .006;
       }
       const v = Math.abs(x - vor); vor = x; weg += v;
-      const tempo = Math.min(1, v / .7), schritt = Math.sin(weg / 8) * 9 * tempo;
+      const tempo = Math.min(1, v / .33), schritt = Math.sin(weg / 12) * 7 * tempo;
       lauf.push({ transform: `translate3d(${x.toFixed(1)}px,${y}px,0)` });
       dreh.push({ transform: `rotate(${w.toFixed(1)}deg)` });
       f1.push({ transform: `translate(${schritt.toFixed(1)}px,-7px)` });
@@ -76,7 +76,7 @@
     const alle = [[el, lauf], [el.firstElementChild, dreh], [el.querySelectorAll(".sl-fuss")[0], f1], [el.querySelectorAll(".sl-fuss")[1], f2], [el.querySelector(".sl-koerper"), koerper], [el.querySelector(".sl-tab"), tab]];
     for (const [e, frames] of alle) {
       if (REDUCE) e.style.transform = frames[Math.round(N * .1)].transform;
-      else e.animate(frames, { duration: gesamt * dauer * 1000, iterations: Infinity, delay: -start * 1000 });
+      else e.animate(frames, { duration: gesamt * dauer * 1300, iterations: Infinity, delay: -start * 1300 });
     }
   }
 
