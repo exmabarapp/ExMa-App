@@ -596,3 +596,6 @@ Version 279
 
 Version 280
 - Plinko: 16 Reihen, ~101 % Rückfluss.
+
+Version 281
+- Plinko: drei langsame Kugeln am Ende.

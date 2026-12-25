@@ -1664,7 +1664,7 @@ const Casino = (() => {
     el.textContent = !bet ? "Antippen: 1 Ball · Halten: Regen" : `${plLauf ? "noch " : "max. "}${n} ${n === 1 ? "Ball" : "Bälle"}`;
   }
 
-  /* Antippen: ein Ball. Halten: schneller Regen, beim Loslassen kommt noch ein langsamer letzter Ball. */
+  /* Antippen: ein Ball. Halten: schneller Regen, beim Loslassen kommen noch drei langsame Kugeln. */
   function plDruck() {
     const P = plPos();
     if (!bet) { say("Erst Chips setzen.", "lose"); rDc(); return false; }
@@ -1682,7 +1682,7 @@ const Casino = (() => {
       L.raf = requestAnimationFrame((t) => plTakt(L, t));
     }
     if (L.halten) return false;
-    L.halten = true; L.druck = 1; L.naechster = performance.now() + 320;
+    L.halten = true; L.schluss = 0; L.druck = 1; L.naechster = performance.now() + 320;
     plBall(L, performance.now(), false);
     window.addEventListener("pointerup", plLos); window.addEventListener("pointercancel", plLos); window.addEventListener("blur", plLos);
     return true;
@@ -1692,18 +1692,19 @@ const Casino = (() => {
     plLosgelassen();
     const L = plLauf; if (!L || !L.halten) return;
     L.halten = false;
-    if (L.druck > 1 && S.chips - L.offen >= L.bet) plBall(L, performance.now(), true);
+    if (L.druck > 1) { L.schluss = 3; L.naechster = performance.now(); }
   }
   function plTakt(L, t) {
     if (plLauf !== L) return;
     if (!document.getElementById("plK")) return plEnde();
     if (L.halten && t >= L.naechster) {
-      const rest = Math.floor((S.chips - L.offen) / L.bet), letzter = L.druck >= PL_SERIE - 1 || rest <= 1;
-      if (rest < 1) { L.halten = false; plLosgelassen(); }
-      else {
-        L.druck++; L.naechster = t + 90; plBall(L, t, letzter);
-        if (letzter) { L.halten = false; plLosgelassen(); }
-      }
+      const rest = Math.floor((S.chips - L.offen) / L.bet);
+      if (L.druck >= PL_SERIE - 3 || rest <= 3) { L.halten = false; plLosgelassen(); L.schluss = 3; }   /* die letzten drei kommen langsam */
+      else { L.druck++; L.naechster = t + 90; plBall(L, t, false); }
+    }
+    if (L.schluss && t >= L.naechster) {
+      if (S.chips - L.offen < L.bet || L.druck >= PL_SERIE) L.schluss = 0;
+      else { L.schluss--; L.druck++; L.naechster = t + 450; plBall(L, t, true); }
     }
     for (let i = L.baelle.length - 1; i >= 0; i--) {
       const b = L.baelle[i]; let z = t - b.t0, s = 0;
@@ -1719,7 +1720,7 @@ const Casino = (() => {
       b.el.setAttribute("cx", a[0] + (e[0] - a[0]) * u);
       b.el.setAttribute("cy", a[1] + (e[1] - a[1]) * u * u - Math.sin(Math.PI * u) * 5);
     }
-    if (!L.halten && !L.baelle.length) return plEnde();
+    if (!L.halten && !L.schluss && !L.baelle.length) return plEnde();
     L.raf = requestAnimationFrame((x) => plTakt(L, x));
   }
 
