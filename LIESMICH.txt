@@ -614,3 +614,6 @@ Version 285
 
 Version 286
 - Neue Abzeichen für Silvester, Neujahr und Casino (Casino-Abzeichen geben keine Chips).
+
+Version 287
+- Neue Abzeichen neu gezeichnet, im Stil der vorhandenen.
