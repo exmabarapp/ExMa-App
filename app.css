@@ -3902,3 +3902,10 @@ button:not(:disabled):active, a.tile:active, a.mtile:active, a.adv-tile:active, 
 .tabbar.pg > a, .tabbar.pg > .tb-side a, .pg > button { position: relative; z-index: 1; }
 .tabbar.pg a.on:not(.tb-fab) { box-shadow: none; }
 @media (prefers-reduced-motion: reduce) { .cs-toast { animation: none; } }
+
+/* v272: Rangliste flüssiger – kein Weichzeichner, Hintergrund pausiert, Inhalt erst nach der Welle */
+.casino-page .cs-rangfeld .cs-glass { -webkit-backdrop-filter: none; backdrop-filter: none; }
+.casino-page:has(.cs-rangfeld.auf) :is(.cs-bgw, .cs-bgw *, .cs-luft *, .cs-wrap > :not(.cs-rangfeld):not(.cs-welle) *) { animation-play-state: paused !important; }
+.cs-rangfeld.auf .rg-in > * { transition-delay: .5s; }
+.cs-rangfeld.auf .rg-in > :nth-child(2) { transition-delay: .55s; } .cs-rangfeld.auf .rg-in > :nth-child(3) { transition-delay: .6s; } .cs-rangfeld.auf .rg-in > :nth-child(4) { transition-delay: .65s; }
+@media (prefers-reduced-motion: reduce) { .cs-rangfeld.auf .rg-in > * { transition-delay: 0s !important; } }

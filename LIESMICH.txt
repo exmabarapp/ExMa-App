@@ -569,3 +569,6 @@ Version 270
 
 Version 271
 - Blackjack: Hinweis ohne Einsatz.
+
+Version 272
+- Ranglisten-Animation entlastet.

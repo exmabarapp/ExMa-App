@@ -564,8 +564,8 @@ const Casino = (() => {
   function welleForm(u, x, y) {
     const R = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) + 60;
     const r = R * u, amp = 24 * Math.sin(Math.PI * Math.min(1, u)), punkte = [];
-    for (let i = 0; i <= 220; i++) {
-      const w = i / 220 * 2 * Math.PI, rr = Math.max(0, r + amp * Math.sin(w * 12 + u * 14));
+    for (let i = 0; i <= 84; i++) {
+      const w = i / 84 * 2 * Math.PI, rr = Math.max(0, r + amp * Math.sin(w * 12 + u * 14));
       punkte.push(`${(x + rr * Math.cos(w)).toFixed(1)}px ${(y + rr * Math.sin(w)).toFixed(1)}px`);
     }
     return `polygon(${punkte.join(",")})`;
