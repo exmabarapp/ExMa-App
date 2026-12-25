@@ -25,7 +25,7 @@ const stufeFmt = (g, n) => { const d = BADGE_STUFEN[g]; return d.km ? `${(Math.f
 /* Abzeichen, die erst ab einem Zeitpunkt in der Liste auftauchen (vorher geheim) */
 const BADGE_AB = { regenbogen: new Date(2026, 11, 24, 8, 0),   /* Heiligabend: ab Öffnung des 24. Türchens */
   bleigiesser: new Date(2026, 11, 27), prosit: new Date(2026, 11, 27),
-  ...Object.fromEntries(["rad", "blackjack", "vollhaus", "schatz", "volltreffer", "high-1", "high-2", "high-3", "high-4"].map((id) => [id, new Date(2027, 0, 4, 20, 0)])) };
+  ...Object.fromEntries(["rad", "blackjack", "vollhaus", "schatz", "volltreffer", "nullnummer", "high-1", "high-2", "high-3", "high-4"].map((id) => [id, new Date(2027, 0, 4, 20, 0)])) };
 const BADGE_LIST = [
   /* Gold – thematisch sortiert */
   {"id": "eiskalt", "name": "Eiskalt", "desc": "Bei der Vodka Night dabei.", "tier": 0, "cat": "Gold"},
@@ -90,6 +90,7 @@ const BADGE_LIST = [
   {"id": "vollhaus", "name": "Volles Haus", "desc": "Full House oder besser im Bilderpoker.", "tier": 3, "cat": "Casino", "einmal": true},
   {"id": "schatz", "name": "Schatzsucher", "desc": "Mindestens ×10 im Diamantenfeld mitgenommen.", "tier": 3, "cat": "Casino", "einmal": true},
   {"id": "volltreffer", "name": "Volltreffer", "desc": "Eine Kugel ins ×16-Fach beim Plinko.", "tier": 4, "cat": "Casino", "einmal": true},
+  {"id": "nullnummer", "name": "Grüne Null", "desc": "Beim Roulette auf die 0 gesetzt und getroffen.", "tier": 4, "cat": "Casino", "einmal": true},
   "@high",
   /* Geheim – thematisch sortiert */
   {"id": "abgang", "name": "Polnischer Abgang", "desc": "Das geheime Spiel gefunden.", "tier": 2, "cat": "Geheim"},

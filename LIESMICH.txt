@@ -620,3 +620,6 @@ Version 287
 
 Version 288
 - Abzeichen ragen weniger über den Chip; verpasste Abzeichen vergangener Abende sind ausgeblendet.
+
+Version 289
+- Schatzsucher: Bombe in der Mitte, grüne Diamanten. Neues Roulette-Abzeichen „Grüne Null“.

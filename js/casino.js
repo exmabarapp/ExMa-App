@@ -1536,6 +1536,7 @@ const Casino = (() => {
         rl.rot = bis; busy = false; rl.last = z; rl.recent = [z, ...rl.recent].slice(0, 8);
         const { zurueck, gew } = rlZahlt(bets, z);
         rl.gew = gew;
+        if (z === 0 && bets.z0) abz("nullnummer", 900);
         const netto = zurueck - einsatz, farbe = rlName(z), a = abrechnen(einsatz, zurueck, dop);
         if (a.zurueck) chips(a.zurueck);
         say(netto > 0 ? `${z} · ${farbe} – gewonnen! +${fmt(netto)}` : netto === 0 ? `${z} · ${farbe} – Einsatz zurück.` : zurueck ? `${z} · ${farbe} – ${fmt(zurueck)} zurück (−${fmt(-netto)})` : `${z} · ${farbe} – leider nicht.`, netto > 0 ? "win" : netto < 0 ? "lose" : "");
