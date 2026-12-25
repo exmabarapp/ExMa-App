@@ -85,8 +85,6 @@ const Casino = (() => {
      Vor dem Start (4.1.) landet alles in „casinoTest“, damit Testläufe nicht in der echten Liste stehen.
      Ab dem Start spielt das Clubteam (Team-Login) außer Konkurrenz und wird nicht eingetragen. */
   const START = new Date("2027-01-04T20:00:00+01:00");
-  /* Deckel für die Würfel-Leiter */
-  const MAXPOT = 10000;
   /* Bonus-Regel: fair = Auszahlung ohne Bonus, plus = Gewinn ohne Bonus der Treffer. Wer (fast) nicht verlieren kann, bekommt keinen Bonus.
      Bei einem einzelnen Feld bleibt die Quote genau wie vorher. */
   const mitBonus = (fair, plus, bonus, einsatz) => Math.floor(fair + bonus * (plus > 0 ? Math.max(0, Math.min(1, (fair - einsatz) / plus)) : 0) + 1e-6);
@@ -262,7 +260,7 @@ const Casino = (() => {
     $("backBtn").addEventListener("click", () => { if (radOffen) return radZu(); if (rangOffen) return rangZu(); if (view !== "lobby" && !busy) { view = "lobby"; tip = ""; render(); } else if (!busy) closeDetail(); });
   }
   /* Alles auf einen Bildschirm: quer auf flachen Handys zwei Spalten, sonst bei Bedarf das Ganze kleiner zoomen */
-  const LINKS = { lobby: ".cs-hero,.cs-fuss", bj: ".bj-tisch", pk: ".pk-buehne,.cs-val,.pk-hand,.cs-msg", rl: ".rl-top,.cs-msg,.rl-chips,.cs-row", kf: ".cs-glass:first-of-type", dc: ".cs-dice,.cs-val,.cs-msg" };
+  const LINKS = { lobby: ".cs-hero,.cs-fuss", bj: ".bj-tisch", pk: ".pk-buehne,.cs-val,.pk-hand,.cs-msg", rl: ".rl-top,.cs-msg,.rl-chips,.cs-row", kf: ".cs-glass:first-of-type", dc: ".pl-kasten,.cs-msg" };
   const quer = () => innerWidth > innerHeight && innerHeight <= 560;
   function fit() {
     const d = $("detail"), w = d.querySelector(".cs-wrap"); if (!w) return;
@@ -438,14 +436,10 @@ const Casino = (() => {
       }
       return aSvg(g);
     },
-    /* LUCK7 DICE: zwei Würfel und das Zeichen für drüber und drunter */
-    /* LUCK7 DICE: eine große Sieben, dahinter rollen die Würfel */
-    dc: () => aSvg(`
-      <path d="M12 76 Q24 34 58 26" fill="none" stroke="${aCR}" stroke-width="2" stroke-dasharray="4 6" opacity=".45"/>
-      <path d="M108 84 Q102 44 70 30" fill="none" stroke="${aCR}" stroke-width="2" stroke-dasharray="4 6" opacity=".3"/>
-      ${aWuerfel(32, 42, -24, 4, 34)}${aWuerfel(90, 56, 18, 5, 32)}
-      <text x="60" y="99" text-anchor="middle" font-family="Dela Gothic One" font-size="78" fill="${aGD}"
-        stroke="${aOL}" stroke-width="3.2" paint-order="stroke" stroke-linejoin="round">7</text>`),
+    /* Plinko: Nadelpyramide, Kugel und Fächer */
+    dc: () => aSvg(`${[0, 1, 2, 3, 4].map((r) => Array.from({ length: r + 3 }, (_, j) => `<circle cx="${60 + (j - (r + 2) / 2) * 15}" cy="${22 + r * 14}" r="3.4" fill="${aCR}"/>`).join("")).join("")}
+      <circle cx="67" cy="41" r="8" fill="${aGD}" stroke="${aOL}" stroke-width="2"/>
+      ${["#e0103c", "#fb7322", "#ffc400", "#fb7322", "#e0103c"].map((f, k) => `<rect x="${13 + k * 19}" y="90" width="17" height="18" rx="4" fill="${f}" stroke="${aOL}" stroke-width="1.6"/>`).join("")}`),
     /* Rangliste: Pokal über dem Treppchen */
     rang: () => aSvg(`
       <g transform="translate(60 38)">
@@ -491,7 +485,7 @@ const Casino = (() => {
   }
   /* Saalplan: fünf Tische im Raum */
   const SAAL = [["bj", 92, 74, "Blackjack"], ["pk", 250, 60, "Poker"], ["rl", 90, 212, "Roulette"],
-                ["kf", 252, 196, "Diamanten"], ["dc", 172, 324, "Lucky Dice"]];
+                ["kf", 252, 196, "Diamanten"], ["dc", 172, 324, "Plinko"]];
   function saal() {
     return `<div class="cs-saal">
       <span class="teppich"></span>
@@ -607,7 +601,7 @@ const Casino = (() => {
   }
 
   /* Nur Team: alle Extras zum Ausprobieren */
-  const TEST_EX = { rettung: "Rettungsring", dop: "Doppelt (5 Min)", blind: "Blindgänger", tausch: "Extra-Tausch", wurf: "Zweiter Wurf", spion: "Spion" };
+  const TEST_EX = { rettung: "Rettungsring", dop: "Doppelt (5 Min)", blind: "Blindgänger", tausch: "Extra-Tausch", wurf: "3 Balken", spion: "Spion" };
   let teamAuf = false;
   function lobby() {
     const r = rangliste(), me = r.findIndex((x) => x.me), zeig = r.slice(0, 5);
@@ -617,7 +611,7 @@ const Casino = (() => {
     const extras = Object.keys(EX).filter(hat).map((k) => EX[k]);
     const T = [["bj", "Blackjack", "Bank zieht bis 16", "3:2"], ["pk", "Bilderpoker", "Schlag den Croupier", "bis ×5"],
       ["rl", "Roulette", "Chips auf Zahlen &amp; Felder", "bis ×39"], ["kf", "Diamantenfeld", "Diamanten finden, 1–5 Bomben", "bis ×100"],
-      ["dc", "Lucky Dice", "Drüber, drunter, Leiter", "bis ×4"]];
+      ["dc", "Plinko", "Kugeln durch die Nadeln", "bis ×16"]];
     const ende = vorbei() ? endeKarte(r, me) : "";
     ladeRang();
     /* Neu im Casino: Fenster mit Name und Matrikel (Felder im Stil der Adventskalender-Anmeldung) */
@@ -655,8 +649,8 @@ const Casino = (() => {
         <button type="button" class="adv-btn" id="csTeamZu">Schließen</button></div></div>` : ""}
       <div class="cs-pop" id="csRegeln" hidden><div class="cs-glass cs-anm adv-form"><b>So läuft’s</b>
         <p class="cs-dim">Start: Abzeichen zählen grün 10, blau 25, rot 50, lila 100, gold 250 – mindestens 100 Chips. Neue Abzeichen bringen ihren Wert dazu. Wer unter 100 fällt, bekommt am nächsten Tag wieder 100.</p>
-        <p class="cs-dim">Du kannst alles setzen. Beim Roulette musst du aber verlieren können, und den Bonus auf die Quote gibt es nur mit echtem Risiko: Wer fast alle Felder abdeckt, bekommt ihn nicht. Wer alle fünf Würfel-Felder setzt, bekommt höchstens den Einsatz zurück. Die Würfel-Leiter endet bei ${fmt(MAXPOT)}, mehr als 1.000.000 Chips gehen nicht.</p>
-        <p class="cs-dim">Glücksrad, ein Dreh pro Tag: 100 (30 %), 150 (20 %), 250 (10 %), 1.000 (2 %), Rettungsring (9 %), Doppelt (9 %), Blindgänger, Extra-Tausch, Zweiter Wurf, Spion (je 5 %).</p>
+        <p class="cs-dim">Du kannst alles setzen. Beim Roulette musst du aber verlieren können, und den Bonus auf die Quote gibt es nur mit echtem Risiko: Wer fast alle Felder abdeckt, bekommt ihn nicht.</p>
+        <p class="cs-dim">Glücksrad, ein Dreh pro Tag: 100 (30 %), 150 (20 %), 250 (10 %), 1.000 (2 %), Rettungsring (9 %), Doppelt (9 %), Blindgänger, Extra-Tausch, 3 Balken, Spion (je 5 %).</p>
         <p class="cs-dim">Doppelt: Gewinne zählen 30 Sekunden bis 5 Minuten doppelt, höchstens +1.000 je Runde. Rettungsring: fällst du heute auf 0, bekommst du den Einsatz zurück, höchstens 1.000. Die Spiel-Extras halten 24 Stunden und gehen bis 2.500 Einsatz.</p>
         <p class="cs-dim">Bei Gleichstand liegt vorn, wer den Stand zuerst hatte. Das Clubteam spielt außer Konkurrenz.</p>
         <button type="button" class="adv-btn" id="csRegelZu">Alles klar</button></div></div>
@@ -677,7 +671,7 @@ const Casino = (() => {
         const g = b.dataset.gib, gib = (k) => { rad()[k] = k === "rettung" ? tag() : now().getTime() + (k === "dop" ? 3e5 : 864e5); };
         if (g === "chips") { chips(1000); toast("+1.000 Chips"); }
         else if (g === "rad") { delete rad().letzt; teamAuf = false; }
-        else if (g === "weg") Object.keys(TEST_EX).forEach((k) => delete rad()[k]);
+        else if (g === "weg") { Object.keys(TEST_EX).forEach((k) => delete rad()[k]); S.pl = null; }
         else if (g === "alle") Object.keys(TEST_EX).forEach(gib);
         else if (hat(g)) delete rad()[g]; else gib(g);
         save(); render();
@@ -710,7 +704,7 @@ const Casino = (() => {
 
   /* ---------- Glücksrad: ein Dreh pro Tag ---------- */
   const EXTRA_MAX = 2500, BONUS_MAX = 1000;
-  const EX = { rettung: "Rettungsring", blind: "Blindgänger", tausch: "Extra-Tausch", wurf: "Zweiter Wurf", spion: "Spion" };
+  const EX = { rettung: "Rettungsring", blind: "Blindgänger", tausch: "Extra-Tausch", wurf: "3 Balken", spion: "Spion" };
   /* Die 12 Felder auf dem Rad (alle gleich groß) und die Chancen dahinter in halben Prozent (zusammen 200) */
   const RAD = ["100", "rettung", "150", "dop", "250", "blind", "100", "tausch", "150", "wurf", "1000", "spion"];
   const CHANCEN = { 100: 60, 150: 40, 250: 20, 1000: 4, rettung: 18, dop: 18, blind: 10, tausch: 10, wurf: 10, spion: 10 };
@@ -744,14 +738,13 @@ const Casino = (() => {
     blind: `<ellipse cx="-1" cy="13" rx="9" ry="1.6" fill="#000" opacity=".35"/><circle cx="-1.5" cy="3" r="9.8" fill="#14171c" stroke="#9aa5b1" stroke-width=".9"/><path d="M-8.5 1 A7.5 7.5 0 0 1 -3.5 -4.5" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity=".55"/><rect x="-5.5" y="-9.8" width="8" height="4.4" rx="1" fill="#566270" stroke="#c6cfd8" stroke-width=".7"/><path d="M-1.5 -9.8 Q-1 -14 4 -13 Q8.5 -12 8 -8" fill="none" stroke="#d8a44a" stroke-width="1.5" stroke-linecap="round"/><circle cx="8" cy="-7.6" r="1.1" fill="#3a2a14"/><g fill="#dfe6ee"><circle cx="10.5" cy="-3.5" r="2.2" opacity=".9"/><circle cx="12.5" cy="-7" r="1.7" opacity=".7"/><circle cx="11" cy="-10.8" r="1.2" opacity=".5"/></g><path d="M-5 0 l7 7 M2 0 l-7 7" stroke="#7dffb0" stroke-width="2.2" stroke-linecap="round"/>`,
     /* Zwei Karten mit Tauschpfeilen */
     tausch: `<g transform="rotate(-16 -4 0)"><rect x="-11" y="-8.5" width="11" height="16" rx="1.8" fill="#fbf1d4" stroke="#7a5210" stroke-width=".6"/><text x="-5.5" y="0" text-anchor="middle" dominant-baseline="central" font-size="9" fill="#14171c">♠</text></g><g transform="rotate(13 4 1)"><rect x="-1" y="-7" width="11" height="16" rx="1.8" fill="#fff" stroke="#7a5210" stroke-width=".6"/><text x="4.5" y="1.5" text-anchor="middle" dominant-baseline="central" font-size="9" fill="#d01c3a">♥</text></g><g fill="none" stroke="#ffd98a" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M-8 -10 Q0 -15.5 8 -10.5 M8.5 -14 L8 -10.3 L4.5 -10.6"/><path d="M8 11.5 Q0 15.5 -8 10.5 M-8.5 14 L-8 10.3 L-4.5 10.6"/></g>`,
-    /* Zwei Würfel */
-    wurf: `<g transform="translate(-4 -3) rotate(-14)"><rect x="-7" y="-7" width="14" height="14" rx="3" fill="#fff8e6" stroke="#6b2c05" stroke-width=".7"/><g fill="#b8520f"><circle cx="-3.4" cy="-3.4" r="1.6"/><circle r="1.6"/><circle cx="3.4" cy="3.4" r="1.6"/></g></g><g transform="translate(5.5 5) rotate(17)"><rect x="-6.5" y="-6.5" width="13" height="13" rx="2.8" fill="#ffd98a" stroke="#6b2c05" stroke-width=".7"/><g fill="#5a2302"><circle cx="-3" cy="-3" r="1.4"/><circle cx="3" cy="-3" r="1.4"/><circle cx="-3" cy="3" r="1.4"/><circle cx="3" cy="3" r="1.4"/></g></g><g stroke="#fff1c2" stroke-width="1.3" stroke-linecap="round"><path d="M7 -12 l2.5 -2 M10 -7.5 l3 -.8 M-12 9 l-2 1.8"/></g>`,
-    /* Lupe, die eine verdeckte Karte zeigt */
+    /* Drei Balken */
+    wurf: `<g stroke="#fff8e6" stroke-width="3.4" stroke-linecap="round"><path d="M-9-5L3-10M-4 3L8-2M-9 10L3 5"/></g>`,
     spion: `<g transform="rotate(-12)"><rect x="-10" y="-12" width="14" height="20" rx="2" fill="#8d1a2c" stroke="#fff1c2" stroke-width=".9"/><path d="M-3 -7 l4 5 -4 5 -4 -5Z" fill="none" stroke="#f3d488" stroke-width=".9"/></g><path d="M7 7 L13 13" stroke="#7a5210" stroke-width="5" stroke-linecap="round"/><path d="M7.5 7.5 L12.8 12.8" stroke="#e3ae45" stroke-width="2.6" stroke-linecap="round"/><circle cx="2" cy="2" r="8.2" fill="#cfe9fb" stroke="#e3ae45" stroke-width="2.2"/><circle cx="2" cy="2" r="9.5" fill="none" stroke="#7a5210" stroke-width=".5"/><text x="2" y="2.6" text-anchor="middle" dominant-baseline="central" font-family="Arial Black, sans-serif" font-size="9.5" fill="#1f2430">A♠</text><path d="M-3.5 0 A6 6 0 0 1 0 -3.6" fill="none" stroke="#fff" stroke-width="1.3" stroke-linecap="round"/>`
   })[k];
   /* Medaillon: Zeichen im Goldring mit Lämpchen (Radfeld und Erklärfenster) */
   const medaillon = (k) => `<circle r="16.8" fill="#b8964f"/><circle r="15.4" fill="${EXF[k]}"/><g transform="scale(.9)">${zeichen(k)}</g>`;
-  const NAME = { rettung: "RETTUNG", dop: "DOPPELT", blind: "BLINDGÄNGER", tausch: "TAUSCH", wurf: "2. WURF", spion: "SPION" };
+  const NAME = { rettung: "RETTUNG", dop: "DOPPELT", blind: "BLINDGÄNGER", tausch: "TAUSCH", wurf: "BALKEN", spion: "SPION" };
   let radNr = 0;
   function radBild() {
     const u = `rad${++radNr}`;                       /* eigene IDs, weil das Rad zweimal im Dokument steht */
@@ -788,7 +781,7 @@ const Casino = (() => {
       dop: `Deine Gewinne zählen ${dauerText(sek)} lang doppelt, höchstens +1.000 je Runde. Die Uhr läuft, sobald du auf „Verstanden“ drückst.`,
       blind: "Diamantenfeld: Triffst du eine Bombe, geht sie hoch, aber du bekommst deinen Einsatz zurück. Das passiert automatisch.",
       tausch: "Bilderpoker: Du darfst einmal zusätzlich Karten tauschen.",
-      wurf: "Würfel: Schalte „Zweiter Wurf“ ein. Triffst du gar nichts, wird noch einmal gewürfelt.",
+      wurf: "Plinko: Zieh bis zu 3 Balken zwischen die Nadeln. Sie lenken 10 Bälle, höchstens 250 je Ball.",
       spion: "Blackjack: Du darfst dir die verdeckte Karte der Bank ansehen."
     }[k];
     const klein = k === "rettung" || k === "dop" ? "" : `<small>Einmal nutzbar · 24 Stunden haltbar · bis ${fmt(EXTRA_MAX)} Einsatz</small>`;
@@ -911,12 +904,12 @@ const Casino = (() => {
   /* Blackjack (klassisch): Bank zieht bis 16, steht ab 17. Blackjack zahlt 3:2, Teilen (einmal) und Doppeln (auch nach dem Teilen), Doppeln mit den ersten zwei Karten.
      Spielregeln unverändert – neu ist nur der Tisch: Filz mit roten und blauen Linien, Goldkante, eingezeichnete Felder
      für Karten und Einsatz. Karten fliegen aus dem Schlitten und werden sichtbar aufgedeckt, die Bank deckt Karte für Karte auf. */
-  let bj = null, pk = null, rl = null, kf = null, dc = null;
+  let bj = null, pk = null, rl = null, kf = null;
   let bjPlan = null, bjTimer = 0;      /* Zeitplan der laufenden Animation: welche Karten neu sind und wann (ms) */
   const BJ_T = 430;                    /* Abstand zwischen zwei Karten */
   /* Nach dem Geben/Tauschen zum Tisch hochscrollen, damit man die Karten fliegen sieht (der Knopf liegt weiter unten) */
   const nachOben = () => { const d = $("detail"); if (d && d.scrollTop > 0) d.scrollTo({ top: 0, behavior: "smooth" }); };
-  function reset() { rlBlaseWeg(); clearTimeout(bjTimer); bjPlan = null; busy = false; bj = null; pk = null; rl = { bets: {}, hist: [], wert: 10, last: null, rot: 0, recent: [], gew: null }; kf = null; dc = { sel: [], w: [3, 4], pot: 0, stufe: 0 }; }
+  function reset() { plEnde(true); plEdit = false; rlBlaseWeg(); clearTimeout(bjTimer); bjPlan = null; busy = false; bj = null; pk = null; rl = { bets: {}, hist: [], wert: 10, last: null, rot: 0, recent: [], gew: null }; kf = null; }
   const bjCard = () => ({ r: rnd(13), s: rnd(4) });
   function bjVal(h) { let t = 0, a = 0; for (const c of h) { if (c.r === 12) { t += 11; a++; } else t += c.r >= 8 ? 10 : c.r + 2; } while (t > 21 && a) { t -= 10; a--; } return t; }
 
@@ -1594,64 +1587,142 @@ const Casino = (() => {
   }
   function kfCash() { const m = kfMult(kf.open.length, kf.n), roh = Math.floor(kf.bet * m), z = abrechnen(kf.bet, roh, kf.dop); chips(z.zurueck); kf.done = true; kf.cash = true; say(`Mitgenommen: +${fmt(roh - kf.bet)}${m >= 100 ? " (×100 erreicht)" : ""}${z.txt}`, "win"); rKf(); }
 
-  /* LUCK↑7↓ DICE: Felder mehrfach setzen (Einsatz je Feld). Mit genau einem Feld gibt es nach einem Treffer die Leiter. */
-  const DC = [["unter 7", (s) => s < 7, 2.65, 2.4], ["über 7", (s) => s > 7, 2.65, 2.4], ["2–5", (s) => s <= 5, 4, 3.6], ["6–8", (s) => s >= 6 && s <= 8, 2.5, 2.25], ["9–12", (s) => s >= 9, 4, 3.6]];   /* 4. Wert: faire Quote */   /* ~110 %: Quote ≈ 1,1 / Wahrscheinlichkeit */
-  const PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
-  const die = (v, roll) => `<span class="cs-die${roll ? " roll" : ""}" role="img" aria-label="${v}">${Array.from({ length: 9 }, (_, i) => `<i class="${PIPS[v].includes(i) ? "v" : ""}"></i>`).join("")}</span>`;
-  let dcZeit = 0;
-  const dcBereit = () => { if (Date.now() - dcZeit < 1200) return false; dcZeit = Date.now(); return true; };
-  function rDc(roll) {
-    const sum = dc.w[0] + dc.w[1], leiter = dc.pot > 0;
-    shell(`LUCK↑7↓ DICE`, `
-      <div class="cs-dice">${die(dc.w[0], roll)}${die(dc.w[1], roll)}</div>
-      <p class="cs-val">SUMME ${sum}</p>
-      ${roll ? `<p class="cs-msg ${tipCls} spaet" style="--d:450ms" id="csMsg">${tip}</p>` : msg()}
-      <div class="cs-fields">${DC.map(([n, , m], i) => `<button type="button" data-d="${i}" class="${dc.sel.includes(i) ? "sel" : ""}${dc.hit && dc.hit.includes(i) ? " hit" : ""}" ${leiter ? "disabled" : ""}><span>${n}</span><span>×${String(m).replace(".", ",")}</span></button>`).join("")}</div>
-      <div class="cs-unten">${leiter ? `<div class="cs-glass"><div class="cs-stats" style="margin:0 0 12px"><div><b>${dc.stufe}</b><span>Leiter-Stufe</span></div><div><b>${fmt(dc.pot)}</b><span>Sicher</span></div><div><b>${fmt(Math.min(MAXPOT, dc.pot * DC[dc.sel[0]][2]))}</b><span>Nächste Stufe</span></div></div>
-          <div class="cs-row"><button type="button" class="cs-btn gd" id="dcUp">Weiter würfeln</button><button type="button" class="cs-btn" id="dcTake">Mitnehmen</button></div></div>`
-        : `${setz(false, dc.sel.length > 1 ? `Einsatz je Feld (${dc.sel.length} Felder)` : "Einsatz")}<div class="cs-row cs-pwrrow"><button type="button" class="cs-go" id="dcGo">Würfeln</button>${hat("wurf") ? pwr("wurf", "dcNochmal", `aria-pressed="${!!dc.nochmal}"`, dc.nochmal ? "an" : "") : ""}</div>
-           <p class="cs-dim cs-note" style="text-align:center">${hat("wurf") ? (dc.nochmal ? "Zweiter Wurf ist scharf: Bei Niete wird neu gewürfelt." : "Tipp die Münze an, um den Zweiten Wurf scharf zu machen.") : "Nur ein Feld gesetzt? Dann darfst du nach einem Treffer auf der Leiter weiter würfeln."}</p>`}</div>`);
-    if (leiter) {
-      $("dcUp").onclick = () => {
-        if (!dcBereit()) return;
-        dc.w = [rnd(6) + 1, rnd(6) + 1]; const s = dc.w[0] + dc.w[1], f = DC[dc.sel[0]];
-        dc.hit = f[1](s) ? [dc.sel[0]] : [];
-        if (dc.hit.length) {
-          dc.pot = Math.min(MAXPOT, Math.floor(dc.pot * f[2])); dc.stufe++; say(`Treffer! Stufe ${dc.stufe}`, "win");
-          if (dc.pot >= MAXPOT) { const z = abrechnen(dc.bet, dc.pot, dc.dop); chips(z.zurueck); say(`Ganz oben! +${fmt(dc.pot)} sind auf deinem Konto.${z.txt}`, "win"); dc.pot = 0; dc.stufe = 0; }
-        } else { dc.pot = 0; dc.stufe = 0; const z = abrechnen(dc.bet, 0, dc.dop); if (z.zurueck) chips(z.zurueck); say("Daneben – die Leiter ist weg." + z.txt, "lose"); }
-        rDc(true);
-      };
-      $("dcTake").onclick = () => { const p = dc.pot, z = abrechnen(dc.bet, p, dc.dop); chips(z.zurueck); say(`Mitgenommen: +${fmt(p)}${z.txt}`, "win"); dc.pot = 0; dc.stufe = 0; rDc(); };
-    } else {
-      document.querySelectorAll("[data-d]").forEach((b) => b.addEventListener("click", () => { const i = +b.dataset.d; const gruppe = (x) => x < 2; dc.sel = dc.sel.includes(i) ? dc.sel.filter((x) => x !== i) : [...dc.sel.filter((x) => gruppe(x) !== gruppe(i)), i];   /* höchstens unter ODER über 7, und höchstens ein Zahlenfeld */ dc.hit = null; say(""); rDc(); }));
-      wireSetz(() => Math.floor(S.chips / Math.max(1, dc.sel.length)));
-      if ($("dcNochmal")) $("dcNochmal").onclick = () => { dc.nochmal = !dc.nochmal; rDc(); };
-      $("dcGo").onclick = () => {
-        if (!dc.sel.length) { say("Erst ein Feld wählen.", "lose"); return rDc(); }
-        if (!dcBereit()) return;
-        if (!nimm(bet * dc.sel.length)) return rDc();
-        dc.bet = bet * dc.sel.length; dc.dop = dopAn();
-        dc.w = [rnd(6) + 1, rnd(6) + 1]; let s = dc.w[0] + dc.w[1], zweit = "", erst = 0;
-        if (dc.nochmal && hat("wurf") && dc.bet <= EXTRA_MAX && !dc.sel.some((i) => DC[i][1](s))) {
-          delete rad().wurf; save(); dc.nochmal = false; zweit = `Erst ${s}, Zweiter Wurf: `; erst = s;
-          dc.w = [rnd(6) + 1, rnd(6) + 1]; s = dc.w[0] + dc.w[1];
+  /* ---------- Plinko: 12 Reihen, ~105 % zurück. Power-up: 3 Balken für 10 Bälle (höchstens 250 je Ball) ---------- */
+  const PL_M = [16, 9, 2, 1.4, 1.1, 1, .55, 1, 1.1, 1.4, 2, 9, 16];
+  const PL_F = ["#e0103c", "#ee2b33", "#f4502a", "#fb7322", "#fd9016", "#ffa90e", "#ffc400"];
+  const PL_D = 24.4, PL_CX = 175, PL_MAX = 250;
+  const plY = (r) => 26 + r * 26;
+  const plPinX = (r, j) => PL_CX + (j - (r + 2) / 2) * PL_D;       /* Reihe r hat r+3 Nadeln */
+  const plPos = () => S.pl || (S.pl = { b: [], rest: 0 });
+  const plDa = () => hat("wurf") || plPos().rest > 0;              /* Balken-Extra nutzbar */
+  let plZahl = 100, plEdit = false, plGeuebt = false, plLauf = null;
+
+  /* Balken-Knopf: gesetzte Balken werden grau */
+  const plIcon = (n) => `<svg viewBox="-18 -18 36 36" aria-hidden="true"><circle r="16.8" fill="#b8964f"/><circle r="15.4" fill="#7a3d12"/>${[[-9, -5, 3, -10], [-4, 3, 8, -2], [-9, 10, 3, 5]].map((l, i) => `<line x1="${l[0]}" y1="${l[1]}" x2="${l[2]}" y2="${l[3]}" stroke="${i >= 3 - n ? "#8d857a" : "#ffd98a"}" stroke-width="3.6" stroke-linecap="round"/>`).join("")}</svg>`;
+
+  function plBalken() {
+    return plPos().b.map(([r, j, d]) => { const a = plPinX(r, j), b = plPinX(r, j + 1), y = plY(r); return `<line x1="${a}" y1="${y + (d ? -5 : 4)}" x2="${b}" y2="${y + (d ? 4 : -5)}" stroke="#ffd23f" stroke-width="6" stroke-linecap="round"/>`; }).join("");
+  }
+  function plBrett() {
+    let s = "";
+    for (let r = 0; r < 12; r++) for (let j = 0; j < r + 3; j++) s += `<circle cx="${plPinX(r, j)}" cy="${plY(r)}" r="3.4" fill="#f4efe2"/>`;
+    PL_M.forEach((m, k) => { const x = PL_CX + (k - 6) * PL_D; s += `<g id="plF${k}" class="pl-fach"><rect x="${x - 11.6}" y="${plY(12) - 8}" width="23.2" height="26" rx="5" fill="${PL_F[Math.min(k, 12 - k)]}"/><text x="${x}" y="${plY(12) + 9}" text-anchor="middle">${String(m).replace(".", ",")}</text></g>`; });
+    /* Vormachen: Finger zieht eine Brücke, bis man selbst einen Balken gesetzt hat */
+    const x0 = plPinX(4, 2), x1 = plPinX(4, 3), y = plY(4);
+    const zeig = plEdit && !plGeuebt ? `<g class="pl-zeig" pointer-events="none"><line class="pl-zstrich" x1="${x0}" y1="${y - 5}" x2="${x1}" y2="${y + 4}" pathLength="1"/><g class="pl-finger"><g transform="translate(${x0} ${y - 3})"><path d="M-3 0a3 3 0 0 1 6 0v11l8 2q4 1 3 6l-2 10H-4l-8-12q-1-4 3-3l6 4Z" fill="#fff" stroke="#1a1208" stroke-width="1.6" stroke-linejoin="round"/></g></g></g>` : "";
+    return `<svg class="pl-brett${plEdit ? " edit" : ""}" id="plSvg" viewBox="0 0 350 362" role="img" aria-label="Plinko-Brett">${s}<g id="plB">${plBalken()}</g><g id="plK"></g>${zeig}</svg>`;
+  }
+
+  function rDc() {
+    const P = plPos(), lauf = !!plLauf, n = P.b.length;
+    shell("Plinko", `
+      <div class="cs-glass pl-kasten">${plBrett()}</div>
+      <p class="cs-msg ${tipCls}" id="csMsg">${tip || (plEdit ? "Zieh von Nadel zu Nadel · Balken antippen löscht ihn" : P.rest > 0 ? `Balken gelten noch für ${P.rest} ${P.rest === 1 ? "Ball" : "Bälle"}` : "")}</p>
+      <div class="cs-unten">${setz(lauf)}
+        <div class="pl-zahl" role="group" aria-label="Anzahl Bälle">${[1, 10, 50, 100].map((z) => `<button type="button" class="cs-btn${z === plZahl ? " on" : ""}" data-z="${z}" ${lauf ? "disabled" : ""}>${z} ${z === 1 ? "Ball" : "Bälle"}</button>`).join("")}</div>
+        <div class="cs-row cs-pwrrow"><button type="button" class="cs-go" id="plGo">${lauf ? "Stopp" : "Fallen lassen"}</button>${plDa() ? `<button type="button" class="cs-pwr${plEdit ? " an" : ""}" id="plPwr" aria-label="3 Balken, ${3 - n} übrig" aria-pressed="${plEdit}" ${lauf ? "disabled" : ""}>${plIcon(n)}</button>` : ""}</div>
+      </div>`);
+    wireSetz();
+    document.querySelectorAll("[data-z]").forEach((b) => b.addEventListener("click", () => { plZahl = +b.dataset.z; rDc(); }));
+    $("plGo").onclick = () => (plLauf ? plEnde() : plStart());
+    if ($("plPwr")) $("plPwr").onclick = () => { plEdit = !plEdit; say(""); rDc(); };
+    if (!lauf && plDa() && (plEdit || n)) plZiehen();
+  }
+
+  function plZiehen() {
+    const svg = $("plSvg"); let ab = null;
+    const punkt = (e) => { const q = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse()); return { x: q.x, y: q.y }; };
+    svg.style.touchAction = "none";
+    svg.onpointerdown = (e) => { e.preventDefault(); ab = punkt(e); svg.setPointerCapture(e.pointerId); };
+    svg.onpointercancel = () => { ab = null; };
+    svg.onpointerup = (e) => {
+      if (!ab) return;
+      const a = ab, b = punkt(e), dx = b.x - a.x, P = plPos(); ab = null;
+      const r = Math.round((a.y - 26) / 26); if (r < 0 || r > 11) return;
+      const gap = (x) => Math.max(0, Math.min(r + 1, Math.floor((x - plPinX(r, 0)) / PL_D)));
+      if (Math.abs(dx) < 8) {                                       /* Antippen: Balken löschen */
+        const i = P.b.findIndex((p) => p[0] === r && p[1] === gap(a.x));
+        if (i >= 0) { P.b.splice(i, 1); save(); say(""); rDc(); }
+        return;
+      }
+      if (!plEdit) return;
+      const j = gap(a.x + Math.sign(dx) * Math.min(Math.abs(dx), PL_D) / 2);
+      P.b = P.b.filter((p) => p[0] !== r || Math.abs(p[1] - j) > 1);   /* keine Überschneidung in einer Reihe */
+      if (P.b.length >= 3) { say("Alle 3 Balken liegen. Tipp einen an, um ihn zu löschen.", ""); return rDc(); }
+      P.b.push([r, j, dx > 0 ? 1 : 0]); plGeuebt = true; save(); say(""); rDc();
+    };
+  }
+
+  function plStart() {
+    const P = plPos();
+    if (!bet) { say("Erst Chips setzen.", "lose"); return rDc(); }
+    if (bet > S.chips) { say("So viele Chips hast du nicht.", "lose"); return rDc(); }
+    if (P.b.length && plDa() && bet > PL_MAX) { say(`Mit Balken höchstens ${PL_MAX} je Ball.`, "lose"); return rDc(); }
+    plEdit = false; say("");
+    plLauf = { uebrig: plZahl, bet, ein: 0, aus: 0, offen: 0, n: 0, dop: dopAn(), baelle: [], naechster: 0, raf: 0 };
+    rDc();
+    const L = plLauf;
+    const takt = (t) => {
+      if (plLauf !== L) return;
+      const k = document.getElementById("plK"); if (!k) return plEnde();
+      if (L.uebrig > 0 && t >= L.naechster) {
+        if (S.chips - L.offen < L.bet) L.uebrig = 0;
+        else { L.naechster = t + 80; L.uebrig--; plBall(L, k, t); }
+      }
+      for (let i = L.baelle.length - 1; i >= 0; i--) {
+        const b = L.baelle[i], p = (t - b.t0) / 120, s = Math.floor(p);
+        if (s >= b.weg.length - 1) {                               /* gelandet */
+          L.baelle.splice(i, 1); b.el.remove(); L.offen -= b.win;
+          const bal = document.getElementById("csBal"); if (bal) bal.textContent = kurz(S.chips - L.offen);
+          const f = document.getElementById("plF" + b.fach); if (f) { f.classList.remove("hit"); void f.getBoundingClientRect(); f.classList.add("hit"); }
+          continue;
         }
-        dc.hit = dc.sel.filter((i) => DC[i][1](s));
-        if (dc.sel.length === 1 && dc.hit.length) { dc.pot = Math.floor(bet * DC[dc.sel[0]][2]); dc.stufe = 1; say(`Treffer! ${fmt(dc.pot)} – mitnehmen oder weiter?`, "win"); }
-        else if (dc.hit.length) {
-          const sum = (fn) => dc.hit.reduce((a, i) => a + bet * fn(DC[i]), 0), einsatz = bet * dc.sel.length;
-          let w = mitBonus(sum((d) => d[3]), sum((d) => d[3] - 1), sum((d) => d[2] - d[3]), einsatz);
-          if (dc.sel.length === DC.length) w = Math.min(w, einsatz);   /* alle Felder: höchstens der Einsatz zurück */
-          const netto = w - einsatz, z = abrechnen(einsatz, w, dc.dop); chips(z.zurueck);
-          say((netto > 0 ? `Gewonnen: +${fmt(netto)}` : netto === 0 ? "Einsatz zurück." : `${fmt(w)} zurück (−${fmt(-netto)})`) + z.txt, netto > 0 ? "win" : netto < 0 ? "lose" : "");
-        }
-        else { const z = abrechnen(dc.bet, 0, dc.dop); if (z.zurueck) chips(z.zurueck); say(`${s} – leider nicht.` + z.txt, "lose"); }
-        tip = zweit + tip;
-        if (erst) return muenze("wurf", "Zweiter Wurf!", `Die ${erst} war nichts. Neue Würfel …`, () => { if (view === "dc" && $("detail").classList.contains("casino-page")) rDc(true); });
-        rDc(true);
-      };
+        const a = b.weg[s], z = b.weg[s + 1], u = p - s;
+        b.el.setAttribute("cx", a[0] + (z[0] - a[0]) * u);
+        b.el.setAttribute("cy", a[1] + (z[1] - a[1]) * u * u - Math.sin(Math.PI * u) * 7);
+      }
+      if (!L.uebrig && !L.baelle.length) return plEnde();
+      L.raf = requestAnimationFrame(takt);
+    };
+    L.raf = requestAnimationFrame(takt);
+  }
+
+  /* Weg und Gewinn stehen beim Abwurf fest und werden sofort gebucht; angezeigt wird erst bei der Landung */
+  function plBall(L, k, t) {
+    const P = plPos(), balken = P.b.length && plDa() && L.bet <= PL_MAX ? P.b.slice() : null;
+    if (balken) {
+      if (!P.rest) { P.rest = 10; delete rad().wurf; }
+      if (!--P.rest) P.b = [];
     }
+    const weg = [[PL_CX, -2]]; let i = 0;
+    for (let r = 0; r < 12; r++) {
+      weg.push([plPinX(r, i + 1), plY(r) - 8]);
+      const b = balken && balken.find((p) => p[0] === r && (p[1] === i || p[1] === i + 1));
+      i += b ? b[2] : rnd(2);
+    }
+    weg.push([PL_CX + (i - 6) * PL_D, plY(12) - 4]);
+    const win = Math.round(L.bet * PL_M[i]);
+    L.ein += L.bet; L.aus += win; L.offen += win; L.n++; chips(win - L.bet);
+    const el = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    el.setAttribute("r", "7"); el.setAttribute("class", "pl-ball"); el.setAttribute("cx", PL_CX); el.setAttribute("cy", -2); k.appendChild(el);
+    L.baelle.push({ t0: t, weg, win, fach: i, el });
+    const bal = document.getElementById("csBal"); if (bal) bal.textContent = kurz(S.chips - L.offen);
+    if (balken) {
+      const msg = document.getElementById("csMsg"); if (msg) msg.textContent = P.rest ? `Balken gelten noch für ${P.rest} ${P.rest === 1 ? "Ball" : "Bälle"}` : "Die Balken sind aufgebraucht.";
+      if (!P.rest) { const g = document.getElementById("plB"); if (g) setTimeout(() => { g.innerHTML = ""; }, 900); }
+    }
+  }
+
+  /* Ende der Serie (auch bei Stopp oder Verlassen): Doppelt und Rettungsring gelten für die ganze Serie */
+  function plEnde(still) {
+    const L = plLauf; if (!L) return;
+    plLauf = null; cancelAnimationFrame(L.raf);
+    if (!L.n) { if (!still) rDc(); return; }
+    const z = abrechnen(L.ein, L.aus, L.dop); chips(z.zurueck - L.aus);
+    const netto = z.zurueck - L.ein;
+    if (still) return;
+    say(`${L.n} ${L.n === 1 ? "Ball" : "Bälle"}: ${netto >= 0 ? "+" : "−"}${fmt(Math.abs(netto))}${z.txt}`, netto > 0 ? "win" : netto < 0 ? "lose" : "");
+    if (view === "dc" && $("detail").classList.contains("casino-page")) rDc();
   }
 
   /* ---------- Beta-Testleiste ---------- */

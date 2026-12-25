@@ -3987,3 +3987,17 @@ button:not(:disabled):active, a.tile:active, a.mtile:active, a.adv-tile:active, 
 @keyframes radKarte { from { opacity: 0; transform: translateY(18px) scale(.82); } }
 .cs-saal .sl-lauf, .cs-saal .sl-dreh, .cs-saal .sl-fuss, .cs-saal .sl-koerper, .cs-saal .sl-tab { will-change: transform; backface-visibility: hidden; }
 @media (prefers-reduced-motion: reduce) { .cs-radfeld.weg, #csRad .cs-info { animation-duration: .01s; } }
+
+/* v278: Plinko */
+.casino-page .pl-kasten { padding: 6px 4px; }
+.pl-brett { display: block; width: 100%; height: auto; max-height: max(230px, calc(100svh - 405px)); user-select: none; -webkit-user-select: none; }
+.pl-brett.edit { outline: 2px dashed rgba(255,210,63,.55); border-radius: 12px; }
+.pl-fach text { font: 800 9.5px var(--f-body); fill: #1a0d05; }
+.pl-fach.hit { animation: plHit .25s ease-out; } @keyframes plHit { 40% { transform: translateY(5px); } }
+.pl-ball { fill: #ffd23f; stroke: #fff6d5; stroke-width: 2; }
+.pl-zahl { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.casino-page .pl-zahl .cs-btn { min-height: 0; padding: 7px 0; font-size: 12.5px; }
+.pl-zstrich { stroke: #ffd23f; stroke-width: 6; stroke-linecap: round; stroke-dasharray: 1 1; animation: plStrich 1.6s ease-in-out infinite; }
+.pl-finger { animation: plFinger 1.6s ease-in-out infinite; }
+@keyframes plStrich { 0%, 15% { stroke-dashoffset: 1; } 70%, 100% { stroke-dashoffset: 0; } }
+@keyframes plFinger { 0%, 15% { transform: translate(0, 0); } 70%, 100% { transform: translate(24.4px, 9px); } }

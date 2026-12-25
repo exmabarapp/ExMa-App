@@ -587,3 +587,6 @@ Version 276
 
 Version 277
 - Glücksrad und Personal flüssiger, Erklärung direkt nach dem Dreh, Kachel heißt Lucky Dice.
+
+Version 278
+- Plinko ersetzt Lucky Dice (105 %, bis 100 Bälle). Power-up: 3 Balken für 10 Bälle.
