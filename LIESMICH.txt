@@ -581,3 +581,6 @@ Version 274
 
 Version 275
 - Roulette: Bubbles zum Zurücknehmen. Team-Test für alle Extras.
+
+Version 276
+- Power-ups als runde Knöpfe, Lupe beim Spion, Münz-Animation, Tipp beim Extra-Tausch.

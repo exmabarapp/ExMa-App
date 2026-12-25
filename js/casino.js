@@ -891,6 +891,18 @@ const Casino = (() => {
   }
   function nimm(n) { if (n <= 0) { say("Erst Chips setzen.", "lose"); return false; } if (n > S.chips) { say("So viele Chips hast du nicht.", "lose"); return false; } chips(-n); return true; }
 
+  /* ---------- Power-ups: runder Knopf, große Münze ---------- */
+  const pwr = (k, id, zusatz = "", cls = "") => `<button type="button" class="cs-pwr ${cls}" id="${id}" aria-label="${EX[k]}" ${zusatz}><svg viewBox="-18 -18 36 36" aria-hidden="true">${medaillon(k)}</svg></button>`;
+  /* Münze wie ein Totem: taucht groß auf, dreht sich und fliegt weg */
+  function muenze(k, titel, unter, dann) {
+    const alt = document.getElementById("csMuenze"); if (alt) alt.remove();
+    const el = document.createElement("div"); el.id = "csMuenze"; el.className = "cs-muenze";
+    el.innerHTML = `<div class="mz-funken">${Array.from({ length: 18 }, (_, i) => `<i style="--a:${i * 20}deg;--d:${(i % 3) * 60}ms;--w:${110 + (i % 4) * 28}px"></i>`).join("")}</div>
+      <div class="mz"><svg viewBox="-18 -18 36 36">${medaillon(k)}</svg></div><p><b>${titel}</b><span>${unter}</span></p>`;
+    document.body.appendChild(el);
+    setTimeout(() => { el.remove(); if (dann) dann(); }, matchMedia("(prefers-reduced-motion: reduce)").matches ? 900 : 1900);
+  }
+
   /* ---------- Karten ---------- */
   const cardHtml = (c, extra = "", attr = "") => c ? `<button type="button" class="cs-card${c.s === 1 || c.s === 2 ? " red" : ""} ${extra}" ${attr}><b>${RANKS[c.r]}</b><i>${SUITS[c.s]}</i></button>` : `<span class="cs-card back"></span>`;
   const neuesDeck = () => { const d = []; for (let s = 0; s < 4; s++) for (let r = 0; r < 13; r++) d.push({ r, s }); for (let i = d.length - 1; i > 0; i--) { const j = rnd(i + 1); [d[i], d[j]] = [d[j], d[i]]; } return d; };
@@ -969,7 +981,7 @@ const Casino = (() => {
     const sperr = !!pl;
     const gesetzt = bj ? bj.hs.reduce((a, h) => a + h.bet, 0) : 0;
     const spionZu = bj && bj.spion && gesetzt + (H ? H.bet : 0) > EXTRA_MAX;      /* nach dem Spion nicht über 2.500 */
-    const spionKnopf = !play ? "" : bj.spion ? `<button type="button" class="cs-btn" disabled>Bank: ${RANKS[bj.d[1].r]}${SUITS[bj.d[1].s]}</button>` : hat("spion") ? `<button type="button" class="cs-btn gd" id="bjSpion" ${!sperr && gesetzt <= EXTRA_MAX ? "" : "disabled"}>Spion</button>` : "";
+    const spionKnopf = !play ? "" : bj.spion ? pwr("spion", "bjSpion", "disabled", "benutzt") : hat("spion") ? pwr("spion", "bjSpion", !sperr && gesetzt <= EXTRA_MAX ? "" : "disabled") : "";
     const kannSplit = play && !spionZu && bj.hs.length === 1 && H.p.length === 2 && bjVal([H.p[0]]) === bjVal([H.p[1]]) && S.chips >= H.bet;
     const kannDbl = play && !spionZu && H.p.length === 2 && S.chips >= H.bet;
     shell("Blackjack", `
@@ -996,6 +1008,7 @@ const Casino = (() => {
       }, pl.ende + 450);
     }
     if (sperr) return;
+    if (play && bj.spion) bjLupe();
     if (play) {
       const key = (i) => bj.h + ":" + i;
       $("bjHit").onclick = () => {
@@ -1004,7 +1017,7 @@ const Casino = (() => {
         bjPlan = { p: k, d: {}, flip: null, wert: BJ_T, ende: BJ_T }; rBj();
       };
       $("bjStand").onclick = () => bjWeiter(0, {});
-      if ($("bjSpion")) $("bjSpion").onclick = () => { delete rad().spion; save(); bj.spion = true; rBj(); };
+      if ($("bjSpion")) $("bjSpion").onclick = () => { delete rad().spion; save(); bj.spion = true; bj.lupe = null; rBj(); };
       $("bjDbl").onclick = () => { chips(-H.bet); H.bet *= 2; H.dbl = true; H.p.push(bjCard()); bjWeiter(BJ_T, { [key(2)]: 0 }); };
       $("bjSplit").onclick = () => {
         /* Teilen: zwei Hände mit gleichem Einsatz, jede bekommt eine zweite Karte. Asse bekommen nur je eine Karte. */
@@ -1283,6 +1296,31 @@ const Casino = (() => {
     return `<${tag}${btn ? ' type="button"' : ""} class="pk-k3 ${cls || ""}" ${attr || ""} style="--d:${d || 0}ms;--f:${f || 0}ms"${sym !== null ? ` aria-label="${PSYM[sym].n}"` : ""}>`
       + `<span class="pk-in"><span class="v">${sym === null ? "" : symBild(sym, 38) + `<em>${sym === 1 ? "Pilz" : sym === 4 ? "Bier" : PSYM[sym].n}</em>`}</span><span class="h"></span></span></${tag}>`;
   }
+  /* Spion: Lupe über den Tisch ziehen, nur darunter sieht man die verdeckte Karte */
+  function bjLupe() {
+    const tisch = document.querySelector(".bj-tisch"), karte = document.querySelector(".bj-reihe.bank > :nth-child(2)");
+    if (!tisch || !karte) return;
+    const c = bj.d[1], D = 92, t = tisch.getBoundingClientRect(), k = karte.getBoundingClientRect();
+    const kx = k.left - t.left, ky = k.top - t.top;
+    if (!bj.lupe) bj.lupe = { x: Math.min(t.width - D / 2 - 6, kx + k.width + 46), y: ky + k.height + 8 };
+    const el = document.createElement("div"); el.className = "bj-lupe";
+    el.innerHTML = `<div class="glas"><span class="lk${c.s === 1 || c.s === 2 ? " red" : ""}" style="width:${k.width}px;height:${k.height}px"><b>${RANKS[c.r]}</b><i>${SUITS[c.s]}</i></span></div><i class="griff"></i>`;
+    tisch.appendChild(el);
+    const lk = el.querySelector(".lk");
+    const setze = () => {
+      const { x, y } = bj.lupe;
+      el.style.transform = `translate(${x - D / 2}px, ${y - D / 2}px)`;
+      const dx = kx - (x - D / 2) - 4, dy = ky - (y - D / 2) - 4;
+      lk.style.transform = `translate(${dx}px, ${dy}px)`;
+    };
+    setze();
+    el.onpointerdown = (e) => {
+      e.preventDefault(); el.setPointerCapture(e.pointerId);
+      const sx = bj.lupe.x - e.clientX, sy = bj.lupe.y - e.clientY;
+      el.onpointermove = (m) => { bj.lupe = { x: Math.max(20, Math.min(t.width - 20, m.clientX + sx)), y: Math.max(20, Math.min(t.height - 20, m.clientY + sy)) }; setze(); };
+      el.onpointerup = el.onpointercancel = () => { el.onpointermove = null; };
+    };
+  }
   const pkRang = () => `<div class="pk-rang"><span>Bei gleichem Blatt zählt das Symbol</span><span class="sy">${PSYM.map((s, i) => `${i ? "<em>‹</em>" : ""}<span class="sy-k">${symBild(i, 20)}</span>`).join("")}</span></div>`;
 
   function rPk() {
@@ -1316,8 +1354,8 @@ const Casino = (() => {
       <p class="cs-msg ${tipCls}${sp}" id="csMsg"${sd}>${tip}</p>
       <div class="pk-tab">${PK.map(([n, m], i) => `<span class="${res === PKKAT[i] ? "hit" : ""}">${n}<b>×${String(m).replace(".", ",")}</b></span>`).join("")}${pkRang()}</div>
       <div class="cs-unten">${draw ? `<div class="cs-glass" style="padding:11px 14px;display:flex;justify-content:space-between;align-items:center">
-          <span class="cs-dim">Einsatz</span>${hat("tausch") ? `<button type="button" class="cs-btn gd cs-exklein" id="pkExtra" ${!pl && pk.bet <= EXTRA_MAX ? "" : "disabled"}>Extra-Tausch</button>` : ""}<b style="font-family:var(--f-display);font-size:20px">${fmt(pk.bet)}</b></div>
-        <button type="button" class="cs-go" id="pkDraw"${pl ? " disabled" : ""}>Tauschen</button>`
+          <span class="cs-dim">Einsatz</span><b style="font-family:var(--f-display);font-size:20px">${fmt(pk.bet)}</b></div>
+        <div class="cs-row cs-pwrrow"><button type="button" class="cs-go" id="pkDraw"${pl ? " disabled" : ""}>Tauschen</button>${hat("tausch") ? pwr("tausch", "pkExtra", pl ? "disabled" : "", pk.bet > EXTRA_MAX ? "benutzt" : "") : ""}</div>`
         : `${setz(!!pl)}<button type="button" class="cs-go" id="pkGo"${pl ? " disabled" : ""}>${pk ? "Neue Runde" : "Geben"}</button>`}</div>`);
     if (pl) {
       if (pl.bal != null) { const b = $("csBal"); if (b) b.textContent = kurz(pl.bal); }
@@ -1331,6 +1369,7 @@ const Casino = (() => {
         b.parentNode.querySelector(".pk-halt").classList.toggle("an", pk.hold[i]);
       }));
       if ($("pkExtra")) $("pkExtra").onclick = () => {
+        if (pk.bet > EXTRA_MAX) return toast(`Extra-Tausch geht nur bis ${fmt(EXTRA_MAX)} Einsatz.`);
         /* zusätzlicher Tausch: nur deine Karten, der Croupier wartet */
         const weg = [0, 1, 2, 3, 4].filter((i) => !pk.hold[i]);
         if (!weg.length) return toast("Halte nicht alle Karten.");
@@ -1340,6 +1379,12 @@ const Casino = (() => {
         rPk();
       };
       $("pkDraw").onclick = () => {
+        /* Einmalig: beim ersten normalen Tausch auf das Power-up hinweisen */
+        if ($("pkExtra") && !S.pkTipp && pk.bet <= EXTRA_MAX) {
+          S.pkTipp = 1; save();
+          $("pkExtra").insertAdjacentHTML("afterend", `<span class="cs-sprechtipp" role="status">Du willst dein Power-up nutzen? Dann drück hier!<small>Sonst nochmal auf „Tauschen“.</small></span>`);
+          return;
+        }
         /* erst du, dann der Kater – er zieht vom selben Stapel, ohne deine Karten zu kennen */
         /* Danach werden beide Hände sortiert (gleiche Bilder nebeneinander, die größte Gruppe links), die neuen Karten fliegen an ihren Platz */
         const sortiert = (arr) => { const z = {}; arr.forEach((x) => (z[x.c] = (z[x.c] || 0) + 1)); return arr.sort((a, b) => z[b.c] - z[a.c] || b.c - a.c); };
@@ -1517,17 +1562,18 @@ const Casino = (() => {
         }).join("")}</div>
       </div>
       ${msg()}
-      <div class="cs-unten">${play ? `<div class="cs-glass cs-kfstand"><div class="cs-stats"><div><b>${fmt(kf.bet)}</b><span>Einsatz</span></div><div><b>${fmt(kf.bet * m)}</b><span>Jetzt sicher</span></div><div><b>×${next.toFixed(2).replace(".", ",")}</b><span>Nächstes Feld</span></div></div></div><div class="cs-row"><button type="button" class="cs-go" id="kfCash" ${k ? "" : "disabled"}>${k ? fmt(kf.bet * m) + " mitnehmen" : "Feld aufdecken"}</button></div>`
+      <div class="cs-unten">${play ? `<div class="cs-glass cs-kfstand"><div class="cs-stats"><div><b>${fmt(kf.bet)}</b><span>Einsatz</span></div><div><b>${fmt(kf.bet * m)}</b><span>Jetzt sicher</span></div><div><b>×${next.toFixed(2).replace(".", ",")}</b><span>Nächstes Feld</span></div></div></div><div class="cs-row"><button type="button" class="cs-go" id="kfCash" ${k ? "" : "disabled"}>${k ? fmt(kf.bet * m) + " mitnehmen" : "Feld aufdecken"}</button>${hat("blind") ? pwr("blind", "kfPwr", "", kf.bet > EXTRA_MAX ? "benutzt" : "") : ""}</div>`
         : `<div class="cs-glass"><p class="cs-dim" style="margin-bottom:8px">Wie viele Bomben?</p><div class="cs-anz">${[1, 2, 3, 4, 5].map((x) => `<button type="button" class="cs-btn${x === n ? " on" : ""}" data-n="${x}">${x}</button>`).join("")}</div></div>
-           ${setz(false)}<button type="button" class="cs-go" id="kfGo">Los</button>`}</div>`);
+           ${setz(false)}<div class="cs-row cs-pwrrow"><button type="button" class="cs-go" id="kfGo">Los</button>${hat("blind") ? pwr("blind", "kfPwr") : ""}</div>`}</div>`);
     if (kf) { kf.neu = null; if (kf.done) kf.gezeigt = true; }
+    if ($("kfPwr")) $("kfPwr").onclick = () => toast(`Blindgänger ist bereit und wirkt von selbst (bis ${fmt(EXTRA_MAX)} Einsatz).`);
     if (play) {
       document.querySelectorAll("[data-f]").forEach((b) => b.addEventListener("click", () => {
         const i = +b.dataset.f;
         if (kf.kat.includes(i)) {
           kf.done = true;
           /* Blindgänger: einmal verziehen, der Einsatz kommt zurück */
-          if (hat("blind") && kf.bet <= EXTRA_MAX) { delete rad().blind; chips(kf.bet); save(); say("Blindgänger! Bombe hochgegangen, Einsatz zurück.", ""); return rKf(); }
+          if (hat("blind") && kf.bet <= EXTRA_MAX) { delete rad().blind; chips(kf.bet); save(); say("Blindgänger! Bombe hochgegangen, Einsatz zurück.", ""); rKf(); return muenze("blind", "Blindgänger!", "Dein Einsatz ist zurück."); }
           const z = abrechnen(kf.bet, 0, kf.dop); if (z.zurueck) chips(z.zurueck); say("Bombe! Einsatz weg." + z.txt, "lose"); return rKf();
         }
         kf.open.push(i); kf.neu = i; const mm = kfMult(kf.open.length, kf.n);
@@ -1562,9 +1608,8 @@ const Casino = (() => {
       <div class="cs-fields">${DC.map(([n, , m], i) => `<button type="button" data-d="${i}" class="${dc.sel.includes(i) ? "sel" : ""}${dc.hit && dc.hit.includes(i) ? " hit" : ""}" ${leiter ? "disabled" : ""}><span>${n}</span><span>×${String(m).replace(".", ",")}</span></button>`).join("")}</div>
       <div class="cs-unten">${leiter ? `<div class="cs-glass"><div class="cs-stats" style="margin:0 0 12px"><div><b>${dc.stufe}</b><span>Leiter-Stufe</span></div><div><b>${fmt(dc.pot)}</b><span>Sicher</span></div><div><b>${fmt(Math.min(MAXPOT, dc.pot * DC[dc.sel[0]][2]))}</b><span>Nächste Stufe</span></div></div>
           <div class="cs-row"><button type="button" class="cs-btn gd" id="dcUp">Weiter würfeln</button><button type="button" class="cs-btn" id="dcTake">Mitnehmen</button></div></div>`
-        : `${setz(false, dc.sel.length > 1 ? `Einsatz je Feld (${dc.sel.length} Felder)` : "Einsatz")}<button type="button" class="cs-go" id="dcGo">Würfeln</button>
-           ${hat("wurf") ? `<button type="button" class="cs-btn cs-note${dc.nochmal ? " gd" : ""}" id="dcNochmal" aria-pressed="${!!dc.nochmal}">Zweiter Wurf bei Niete: ${dc.nochmal ? "an" : "aus"}</button>`
-             : `<p class="cs-dim cs-note" style="text-align:center">Nur ein Feld gesetzt? Dann darfst du nach einem Treffer auf der Leiter weiter würfeln.</p>`}`}</div>`);
+        : `${setz(false, dc.sel.length > 1 ? `Einsatz je Feld (${dc.sel.length} Felder)` : "Einsatz")}<div class="cs-row cs-pwrrow"><button type="button" class="cs-go" id="dcGo">Würfeln</button>${hat("wurf") ? pwr("wurf", "dcNochmal", `aria-pressed="${!!dc.nochmal}"`, dc.nochmal ? "an" : "") : ""}</div>
+           <p class="cs-dim cs-note" style="text-align:center">${hat("wurf") ? (dc.nochmal ? "Zweiter Wurf ist scharf: Bei Niete wird neu gewürfelt." : "Tipp die Münze an, um den Zweiten Wurf scharf zu machen.") : "Nur ein Feld gesetzt? Dann darfst du nach einem Treffer auf der Leiter weiter würfeln."}</p>`}</div>`);
     if (leiter) {
       $("dcUp").onclick = () => {
         if (!dcBereit()) return;
@@ -1586,9 +1631,9 @@ const Casino = (() => {
         if (!dcBereit()) return;
         if (!nimm(bet * dc.sel.length)) return rDc();
         dc.bet = bet * dc.sel.length; dc.dop = dopAn();
-        dc.w = [rnd(6) + 1, rnd(6) + 1]; let s = dc.w[0] + dc.w[1], zweit = "";
+        dc.w = [rnd(6) + 1, rnd(6) + 1]; let s = dc.w[0] + dc.w[1], zweit = "", erst = 0;
         if (dc.nochmal && hat("wurf") && dc.bet <= EXTRA_MAX && !dc.sel.some((i) => DC[i][1](s))) {
-          delete rad().wurf; save(); dc.nochmal = false; zweit = `Erst ${s}, Zweiter Wurf: `;
+          delete rad().wurf; save(); dc.nochmal = false; zweit = `Erst ${s}, Zweiter Wurf: `; erst = s;
           dc.w = [rnd(6) + 1, rnd(6) + 1]; s = dc.w[0] + dc.w[1];
         }
         dc.hit = dc.sel.filter((i) => DC[i][1](s));
@@ -1602,6 +1647,7 @@ const Casino = (() => {
         }
         else { const z = abrechnen(dc.bet, 0, dc.dop); if (z.zurueck) chips(z.zurueck); say(`${s} – leider nicht.` + z.txt, "lose"); }
         tip = zweit + tip;
+        if (erst) return muenze("wurf", "Zweiter Wurf!", `Die ${erst} war nichts. Neue Würfel …`, () => { if (view === "dc" && $("detail").classList.contains("casino-page")) rDc(true); });
         rDc(true);
       };
     }
