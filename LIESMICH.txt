@@ -599,3 +599,6 @@ Version 280
 
 Version 281
 - Plinko: drei langsame Kugeln am Ende.
+
+Version 282
+- Drücken mit Animation, kein blaues Markieren.

@@ -4002,3 +4002,11 @@ button:not(:disabled):active, a.tile:active, a.mtile:active, a.adv-tile:active, 
 .pl-finger { animation: plFinger 1.6s ease-in-out infinite; }
 @keyframes plStrich { 0%, 15% { stroke-dashoffset: 1; } 70%, 100% { stroke-dashoffset: 0; } }
 @keyframes plFinger { 0%, 15% { transform: translate(0, 0); } 70%, 100% { transform: translate(19.5px, 9px); } }
+
+/* v282: kein blaues Aufblitzen, dafür sichtbares Drücken */
+* { -webkit-tap-highlight-color: transparent; }
+.druck { position: fixed; z-index: 200; overflow: hidden; pointer-events: none; animation: druckBlitz .45s ease-out both; }
+.druck i { position: absolute; border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,.55), rgba(255,236,180,.3) 55%, transparent 70%); animation: druckKreis .45s cubic-bezier(.2,.7,.3,1) both; }
+@keyframes druckKreis { from { transform: scale(.15); } to { transform: scale(1); opacity: 0; } }
+@keyframes druckBlitz { from { box-shadow: inset 0 0 0 2px rgba(255,226,150,.95); } to { box-shadow: inset 0 0 0 2px rgba(255,226,150,0); } }
+.casino-page button:not(:disabled):active, .casino-page .cs-ti:active { scale: .92; filter: brightness(1.18); }

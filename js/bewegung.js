@@ -29,6 +29,21 @@
 
   if (REDUCE) return;
 
+  /* ---- Drücken spürbar machen: Feld federt ein, vom Finger geht ein heller Kreis aus ----
+     Der Kreis liegt über der Seite, so bleibt er auch sichtbar, wenn das Spiel sich sofort neu zeichnet. */
+  const DRUCK = "button, a.tile, a.mtile, a.adv-tile, a.club-card, a.tp-hero, a.adv-btn, .tabbar a";
+  document.addEventListener("pointerdown", (e) => {
+    const b = e.target.closest && e.target.closest(DRUCK); if (!b || b.disabled || e.button > 0 || b.matches(HOLD)) return;
+    const r = b.getBoundingClientRect(); if (!r.width || r.width > innerWidth * .98 && r.height > innerHeight * .5) return;
+    const o = document.createElement("span"), k = document.createElement("i"), g = Math.hypot(r.width, r.height) * 2;
+    o.className = "druck"; o.setAttribute("aria-hidden", "true");
+    o.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;border-radius:${getComputedStyle(b).borderRadius}`;
+    k.style.cssText = `left:${e.clientX - r.left - g / 2}px;top:${e.clientY - r.top - g / 2}px;width:${g}px;height:${g}px`;
+    o.appendChild(k); document.body.appendChild(o);
+    setTimeout(() => o.remove(), 500);
+  }, { passive: true });
+  document.addEventListener("touchstart", () => {}, { passive: true });      /* iPhone: ohne das greift :active nicht */
+
   /* ---- Gleitende Pille bei den Umschaltern (Wunsch-Art, Spiel-Liste, Nutzungs-Zeitraum) ---- */
   const PG = ".wish-toggle, .tl-tabs, .nz-tabs, .adv-mats, .prost-pick, .ph-pick, .tabbar", last = {};
   function place(c) {
