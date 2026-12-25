@@ -780,7 +780,8 @@ function renderAdventTeam() {
     <section class="cbox team"><h3>Türchen bearbeiten</h3>
       <div class="advt-days">${Array.from({ length: 24 }, (_, i) => `<button type="button" data-tn="${i + 1}" aria-pressed="${i + 1 === n0}">${i + 1}</button>`).join("")}</div>
       <div id="advEd">${skelRows(2)}</div>
-      <div class="team-row"><button type="button" id="advSeed">Vorlage in leere Türchen einspielen</button></div>
+      <div class="team-row"><button type="button" id="advSeed">Vorlage in leere Türchen einspielen</button><button type="button" id="advExp">Alle Texte kopieren</button></div>
+      <textarea id="advExpBox" rows="6" readonly hidden></textarea>
       <p class="prost-small">Türchen gehen um 8 Uhr auf – Änderungen bitte bis zum Vorabend.</p></section>
     <section class="cbox team"><h3>Stand</h3><p class="prost-small">Zählt alle Lose im Topf (1 Lesezugriff pro Teilnehmer).</p>
       <div class="team-row"><button type="button" id="advStand">Lose zählen</button></div><div id="advStandBox"></div></section>
@@ -791,6 +792,15 @@ function renderAdventTeam() {
       <div id="advFin">${skelRows(2)}</div></section>`);
   document.querySelectorAll("[data-tn]").forEach((b) => b.addEventListener("click", () => { advTeamN = +b.dataset.tn; document.querySelectorAll("[data-tn]").forEach((x) => x.setAttribute("aria-pressed", x === b)); advEditor(advTeamN); }));
   $("advSeed").addEventListener("click", advSeed);
+  $("advExp").addEventListener("click", async () => {
+    const b = $("advExp"), box = $("advExpBox"); b.disabled = true; b.textContent = "Lädt …";
+    try {
+      const s = await Promise.all(Array.from({ length: 24 }, (_, i) => FB.db.doc("advent/t" + (i + 1)).get()));
+      box.value = JSON.stringify(Object.fromEntries(s.map((d, i) => [i + 1, d.exists ? d.data() : null])), null, 1); box.hidden = false; box.select();
+      try { await navigator.clipboard.writeText(box.value); b.textContent = "Kopiert ✓"; } catch { b.textContent = "Text unten markieren und kopieren"; }
+    } catch (e) { b.textContent = "Fehler: " + (e.code || e.message); }
+    b.disabled = false;
+  });
   $("advE5Go").addEventListener("click", () => advErste5($("advE5").value));
   $("advStand").addEventListener("click", async () => { const t = await advTopf("advStandBox"); if (t) advTopfZeigen(t, "advStandBox"); });
   advEditor(n0); advFinTeam();

@@ -633,3 +633,6 @@ Version 291
 Version 292
 - Team: Casino-Analyse statt Advent-Kachel. Neue Firestore-Regeln nötig (casinoStat).
 - docs/ADVENTSKALENDER.md: so war der Kalender gebaut.
+
+Version 293
+- Team, Advent: Knopf „Alle Texte kopieren“.
