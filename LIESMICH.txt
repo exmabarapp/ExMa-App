@@ -590,3 +590,6 @@ Version 277
 
 Version 278
 - Plinko ersetzt Lucky Dice (105 %, bis 100 Bälle). Power-up: 3 Balken für 10 Bälle.
+
+Version 279
+- Plinko: Antippen oder Halten, langsamer letzter Ball, kleinere Bälle, Anzeige max. Bälle.

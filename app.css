@@ -3995,8 +3995,9 @@ button:not(:disabled):active, a.tile:active, a.mtile:active, a.adv-tile:active, 
 .pl-fach text { font: 800 9.5px var(--f-body); fill: #1a0d05; }
 .pl-fach.hit { animation: plHit .25s ease-out; } @keyframes plHit { 40% { transform: translateY(5px); } }
 .pl-ball { fill: #ffd23f; stroke: #fff6d5; stroke-width: 2; }
-.pl-zahl { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-.casino-page .pl-zahl .cs-btn { min-height: 0; padding: 7px 0; font-size: 12.5px; }
+.casino-page .pl-go { touch-action: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; line-height: 1.15; }
+.pl-go small { display: block; margin-top: 2px; font: 700 11px var(--f-body); opacity: .75; }
+.pl-ball.letzter { fill: #fff; stroke: #ffd23f; filter: drop-shadow(0 0 5px #ffd23f); }
 .pl-zstrich { stroke: #ffd23f; stroke-width: 6; stroke-linecap: round; stroke-dasharray: 1 1; animation: plStrich 1.6s ease-in-out infinite; }
 .pl-finger { animation: plFinger 1.6s ease-in-out infinite; }
 @keyframes plStrich { 0%, 15% { stroke-dashoffset: 1; } 70%, 100% { stroke-dashoffset: 0; } }

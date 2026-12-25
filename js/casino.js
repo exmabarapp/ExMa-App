@@ -1595,7 +1595,8 @@ const Casino = (() => {
   const plPinX = (r, j) => PL_CX + (j - (r + 2) / 2) * PL_D;       /* Reihe r hat r+3 Nadeln */
   const plPos = () => S.pl || (S.pl = { b: [], rest: 0 });
   const plDa = () => hat("wurf") || plPos().rest > 0;              /* Balken-Extra nutzbar */
-  let plZahl = 100, plEdit = false, plGeuebt = false, plLauf = null;
+  const PL_SERIE = 100;                                            /* höchstens so viele je Halten */
+  let plEdit = false, plGeuebt = false, plLauf = null;
 
   /* Balken-Knopf: gesetzte Balken werden grau */
   const plIcon = (n) => `<svg viewBox="-18 -18 36 36" aria-hidden="true"><circle r="16.8" fill="#b8964f"/><circle r="15.4" fill="#7a3d12"/>${[[-9, -5, 3, -10], [-4, 3, 8, -2], [-9, 10, 3, 5]].map((l, i) => `<line x1="${l[0]}" y1="${l[1]}" x2="${l[2]}" y2="${l[3]}" stroke="${i >= 3 - n ? "#8d857a" : "#ffd98a"}" stroke-width="3.6" stroke-linecap="round"/>`).join("")}</svg>`;
@@ -1614,19 +1615,21 @@ const Casino = (() => {
   }
 
   function rDc() {
-    const P = plPos(), lauf = !!plLauf, n = P.b.length;
+    const P = plPos(), n = P.b.length;
     shell("Plinko", `
       <div class="cs-glass pl-kasten">${plBrett()}</div>
       <p class="cs-msg ${tipCls}" id="csMsg">${tip || (plEdit ? "Zieh von Nadel zu Nadel · Balken antippen löscht ihn" : P.rest > 0 ? `Balken gelten noch für ${P.rest} ${P.rest === 1 ? "Ball" : "Bälle"}` : "")}</p>
-      <div class="cs-unten">${setz(lauf)}
-        <div class="pl-zahl" role="group" aria-label="Anzahl Bälle">${[1, 10, 50, 100].map((z) => `<button type="button" class="cs-btn${z === plZahl ? " on" : ""}" data-z="${z}" ${lauf ? "disabled" : ""}>${z} ${z === 1 ? "Ball" : "Bälle"}</button>`).join("")}</div>
-        <div class="cs-row cs-pwrrow"><button type="button" class="cs-go" id="plGo">${lauf ? "Stopp" : "Fallen lassen"}</button>${plDa() ? `<button type="button" class="cs-pwr${plEdit ? " an" : ""}" id="plPwr" aria-label="3 Balken, ${3 - n} übrig" aria-pressed="${plEdit}" ${lauf ? "disabled" : ""}>${plIcon(n)}</button>` : ""}</div>
+      <div class="cs-unten">${setz(false)}
+        <div class="cs-row cs-pwrrow"><button type="button" class="cs-go pl-go" id="plGo">Fallen lassen<small id="plMax"></small></button>${plDa() ? `<button type="button" class="cs-pwr${plEdit ? " an" : ""}" id="plPwr" aria-label="3 Balken, ${3 - n} übrig" aria-pressed="${plEdit}">${plIcon(n)}</button>` : ""}</div>
       </div>`);
     wireSetz();
-    document.querySelectorAll("[data-z]").forEach((b) => b.addEventListener("click", () => { plZahl = +b.dataset.z; rDc(); }));
-    $("plGo").onclick = () => (plLauf ? plEnde() : plStart());
-    if ($("plPwr")) $("plPwr").onclick = () => { plEdit = !plEdit; say(""); rDc(); };
-    if (!lauf && plDa() && (plEdit || n)) plZiehen();
+    plMax(); new MutationObserver(plMax).observe($("csBet"), { childList: true, characterData: true, subtree: true });
+    const go = $("plGo");
+    go.onpointerdown = (e) => { if (e.button) return; e.preventDefault(); plDruck(); };
+    go.onclick = (e) => { if (!e.detail && plDruck()) plLos(); };           /* Tastatur */
+    go.oncontextmenu = (e) => e.preventDefault();
+    if ($("plPwr")) $("plPwr").onclick = () => { if (plLauf) return; plEdit = !plEdit; say(""); rDc(); };
+    if (plDa() && (plEdit || n)) plZiehen();
   }
 
   function plZiehen() {
@@ -1636,7 +1639,7 @@ const Casino = (() => {
     svg.onpointerdown = (e) => { e.preventDefault(); ab = punkt(e); svg.setPointerCapture(e.pointerId); };
     svg.onpointercancel = () => { ab = null; };
     svg.onpointerup = (e) => {
-      if (!ab) return;
+      if (!ab || plLauf) return;
       const a = ab, b = punkt(e), dx = b.x - a.x, P = plPos(); ab = null;
       const r = Math.round((a.y - 26) / 26); if (r < 0 || r > 11) return;
       const gap = (x) => Math.max(0, Math.min(r + 1, Math.floor((x - plPinX(r, 0)) / PL_D)));
@@ -1653,42 +1656,76 @@ const Casino = (() => {
     };
   }
 
-  function plStart() {
+  /* Wie viele Bälle reichen beim gewählten Einsatz? */
+  const plReicht = () => (bet ? Math.min(PL_SERIE, Math.floor((S.chips - (plLauf ? plLauf.offen : 0)) / bet)) : 0);
+  function plMax() {
+    const el = $("plMax"); if (!el) return;
+    const n = plReicht();
+    el.textContent = !bet ? "Antippen: 1 Ball · Halten: Regen" : `${plLauf ? "noch " : "max. "}${n} ${n === 1 ? "Ball" : "Bälle"}`;
+  }
+
+  /* Antippen: ein Ball. Halten: schneller Regen, beim Loslassen kommt noch ein langsamer letzter Ball. */
+  function plDruck() {
     const P = plPos();
-    if (!bet) { say("Erst Chips setzen.", "lose"); return rDc(); }
-    if (bet > S.chips) { say("So viele Chips hast du nicht.", "lose"); return rDc(); }
-    if (P.b.length && plDa() && bet > PL_MAX) { say(`Mit Balken höchstens ${PL_MAX} je Ball.`, "lose"); return rDc(); }
-    plEdit = false; say("");
-    plLauf = { uebrig: plZahl, bet, ein: 0, aus: 0, offen: 0, n: 0, dop: dopAn(), baelle: [], naechster: 0, raf: 0 };
-    rDc();
-    const L = plLauf;
-    const takt = (t) => {
-      if (plLauf !== L) return;
-      const k = document.getElementById("plK"); if (!k) return plEnde();
-      if (L.uebrig > 0 && t >= L.naechster) {
-        if (S.chips - L.offen < L.bet) L.uebrig = 0;
-        else { L.naechster = t + 80; L.uebrig--; plBall(L, k, t); }
+    if (!bet) { say("Erst Chips setzen.", "lose"); rDc(); return false; }
+    if (bet > S.chips - (plLauf ? plLauf.offen : 0)) { toast("So viele Chips hast du nicht."); return false; }
+    if (P.b.length && plDa() && bet > PL_MAX) { toast(`Mit Balken höchstens ${PL_MAX} je Ball.`); return false; }
+    let L = plLauf;
+    if (!L) {
+      plEdit = false; say("");
+      L = plLauf = { bet, ein: 0, aus: 0, offen: 0, n: 0, dop: dopAn(), baelle: [], halten: false, druck: 0, naechster: 0, raf: 0 };
+      /* nicht neu zeichnen: der Knopf unter dem Finger bleibt stehen */
+      document.querySelectorAll(".cs-bet button, .cs-bet input, #plPwr").forEach((x) => (x.disabled = true));
+      const z = document.querySelector(".pl-zeig"); if (z) z.remove();
+      $("plSvg").classList.remove("edit");
+      const m = $("csMsg"); if (m) { m.textContent = ""; m.classList.remove("win", "lose"); }
+      L.raf = requestAnimationFrame((t) => plTakt(L, t));
+    }
+    if (L.halten) return false;
+    L.halten = true; L.druck = 1; L.naechster = performance.now() + 320;
+    plBall(L, performance.now(), false);
+    window.addEventListener("pointerup", plLos); window.addEventListener("pointercancel", plLos); window.addEventListener("blur", plLos);
+    return true;
+  }
+  function plLosgelassen() { window.removeEventListener("pointerup", plLos); window.removeEventListener("pointercancel", plLos); window.removeEventListener("blur", plLos); }
+  function plLos() {
+    plLosgelassen();
+    const L = plLauf; if (!L || !L.halten) return;
+    L.halten = false;
+    if (L.druck > 1 && S.chips - L.offen >= L.bet) plBall(L, performance.now(), true);
+  }
+  function plTakt(L, t) {
+    if (plLauf !== L) return;
+    if (!document.getElementById("plK")) return plEnde();
+    if (L.halten && t >= L.naechster) {
+      const rest = Math.floor((S.chips - L.offen) / L.bet), letzter = L.druck >= PL_SERIE - 1 || rest <= 1;
+      if (rest < 1) { L.halten = false; plLosgelassen(); }
+      else {
+        L.druck++; L.naechster = t + 90; plBall(L, t, letzter);
+        if (letzter) { L.halten = false; plLosgelassen(); }
       }
-      for (let i = L.baelle.length - 1; i >= 0; i--) {
-        const b = L.baelle[i], p = (t - b.t0) / 120, s = Math.floor(p);
-        if (s >= b.weg.length - 1) {                               /* gelandet */
-          L.baelle.splice(i, 1); b.el.remove(); L.offen -= b.win;
-          const bal = document.getElementById("csBal"); if (bal) bal.textContent = kurz(S.chips - L.offen);
-          const f = document.getElementById("plF" + b.fach); if (f) { f.classList.remove("hit"); void f.getBoundingClientRect(); f.classList.add("hit"); }
-          continue;
-        }
-        const a = b.weg[s], z = b.weg[s + 1], u = p - s;
-        b.el.setAttribute("cx", a[0] + (z[0] - a[0]) * u);
-        b.el.setAttribute("cy", a[1] + (z[1] - a[1]) * u * u - Math.sin(Math.PI * u) * 7);
+    }
+    for (let i = L.baelle.length - 1; i >= 0; i--) {
+      const b = L.baelle[i]; let z = t - b.t0, s = 0;
+      while (s < b.weg.length - 1 && z >= b.dauer(s)) z -= b.dauer(s++);
+      if (s >= b.weg.length - 1) {                                 /* gelandet */
+        L.baelle.splice(i, 1); b.el.remove(); L.offen -= b.win;
+        const bal = document.getElementById("csBal"); if (bal) bal.textContent = kurz(S.chips - L.offen);
+        const f = document.getElementById("plF" + b.fach); if (f) { f.classList.remove("hit"); void f.getBoundingClientRect(); f.classList.add("hit"); }
+        plMax();
+        continue;
       }
-      if (!L.uebrig && !L.baelle.length) return plEnde();
-      L.raf = requestAnimationFrame(takt);
-    };
-    L.raf = requestAnimationFrame(takt);
+      const a = b.weg[s], e = b.weg[s + 1], u = Math.max(0, z / b.dauer(s));
+      b.el.setAttribute("cx", a[0] + (e[0] - a[0]) * u);
+      b.el.setAttribute("cy", a[1] + (e[1] - a[1]) * u * u - Math.sin(Math.PI * u) * 7);
+    }
+    if (!L.halten && !L.baelle.length) return plEnde();
+    L.raf = requestAnimationFrame((x) => plTakt(L, x));
   }
 
   /* Weg und Gewinn stehen beim Abwurf fest und werden sofort gebucht; angezeigt wird erst bei der Landung */
-  function plBall(L, k, t) {
+  function plBall(L, t, letzter) {
+    const k = document.getElementById("plK"); if (!k) return;
     const P = plPos(), balken = P.b.length && plDa() && L.bet <= PL_MAX ? P.b.slice() : null;
     if (balken) {
       if (!P.rest) { P.rest = 10; delete rad().wurf; }
@@ -1704,9 +1741,10 @@ const Casino = (() => {
     const win = Math.round(L.bet * PL_M[i]);
     L.ein += L.bet; L.aus += win; L.offen += win; L.n++; chips(win - L.bet);
     const el = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-    el.setAttribute("r", "7"); el.setAttribute("class", "pl-ball"); el.setAttribute("cx", PL_CX); el.setAttribute("cy", -2); k.appendChild(el);
-    L.baelle.push({ t0: t, weg, win, fach: i, el });
+    el.setAttribute("r", "5"); el.setAttribute("class", "pl-ball" + (letzter ? " letzter" : "")); el.setAttribute("cx", PL_CX); el.setAttribute("cy", -2); k.appendChild(el);
+    L.baelle.push({ t0: t, weg, win, fach: i, el, dauer: letzter ? (s) => 150 + s * s * 4 : () => 120 });   /* der letzte wird immer langsamer */
     const bal = document.getElementById("csBal"); if (bal) bal.textContent = kurz(S.chips - L.offen);
+    plMax();
     if (balken) {
       const msg = document.getElementById("csMsg"); if (msg) msg.textContent = P.rest ? `Balken gelten noch für ${P.rest} ${P.rest === 1 ? "Ball" : "Bälle"}` : "Die Balken sind aufgebraucht.";
       if (!P.rest) { const g = document.getElementById("plB"); if (g) setTimeout(() => { g.innerHTML = ""; }, 900); }
@@ -1716,7 +1754,7 @@ const Casino = (() => {
   /* Ende der Serie (auch bei Stopp oder Verlassen): Doppelt und Rettungsring gelten für die ganze Serie */
   function plEnde(still) {
     const L = plLauf; if (!L) return;
-    plLauf = null; cancelAnimationFrame(L.raf);
+    plLauf = null; cancelAnimationFrame(L.raf); plLosgelassen();
     if (!L.n) { if (!still) rDc(); return; }
     const z = abrechnen(L.ein, L.aus, L.dop); chips(z.zurueck - L.aus);
     const netto = z.zurueck - L.ein;
