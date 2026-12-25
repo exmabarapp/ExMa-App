@@ -29,19 +29,18 @@
 
   if (REDUCE) return;
 
-  /* ---- Drücken spürbar machen: Feld federt ein, vom Finger geht ein heller Kreis aus ----
-     Der Kreis liegt über der Seite, so bleibt er auch sichtbar, wenn das Spiel sich sofort neu zeichnet. */
+  /* ---- Tippen: der Knopf wird eingedrückt und federt zurück ----
+     Zeichnet sich das Spiel beim Tippen neu, federt der neue Knopf an derselben Stelle. */
   const DRUCK = "button, a.tile, a.mtile, a.adv-tile, a.club-card, a.tp-hero, a.adv-btn, .tabbar a";
-  document.addEventListener("pointerdown", (e) => {
-    const b = e.target.closest && e.target.closest(DRUCK); if (!b || b.disabled || e.button > 0 || b.matches(HOLD)) return;
-    const r = b.getBoundingClientRect(); if (!r.width || r.width > innerWidth * .98 && r.height > innerHeight * .5) return;
-    const o = document.createElement("span"), k = document.createElement("i"), g = Math.hypot(r.width, r.height) * 2;
-    o.className = "druck"; o.setAttribute("aria-hidden", "true");
-    o.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;border-radius:${getComputedStyle(b).borderRadius}`;
-    k.style.cssText = `left:${e.clientX - r.left - g / 2}px;top:${e.clientY - r.top - g / 2}px;width:${g}px;height:${g}px`;
-    o.appendChild(k); document.body.appendChild(o);
-    setTimeout(() => o.remove(), 500);
-  }, { passive: true });
+  const merk = (b) => (b.id ? "#" + CSS.escape(b.id) : Object.keys(b.dataset).length
+    ? b.tagName + [...b.attributes].filter((a) => a.name.startsWith("data-")).map((a) => `[${a.name}="${CSS.escape(a.value)}"]`).join("") : "");
+  let ziel = null, zielKey = "";
+  document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest(DRUCK); ziel = b && !b.matches(HOLD) ? b : null; zielKey = ziel ? merk(ziel) : ""; }, true);
+  window.addEventListener("click", () => {
+    let b = ziel; ziel = null; if (!b) return;
+    if (!b.isConnected) b = zielKey && document.querySelector(zielKey);
+    if (b && b.animate) b.animate([{ scale: 1 }, { scale: .88, offset: .3 }, { scale: 1.05, offset: .7 }, { scale: 1 }], { duration: 300, easing: "ease-out" });
+  });
   document.addEventListener("touchstart", () => {}, { passive: true });      /* iPhone: ohne das greift :active nicht */
 
   /* ---- Gleitende Pille bei den Umschaltern (Wunsch-Art, Spiel-Liste, Nutzungs-Zeitraum) ---- */

@@ -602,3 +602,6 @@ Version 281
 
 Version 282
 - Drücken mit Animation, kein blaues Markieren.
+
+Version 283
+- Tippen: Knopf wird eingedrückt und federt zurück (statt Lichtkreis).
