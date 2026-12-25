@@ -62,20 +62,29 @@ const Casino = (() => {
     if (!S) {
       const sum = Math.max(100, ids.reduce((a, i) => a + wert(i), 0));
       S = { chips: sum, seen: ids, tag: tag(), qr: [], off: 0, at: Date.now(), saison: !window.__zeitVorschau && now() >= START ? "27" : "" };
-      save(); msgs.push(`Willkommen! Deine Abzeichen sind ${fmt(sum)} Chips wert.`); return msgs;
+      kb(); save(); msgs.push(`Willkommen! Deine Abzeichen sind ${fmt(sum)} Chips wert.`); return msgs;
     }
     if (S.off && !beta()) S.off = 0;
     /* Zum Start fangen alle neu an (Testchips verfallen). Nicht in der Zeit-Vorschau. */
     if (!window.__zeitVorschau && now() >= START && S.saison !== "27") {
-      S.saison = "27"; S.rad = {}; S.chips = Math.max(100, ids.reduce((a, i) => a + wert(i), 0)); S.seen = ids; S.at = now().getTime(); save(); melden();
+      S.saison = "27"; S.rad = {}; S.chips = Math.max(100, ids.reduce((a, i) => a + wert(i), 0)); S.seen = ids; S.at = now().getTime(); S.kb = kbNeu(); save(); melden();
       msgs.push(`ExMa Royale ist offen: du startest mit ${fmt(S.chips)} Chips.`);
     }
     const neu = ids.filter((i) => !S.seen.includes(i));
     if (neu.length) { S.seen.push(...neu); const plus = neu.reduce((a, i) => a + wert(i), 0); if (plus && !vorbei()) { chips(plus); msgs.push(`Neues Abzeichen: +${fmt(plus)} Chips`); } }
-    if (S.tag !== tag()) { S.tag = tag(); if (S.chips < 100 && !vorbei()) { S.chips = 100; S.at = now().getTime(); msgs.push("Neuer Tag: wieder aufgefüllt auf 100 Chips"); } }
+    if (S.tag !== tag()) { S.tag = tag(); if (S.chips < 100 && !vorbei()) { kb().p += 100 - S.chips; S.chips = 100; S.at = now().getTime(); msgs.push("Neuer Tag: wieder aufgefüllt auf 100 Chips"); } }
     save(); return msgs;
   }
-  function chips(d) { S.chips = Math.min(1e15, Math.max(0, Math.floor(S.chips + d)));   /* 1e15 nur technisch, wie in firestore.rules */ S.at = now().getTime(); save(); melden();
+  /* Kontobuch zur Prüfung: Start, alle Zu- und Abgänge und die Runden je Spiel. Muss immer zum Chip-Stand passen. */
+  const kbNeu = () => ({ s: S.chips, p: 0, m: 0, g: {} });
+  const kb = () => S.kb || (S.kb = kbNeu());
+  function kontobuch(spiel, e, a) {
+    if (!S) return;
+    const g = kb().g, x = g[spiel] || (g[spiel] = { r: 0, e: 0, a: 0, max: 0 });
+    x.r++; x.e += e; x.a += a; x.max = Math.max(x.max, a - e); save();
+  }
+  function chips(d) { const k = kb(); if (d > 0) k.p += Math.floor(d); else k.m += Math.ceil(-d);
+    S.chips = Math.min(1e15, Math.max(0, Math.floor(S.chips + d)));   /* 1e15 nur technisch, wie in firestore.rules */ S.at = now().getTime(); save(); melden();
     clearTimeout(highT); highT = setTimeout(() => Badges.hoch(S.chips), 6000); }
   let highT = 0;
   const abz = (id, ms) => setTimeout(() => Badges.unlock(id), ms || 0);
@@ -104,6 +113,7 @@ const Casino = (() => {
     try {
       await FB.db.doc(`${col()}/${FB.user.uid}`).set({ name: S.name, stg: S.stg || "", mat: S.mat || "", chips: S.chips, at: FB.fv.serverTimestamp() });
       gemeldet = S.chips; live.t = 0;
+      if (col() === "casino") { const k = kb(); await FB.db.doc(`casinoLog/${FB.user.uid}`).set({ s: k.s, p: k.p, m: k.m, g: k.g, chips: S.chips, at: FB.fv.serverTimestamp() }); }
     } catch (e) { console.warn("Casino melden", e); }
   }
   document.addEventListener("visibilitychange", () => { if (document.hidden) melden(true); });
@@ -625,7 +635,7 @@ const Casino = (() => {
         <input id="csStg" maxlength="40" placeholder="Studiengang" value="${esc(S.stg || studiengang())}">
         <div class="adv-mats">${["24", "25", "26"].map((m) => `<button type="button" data-mat="${m}" aria-pressed="${(S.mat || store.get("exmaMatrikel")) === m}">${m}er</button>`).join("")}</div>
         <button type="submit" class="adv-btn">Los geht’s</button>
-        <small>In der Rangliste sehen andere nur deinen Namen.</small></form></div>`;
+        <small>In der Rangliste sehen andere nur deinen Namen. Das Clubteam sieht zur Prüfung deinen Spielverlauf.</small></form></div>`;
     /* Nur fürs Clubteam (Team-Login): Chips zum Testen. Team steht ab dem Start ohnehin nicht in der Rangliste. */
     const teamKnopf = istTeam() && !vorbei() ? `<button type="button" class="cs-btn gd" id="csTeamAuf">Team-Test</button>` : "";
     shell("ExMa Royale", `
@@ -1079,6 +1089,7 @@ const Casino = (() => {
     });
     const netto = zurueck - einsatz, z = abrechnen(einsatz, zurueck, bj.dop);
     if (z.zurueck) chips(z.zurueck);
+    CasinoStat.runde("bj", einsatz, z.zurueck, [...(bj.hs.length > 1 ? ["bj_teilen"] : []), ...(bj.hs.some((h) => h.dbl) ? ["bj_doppeln"] : [])]);
     bj.erg = netto > 0 ? "win" : zurueck === 0 ? "lose" : "push"; bj.plus = Math.max(0, z.netto);
     if (bj.hs.length > 1) say(`${txt.join(" · ")} – ${netto > 0 ? "+" + fmt(netto) : netto < 0 ? "−" + fmt(-netto) : "±0"}`, netto > 0 ? "win" : netto < 0 ? "lose" : "");
     else if (txt[0] === "überkauft") say("Überkauft – leider verloren.", "lose");
@@ -1837,7 +1848,7 @@ const Casino = (() => {
   document.addEventListener("click", (e) => { if (e.target.closest && e.target.closest(".cs-royal")) rangDirekt = !!e.target.closest(".rbalken"); }, true);
 
   return {
-    tile, aktiv, render: () => { if (!$("detail").classList.contains("casino-page")) { view = "lobby"; reset(); say(""); } render(); },
+    tile, aktiv, kontobuch, render: () => { if (!$("detail").classList.contains("casino-page")) { view = "lobby"; reset(); say(""); } render(); },
     open() { view = "lobby"; reset(); say(""); render(); if (rangDirekt && !$("csPop")) { rangDirekt = false; setTimeout(rangAuf, 250); } },
   };
 })();

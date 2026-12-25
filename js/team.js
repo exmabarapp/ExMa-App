@@ -582,6 +582,7 @@ const CasinoStat = (() => {
   }
   /* eine Runde (bei Plinko: eine Serie mit n Kugeln) */
   function runde(spiel, einsatz, zurueck, details = [], n = 1) {
+    Casino.kontobuch(spiel, einsatz, zurueck);
     const g = `g.${spiel}.`, m = (() => { try { return JSON.parse(localStorage.getItem("exmaCasino")).mat; } catch { return ""; } })() || store.get("exmaMatrikel") || "x", h = berlin({ hour: "2-digit", hourCycle: "h23" }).formatToParts(new Date()).find((x) => x.type === "hour").value;
     zaehle([[g + "r", n], [g + "e", einsatz], [g + "a", zurueck], [g + (zurueck > einsatz ? "w" : zurueck < einsatz ? "l" : "p")],
       [`m.${m}.r`, n], [`m.${m}.e`, einsatz], [`m.${m}.a`, zurueck], [`h.${+h}`, n],
@@ -624,12 +625,30 @@ function renderCasinoStat() {
   document.querySelectorAll("[data-csa]").forEach((b) => b.addEventListener("click", () => { csaSicht = b.dataset.csa; document.querySelectorAll("[data-csa]").forEach((x) => x.classList.toggle("on", x === b)); csaZeigen(); }));
   csaZeigen();
 }
+/* Passt der Chip-Stand zum Kontobuch? Warnt nur, wenn etwas zu viel ist (abgebrochene Runden kosten nur Chips). */
+function csaPruef(p, k, i) {
+  const z = (n) => Math.round(n).toLocaleString("de-DE"), warn = [];
+  const spiele = Object.entries((k && k.g) || {}), NAME = { bj: "Blackjack", pk: "Poker", rl: "Roulette", kf: "Diamanten", dc: "Plinko" };
+  if (!k) warn.push("kein Kontobuch");
+  else {
+    const soll = k.s + k.p - k.m, netto = spiele.reduce((a, [, g]) => a + g.a - g.e, 0), extras = k.p - k.m - netto;
+    if (k.chips > soll) warn.push(`${z(k.chips - soll)} Chips mehr als erspielt`);
+    if (p.chips !== k.chips && p.at && k.at && p.at.seconds > k.at.seconds + 60) warn.push("Rangliste weicht vom Kontobuch ab");
+    if (k.s > 20000) warn.push("Start ungewöhnlich hoch: " + z(k.s));
+    if (extras > 40000) warn.push(`${z(extras)} Chips ohne passendes Spiel`);
+  }
+  return `<details class="nz-note"><summary>${warn.length ? "⚠️" : "✅"} ${i + 1}. ${esc(p.name)} · <b>${z(p.chips)}</b></summary>
+    ${warn.map((w) => `<div>⚠️ ${w}</div>`).join("")}
+    ${k ? `<div>Start ${z(k.s)}</div>${spiele.map(([s, g]) => `<div>${NAME[s] || s}: ${z(g.r)} Runden, ${g.e ? Math.round(100 * g.a / g.e) : 0} % zurück, größter Gewinn ${z(g.max)}</div>`).join("")}` : ""}</details>`;
+}
 async function csaZeigen() {
   const box = $("csaBox"); if (!box) return;
   if (!csaDaten) {
     try {
       const [s, r] = await Promise.all([FB.db.collection("casinoStat").get(), FB.db.collection("casino").get()]);
-      csaDaten = { tage: s.docs.map((d) => [d.id.slice(0, 10), d.data()]), spieler: r.docs.map((d) => d.data()) };
+      csaDaten = { tage: s.docs.map((d) => [d.id.slice(0, 10), d.data()]), spieler: r.docs.map((d) => ({ ...d.data(), id: d.id })) };
+      const top = [...csaDaten.spieler].sort((a, b) => b.chips - a.chips).slice(0, 10);
+      csaDaten.pruef = await Promise.all(top.map(async (p) => { const d = await FB.db.doc("casinoLog/" + p.id).get(); return [p, d.exists ? d.data() : null]; }));
     } catch (e) { box.innerHTML = `<p class="prost-small">Fehler (${esc(e.code || e.message)}). Sind die neuen Firestore-Regeln veröffentlicht?</p>`; return; }
   }
   const sum = {}, dazu = (a, b) => { for (const [k, v] of Object.entries(b)) if (typeof v === "number") a[k] = (a[k] || 0) + v; else dazu(a[k] || (a[k] = {}), v); };
@@ -682,5 +701,6 @@ async function csaZeigen() {
     ${gruppe("mat", "ohne", "Matrikel")}
     ${gruppe("stg", "ohne", "Studiengang")}
     ${spieler.length ? kpi([[zahl(chips[Math.floor(chips.length / 2)]), "mittlerer Kontostand"], [zahl(chips[chips.length - 1]), "höchster"], [zahl(chips.filter((c) => !c).length), "bei 0"]]) : ""}
-    ${balken("Top 10", "Chips", [...spieler].sort((a, b) => b.chips - a.chips).slice(0, 10).map((p, i) => [`${i + 1}. ${p.name}`, p.chips]))}`;
+    <h4>Top 10 – Prüfung <span>Chips</span></h4>
+    ${csaDaten.pruef.map(([p, k], i) => csaPruef(p, k, i)).join("") || `<p class="prost-small">Noch keine Spieler.</p>`}`;
 }

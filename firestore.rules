@@ -83,6 +83,15 @@ service cloud.firestore {
       allow delete: if c in ['casino', 'casinoTest'] && (isTeam() || (signedIn() && request.auth.uid == uid));
     }
 
+    // Casino-Kontobuch pro Spieler zur Prüfung. Lesen nur Team.
+    match /casinoLog/{uid} {
+      allow read: if isTeam();
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['s', 'p', 'm', 'g', 'chips', 'at'])
+        && request.resource.data.at == request.time;
+      allow delete: if isTeam() || (signedIn() && request.auth.uid == uid);
+    }
+
     // Casino-Analyse: nur Tages-Summen ohne Namen. Lesen nur Team.
     match /casinoStat/{id} {
       allow read: if isTeam();

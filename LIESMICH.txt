@@ -638,3 +638,7 @@ Version 293
 - Team, Advent: Knopf „Alle Texte kopieren“.
 
 Casino-Icon (25.12.): wird vom 4.1. bis 20.1.2027 beim Veröffentlichen eingesetzt (static.yml, scripts/casino-icon.sh).
+
+Version 294
+- Casino: Kontobuch je Spieler, Top-10-Prüfung in der Casino-Analyse. Neue Firestore-Regeln (casinoLog).
+- Normale Blackjack-Runden werden jetzt in der Analyse mitgezählt.
