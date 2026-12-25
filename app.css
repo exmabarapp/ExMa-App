@@ -3926,3 +3926,15 @@ button:not(:disabled):active, a.tile:active, a.mtile:active, a.adv-tile:active, 
 .sl-fuss i { position: absolute; left: -6px; top: -3.5px; width: 14px; height: 7px; border-radius: 6px; background: #0b0b0e; box-shadow: 0 1px 0 rgba(255,255,255,.15); }
 .casino-page:has(.cs-rangfeld.auf, .cs-pop:not([hidden])) .cs-saal * { animation-play-state: paused !important; }
 @media (prefers-reduced-motion: reduce) { .sl-gast { animation: none; } }
+
+/* v275: Chip-Bubbles beim Roulette, Team-Test */
+.casino-page .rl-tisch { position: relative; overflow: visible; }
+.rl-blase { position: absolute; z-index: 6; width: 0; height: 0; }
+.rl-blase button { position: absolute; bottom: 5px; width: 40px; height: 40px; border-radius: 50%; border: 2px solid #ffe2a0; background: #1f1712; color: #ffe2a0; font: 800 19px/1 var(--f-body); box-shadow: 0 6px 16px rgba(0,0,0,.55); cursor: pointer; }
+.rl-blase button:first-child { right: 3px; } .rl-blase button:last-child { left: 3px; background: #8a1426; }
+.rl-blase.neu button { animation: rlBlase .32s cubic-bezier(.2,1.7,.4,1) both; }
+.rl-blase.neu button:last-child { animation-delay: .05s; }
+@keyframes rlBlase { from { opacity: 0; transform: translateY(26px) scale(.2); } }
+.cs-team { display: grid; gap: 10px; text-align: center; }
+.cs-team > div { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+@media (prefers-reduced-motion: reduce) { .rl-blase.neu button { animation: none; } }

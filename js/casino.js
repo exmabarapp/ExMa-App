@@ -606,6 +606,9 @@ const Casino = (() => {
     welle(false, () => { if (!rangOffen) el.hidden = true; });
   }
 
+  /* Nur Team: alle Extras zum Ausprobieren */
+  const TEST_EX = { rettung: "Rettungsring", dop: "Doppelt (5 Min)", blind: "Blindgänger", tausch: "Extra-Tausch", wurf: "Zweiter Wurf", spion: "Spion" };
+  let teamAuf = false;
   function lobby() {
     const r = rangliste(), me = r.findIndex((x) => x.me), zeig = r.slice(0, 5);
     if (me >= 5) zeig.push(r[me]);
@@ -627,7 +630,7 @@ const Casino = (() => {
         <button type="submit" class="adv-btn">Los geht’s</button>
         <small>In der Rangliste sehen andere nur deinen Namen.</small></form></div>`;
     /* Nur fürs Clubteam (Team-Login): Chips zum Testen. Team steht ab dem Start ohnehin nicht in der Rangliste. */
-    const teamKnopf = istTeam() && !vorbei() ? `<button type="button" class="cs-btn gd" id="csTeam1000">Team +1.000</button>` : "";
+    const teamKnopf = istTeam() && !vorbei() ? `<button type="button" class="cs-btn gd" id="csTeamAuf">Team-Test</button>` : "";
     shell("ExMa Royale", `
       ${anm}${ende}
       <div class="cs-hero">
@@ -645,6 +648,11 @@ const Casino = (() => {
         <div class="cs-radhalter"><span class="zeiger"></span><div class="cs-scheibe" id="csScheibe">${radBild()}</div></div>
         <p id="radText" aria-live="polite">Ein Dreh pro Tag.</p>
         <button type="button" class="adv-btn" id="radLos">Drehen</button></div></div>
+      ${teamKnopf ? `<div class="cs-pop" id="csTeam" ${teamAuf ? "" : "hidden"}><div class="cs-glass cs-anm cs-team"><b>Team-Test</b>
+        <div>${Object.entries(TEST_EX).map(([k, n]) => `<button type="button" class="cs-btn${hat(k) ? " gd" : ""}" data-gib="${k}">${n}${hat(k) ? " ✓" : ""}</button>`).join("")}</div>
+        <div><button type="button" class="cs-btn" data-gib="alle">Alle geben</button><button type="button" class="cs-btn" data-gib="weg">Alle weg</button>
+        <button type="button" class="cs-btn" data-gib="rad">Rad neu drehen</button><button type="button" class="cs-btn" data-gib="chips">+1.000 Chips</button></div>
+        <button type="button" class="adv-btn" id="csTeamZu">Schließen</button></div></div>` : ""}
       <div class="cs-pop" id="csRegeln" hidden><div class="cs-glass cs-anm adv-form"><b>So läuft’s</b>
         <p class="cs-dim">Start: Abzeichen zählen grün 10, blau 25, rot 50, lila 100, gold 250 – mindestens 100 Chips. Neue Abzeichen bringen ihren Wert dazu. Wer unter 100 fällt, bekommt am nächsten Tag wieder 100.</p>
         <p class="cs-dim">Du kannst alles setzen. Beim Roulette musst du aber verlieren können, und den Bonus auf die Quote gibt es nur mit echtem Risiko: Wer fast alle Felder abdeckt, bekommt ihn nicht. Wer alle fünf Würfel-Felder setzt, bekommt höchstens den Einsatz zurück. Die Würfel-Leiter endet bei ${fmt(MAXPOT)}, mehr als 1.000.000 Chips gehen nicht.</p>
@@ -661,7 +669,20 @@ const Casino = (() => {
     $("csRegel").addEventListener("click", () => { $("csRegeln").hidden = false; });
     $("csRegelZu").addEventListener("click", () => { $("csRegeln").hidden = true; });
     document.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => { view = b.dataset.go; say(""); reset(); render(); }));
-    if ($("csTeam1000")) $("csTeam1000").addEventListener("click", () => { if (!istTeam()) return; chips(1000); toast("+1.000 Chips"); render(); });
+    if ($("csTeamAuf")) {
+      $("csTeamAuf").onclick = () => { teamAuf = true; $("csTeam").hidden = false; };
+      $("csTeamZu").onclick = () => { teamAuf = false; $("csTeam").hidden = true; };
+      document.querySelectorAll("[data-gib]").forEach((b) => b.addEventListener("click", () => {
+        if (!istTeam()) return;
+        const g = b.dataset.gib, gib = (k) => { rad()[k] = k === "rettung" ? tag() : now().getTime() + (k === "dop" ? 3e5 : 864e5); };
+        if (g === "chips") { chips(1000); toast("+1.000 Chips"); }
+        else if (g === "rad") { delete rad().letzt; teamAuf = false; }
+        else if (g === "weg") Object.keys(TEST_EX).forEach((k) => delete rad()[k]);
+        else if (g === "alle") Object.keys(TEST_EX).forEach(gib);
+        else if (hat(g)) delete rad()[g]; else gib(g);
+        save(); render();
+      }));
+    }
     if ($("csAnmForm")) {
       let mat = S.mat || store.get("exmaMatrikel") || "";
       $("csAnmForm").querySelectorAll("[data-mat]").forEach((b) => b.addEventListener("click", () => { mat = b.dataset.mat; $("csAnmForm").querySelectorAll("[data-mat]").forEach((x) => x.setAttribute("aria-pressed", x === b)); }));
@@ -882,7 +903,7 @@ const Casino = (() => {
   const BJ_T = 430;                    /* Abstand zwischen zwei Karten */
   /* Nach dem Geben/Tauschen zum Tisch hochscrollen, damit man die Karten fliegen sieht (der Knopf liegt weiter unten) */
   const nachOben = () => { const d = $("detail"); if (d && d.scrollTop > 0) d.scrollTo({ top: 0, behavior: "smooth" }); };
-  function reset() { clearTimeout(bjTimer); bjPlan = null; busy = false; bj = null; pk = null; rl = { bets: {}, hist: [], wert: 10, last: null, rot: 0, recent: [], gew: null }; kf = null; dc = { sel: [], w: [3, 4], pot: 0, stufe: 0 }; }
+  function reset() { rlBlaseWeg(); clearTimeout(bjTimer); bjPlan = null; busy = false; bj = null; pk = null; rl = { bets: {}, hist: [], wert: 10, last: null, rot: 0, recent: [], gew: null }; kf = null; dc = { sel: [], w: [3, 4], pot: 0, stufe: 0 }; }
   const bjCard = () => ({ r: rnd(13), s: rnd(4) });
   function bjVal(h) { let t = 0, a = 0; for (const c of h) { if (c.r === 12) { t += 11; a++; } else t += c.r >= 8 ? 10 : c.r + 2; } while (t > 21 && a) { t -= 10; a--; } return t; }
 
@@ -1391,6 +1412,28 @@ const Casino = (() => {
   }
   /* Tischregel: Es muss mindestens eine Zahl geben, bei der man Chips verliert */
   const rlOhneRisiko = (bets) => { const e = Object.values(bets).reduce((a, b) => a + b, 0); return KESSEL.every((z) => rlZahlt(bets, z).zurueck >= e); };
+  /* Bubbles ↶ (letzten Chip) und ✕ (Feld räumen), ploppen aus dem Chip und verschwinden von selbst */
+  let blase = null, blaseUhr = 0;
+  function rlBlaseWeg() { blase = null; clearTimeout(blaseUhr); const el = $("rlBlase"); if (el) el.remove(); }
+  function rlBlase(k) {
+    const neu = k !== undefined && k !== blase;
+    if (k !== undefined) { blase = k; clearTimeout(blaseUhr); blaseUhr = setTimeout(rlBlaseWeg, 3000); }
+    const alt = $("rlBlase"); if (alt) alt.remove();
+    const t = document.querySelector(".rl-tisch"), f = t && blase && t.querySelector(`[data-k="${blase}"]`);
+    if (!f || !rl.bets[blase] || busy) return;
+    const el = document.createElement("div"); el.id = "rlBlase"; el.className = "rl-blase" + (neu ? " neu" : "");
+    el.style.left = `${Math.min(t.clientWidth - 44, Math.max(44, f.offsetLeft + f.offsetWidth / 2))}px`;
+    el.style.top = `${f.offsetTop}px`;
+    el.innerHTML = `<button type="button" data-b="1" aria-label="Letzten Chip zurücknehmen">↶</button><button type="button" data-b="x" aria-label="Feld abräumen">✕</button>`;
+    el.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-b]"); if (!b || busy) return;
+      const feld = blase, i = rl.hist.map((h) => h[0]).lastIndexOf(feld);
+      if (b.dataset.b === "x") { delete rl.bets[feld]; rl.hist = rl.hist.filter((h) => h[0] !== feld); }
+      else if (i >= 0) { rl.bets[feld] -= rl.hist[i][1]; rl.hist.splice(i, 1); if (rl.bets[feld] <= 0) delete rl.bets[feld]; }
+      say(""); rRl(); if (rl.bets[feld]) rlBlase(feld); else rlBlaseWeg();
+    });
+    t.appendChild(el);
+  }
   function rRl() {
     const sum = rlSumme(), dis = busy ? "disabled" : "";
     const feld = (k, cls, area, label) => `<button type="button" class="rl-f ${cls}${rl.bets[k] ? " has" : ""}${rl.gew && rl.gew.includes(k) ? " win" : ""}" data-k="${k}" style="grid-area:${area}" ${dis}>${label}${rlMarke(k)}</button>`;
@@ -1410,18 +1453,19 @@ const Casino = (() => {
       <p class="cs-msg rl-msg ${tipCls}" id="csMsg">${tip || stat}</p>
       <div class="rl-tisch">${tisch}</div>
       <div class="rl-chips">${[10, 25, 50, 100, 250].map((v) => `<button type="button" class="cs-chip${rl.wert === v ? " on" : ""}" data-w="${v}" aria-label="Chip-Wert ${v}" ${dis}>${ch(FARBE[v], v)}</button>`).join("")}</div>
-      <div class="cs-row"><button type="button" class="cs-btn" id="rlUndo" ${busy || !rl.hist.length ? "disabled" : ""}>↶ Zurück</button><button type="button" class="cs-btn" id="rlClr" ${busy || !sum ? "disabled" : ""}>Abräumen</button><button type="button" class="cs-go" id="rlGo" style="flex:1.6" ${busy ? "disabled" : ""}>Drehen</button></div>`);
+      <div class="cs-row"><button type="button" class="cs-btn" id="rlClr" ${busy || !sum ? "disabled" : ""}>Abräumen</button><button type="button" class="cs-go" id="rlGo" style="flex:1.6" ${busy ? "disabled" : ""}>Drehen</button></div>`);
     rlBall(0, rl.last === null ? "bahn" : "fach");
     document.querySelectorAll("[data-k]").forEach((b) => b.addEventListener("click", () => {
       if (busy) return;
       if (rlSumme() + rl.wert > S.chips) { say("So viele Chips hast du nicht.", "lose"); return rRl(); }
-      const k = b.dataset.k; rl.bets[k] = (rl.bets[k] || 0) + rl.wert; rl.hist.push([k, rl.wert]); rl.gew = null; say(""); rRl();
+      const k = b.dataset.k; rl.bets[k] = (rl.bets[k] || 0) + rl.wert; rl.hist.push([k, rl.wert]); rl.gew = null; say(""); rRl(); rlBlase(k);
     }));
+    rlBlase();
     document.querySelectorAll("[data-w]").forEach((b) => b.addEventListener("click", () => { if (busy) return; rl.wert = +b.dataset.w; say(""); rRl(); }));
-    $("rlUndo").onclick = () => { const l = rl.hist.pop(); if (l) { rl.bets[l[0]] -= l[1]; if (rl.bets[l[0]] <= 0) delete rl.bets[l[0]]; } say(""); rRl(); };
-    $("rlClr").onclick = () => { rl.bets = {}; rl.hist = []; rl.gew = null; say(""); rRl(); };
+    $("rlClr").onclick = () => { rlBlaseWeg(); rl.bets = {}; rl.hist = []; rl.gew = null; say(""); rRl(); };
     $("rlGo").onclick = () => {
       if (busy) return;
+      rlBlaseWeg();
       const einsatz = rlSumme();
       if (!einsatz) { say("Erst Chips auf den Tisch legen.", "lose"); return rRl(); }
       if (rlOhneRisiko(rl.bets)) { say("So kannst du nicht verlieren – nimm ein Feld weg.", "lose"); return rRl(); }
