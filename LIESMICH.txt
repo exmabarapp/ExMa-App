@@ -605,3 +605,6 @@ Version 282
 
 Version 283
 - Tippen: Knopf wird eingedrückt und federt zurück (statt Lichtkreis).
+
+Version 284
+- Seiten blenden ihre Teile nacheinander ein, auch wenn nach dem Skeleton die Daten kommen.

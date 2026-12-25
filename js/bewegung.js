@@ -84,13 +84,33 @@
     setTimeout(() => { if (b.isConnected) { b.classList.remove("prog"); b.style.removeProperty("--pg"); } }, 3500);
   });
 
-  /* ---- Weicher Seitenwechsel ---- */
-  addEventListener("hashchange", () => {
-    const v = document.getElementById(location.hash.length > 1 ? "detail" : "menu");
-    if (v && v.animate) v.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180, easing: "ease-out" });
-  });
+  /* ---- Nacheinander einblenden: bei jedem Seitenwechsel und wenn nach dem Skeleton die Daten kommen ---- */
+  const nacheinander = (els) => els.filter((el) => el.offsetParent && el.animate && !el.matches(".pgp, .view, [aria-hidden=true], .skel, .sr-only")).forEach((el, i) =>
+    el.animate([{ opacity: 0, translate: "0 18px" }, { opacity: 1, translate: "0 0" }],
+      { duration: 450, delay: Math.min(i, 9) * 60, easing: "cubic-bezier(.2,.8,.2,1)", fill: "backwards" }));
+  const teile = (box) => {                               /* durch reine Hüllen nach innen gehen */
+    const echt = (el) => !el.matches(".pgp, [aria-hidden=true]");
+    let k = [...box.children].filter(echt);
+    for (let n = 0; n < 4; n++) {
+      const sicht = k.filter((el) => el.offsetParent);
+      const gross = sicht.find((el) => el.children.length > 2 && el.offsetHeight > box.offsetHeight * .6);
+      if (sicht.length === 1 && sicht[0].children.length) k = [...sicht[0].children].filter(echt);
+      else if (gross) k = k.flatMap((el) => (el === gross ? [...el.children].filter(echt) : [el]));
+      else break;
+    }
+    return k;
+  };
+  addEventListener("hashchange", () => requestAnimationFrame(() => {
+    const id = location.hash.slice(1);
+    const v = document.getElementById(!id ? "menuGrid" : id === "ranking" ? "club" : "detail");
+    if (v) nacheinander(teile(v));
+  }));
+  new MutationObserver((liste) => liste.forEach((m) => {
+    const weg = [...m.removedNodes].some((n) => n.nodeType === 1 && (n.matches(".skel") || n.querySelector(".skel")));
+    if (weg && m.target.isConnected && !m.target.querySelector(".skel")) nacheinander([...m.target.children]);
+  })).observe(document.body, { subtree: true, childList: true });
 
-  /* ---- Karten nacheinander: nur beim ersten Öffnen der Startseite ---- */
+  /* ---- Karten auf der Startseite beim ersten Öffnen ---- */
   const g = document.getElementById("menuGrid");
   if (g) { g.classList.add("stg"); setTimeout(() => g.classList.remove("stg"), 1600); }
 })();
