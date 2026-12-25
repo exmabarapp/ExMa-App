@@ -52,8 +52,8 @@ const Casino = (() => {
   function ownBadges() { try { return Object.keys(JSON.parse(localStorage.getItem("exmaBadges")) || {}); } catch { return []; } }
   function wert(id) {
     const m = /^(.+)-(\d)$/.exec(id);
-    if (m && BADGE_STUFEN[m[1]]) return WERT[+m[2]] || 0;
-    const b = Badges.BMAP[id]; return b ? (WERT[b.tier] || 0) : 0;
+    if (m && m[1] !== "high" && BADGE_STUFEN[m[1]]) return WERT[+m[2]] || 0;
+    const b = Badges.BMAP[id]; return b && b.cat !== "Casino" ? (WERT[b.tier] || 0) : 0;   /* Casino-Abzeichen geben keine Chips */
   }
   /* Startet beim ersten Öffnen, rechnet neue Abzeichen und das Nachfüllen ein. Gibt Meldungen zurück. */
   function sync() {
@@ -75,7 +75,10 @@ const Casino = (() => {
     if (S.tag !== tag()) { S.tag = tag(); if (S.chips < 100 && !vorbei()) { S.chips = 100; S.at = now().getTime(); msgs.push("Neuer Tag: wieder aufgefüllt auf 100 Chips"); } }
     save(); return msgs;
   }
-  function chips(d) { S.chips = Math.min(1e15, Math.max(0, Math.floor(S.chips + d)));   /* 1e15 nur technisch, wie in firestore.rules */ S.at = now().getTime(); save(); melden(); }
+  function chips(d) { S.chips = Math.min(1e15, Math.max(0, Math.floor(S.chips + d)));   /* 1e15 nur technisch, wie in firestore.rules */ S.at = now().getTime(); save(); melden();
+    clearTimeout(highT); highT = setTimeout(() => Badges.hoch(S.chips), 6000); }
+  let highT = 0;
+  const abz = (id, ms) => setTimeout(() => Badges.unlock(id), ms || 0);
 
   /* ---------- Live-Rangliste über Firebase ----------
      Ein Dokument pro Gerät: casino/{uid} = { name, mat, chips, at }. Sparsam:
@@ -821,6 +824,7 @@ const Casino = (() => {
       if (!$("radText")) return;
       $("radText").textContent = text; $("radText").classList.add("da");
       knopf.disabled = false; knopf.textContent = "Super!"; knopf.onclick = radZu;
+      abz("rad", 1500);
       if (isNaN(+k)) {
         radPause = sek;
         const feld = $("csRad").querySelector(".cs-radfeld");
@@ -1033,6 +1037,7 @@ const Casino = (() => {
         const T = BJ_T, P = bj.hs[0];
         bjPlan = { p: { "0:0": 0, "0:1": 2 * T }, d: { 0: T, 1: 3 * T }, flip: null, wert: 3 * T + 450, ende: 3 * T + 450 };
         if (bjVal(P.p) === 21) {
+          abz("blackjack", 2800);
           bj.done = true; const bal = S.chips;
           if (bjVal(bj.d) === 21) { bj.erg = "push"; chips(P.bet); say("Beide Blackjack – Einsatz zurück."); }
           else { bj.erg = "win"; const z = abrechnen(P.bet, P.bet + Math.floor(P.bet * 1.5), bj.dop); bj.plus = z.netto; chips(z.zurueck); say(`Blackjack! +${fmt(Math.floor(P.bet * 1.5))}${z.txt}`, "win"); }
@@ -1394,6 +1399,7 @@ const Casino = (() => {
         const v = pkVergleich(pk.h, pk.d), kat = pkEval(pk.h), bal = S.chips;
         const roh = v > 0 && kat ? pk.bet * pkQuote(kat) : v >= 0 ? pk.bet : 0, z = abrechnen(pk.bet, roh, pk.dop);
         if (z.zurueck) chips(z.zurueck);
+        if (["Full House", "Vierling", "Fünfling"].includes((PK[PKKAT.indexOf(kat)] || [])[0])) abz("vollhaus", ende + 800);
         if (v > 0 && kat) say(`${PK[PKKAT.indexOf(kat)][0]}! +${fmt(Math.floor(roh) - pk.bet)}`, "win");
         else if (v > 0) say("Beide ohne Paar, dein Symbol ist höher – Einsatz zurück.");
         else if (v === 0) say("Gleichstand – Einsatz zurück.");
@@ -1585,7 +1591,7 @@ const Casino = (() => {
       };
     }
   }
-  function kfCash() { const m = kfMult(kf.open.length, kf.n), roh = Math.floor(kf.bet * m), z = abrechnen(kf.bet, roh, kf.dop); chips(z.zurueck); kf.done = true; kf.cash = true; say(`Mitgenommen: +${fmt(roh - kf.bet)}${m >= 100 ? " (×100 erreicht)" : ""}${z.txt}`, "win"); rKf(); }
+  function kfCash() { const m = kfMult(kf.open.length, kf.n), roh = Math.floor(kf.bet * m), z = abrechnen(kf.bet, roh, kf.dop); chips(z.zurueck); kf.done = true; kf.cash = true; if (m >= 10) abz("schatz", 900); say(`Mitgenommen: +${fmt(roh - kf.bet)}${m >= 100 ? " (×100 erreicht)" : ""}${z.txt}`, "win"); rKf(); }
 
   /* ---------- Plinko: 16 Reihen, ~101 % zurück. Power-up: 3 Balken für 10 Bälle (höchstens 250 je Ball) ---------- */
   const PL_M = [16, 9, 2, 1.4, 1.4, 1.2, 1.1, 1, .6, 1, 1.1, 1.2, 1.4, 1.4, 2, 9, 16];
@@ -1740,6 +1746,7 @@ const Casino = (() => {
     }
     weg.push([PL_CX + (i - 8) * PL_D, plY(16) - 4]);
     const win = Math.round(L.bet * PL_M[i]);
+    if (PL_M[i] >= 16) L.top = true;
     L.ein += L.bet; L.aus += win; L.offen += win; L.n++; chips(win - L.bet);
     const el = document.createElementNS("http://www.w3.org/2000/svg", "circle");
     el.setAttribute("r", "4"); el.setAttribute("class", "pl-ball" + (letzter ? " letzter" : "")); el.setAttribute("cx", PL_CX); el.setAttribute("cy", -2); k.appendChild(el);
@@ -1759,6 +1766,7 @@ const Casino = (() => {
     if (!L.n) { if (!still) rDc(); return; }
     const z = abrechnen(L.ein, L.aus, L.dop); chips(z.zurueck - L.aus);
     const netto = z.zurueck - L.ein;
+    if (L.top) abz("volltreffer", 700);
     if (still) return;
     say(`${L.n} ${L.n === 1 ? "Ball" : "Bälle"}: ${netto >= 0 ? "+" : "−"}${fmt(Math.abs(netto))}${z.txt}`, netto > 0 ? "win" : netto < 0 ? "lose" : "");
     if (view === "dc" && $("detail").classList.contains("casino-page")) rDc();

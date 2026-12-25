@@ -239,6 +239,7 @@ window.Silvester = (() => {
     }
     function fertig() {
       laeuft = false; gezeigt = true;
+      if (typeof Badges !== "undefined") Badges.unlock("bleigiesser");
       q(".sv-text").innerHTML = `<b>${fig[0]}</b><p>${fig[2]}</p>`; main.textContent = "Nochmal gießen"; main.disabled = false; teil.hidden = false;
     }
     function giessen() {

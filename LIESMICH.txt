@@ -611,3 +611,6 @@ Version 284
 
 Version 285
 - Startseite: Skeleton, bis alles geladen ist, dann flüssig einblenden.
+
+Version 286
+- Neue Abzeichen für Silvester, Neujahr und Casino (Casino-Abzeichen geben keine Chips).

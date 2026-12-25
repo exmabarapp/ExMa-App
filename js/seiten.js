@@ -16,13 +16,16 @@ const BADGE_STUFEN = {
   zt: { name: "Dauerzapfer", unit: "Gläser", need: [200, 500, 1000, 2000], sum: true, txt: (n) => `Insgesamt ${fmtNum(n)} Gläser gezapft.` },
   zock: { name: "Dauerzocker", unit: "Runden", need: [100, 500, 1000, 2500], sum: true, txt: (n) => `Insgesamt ${fmtNum(n)} Runden Minispiele gespielt.` },
   tuer: { name: "Adventskalender", unit: "Türchen", need: [1, 5, 12, 20], sum: true, names: ["Erstes Türchen", "Naschkatze", "Plätzchenprofi", "Adventsprofi"], txt: (n) => (n === 1 ? "Dein erstes Türchen am eigenen Tag geöffnet." : `${n} Türchen jeweils am eigenen Tag geöffnet.`) },
+  high: { name: "Highroller", unit: "Chips", need: [10000, 100000, 1000000, 10000000], txt: (n) => `${fmtNum(n)} Chips im Casino gehabt.` },
   polt: { name: "Heimweg-Marathon", unit: "km", need: [2000, 5000, 10000, 21000], sum: true, km: true, txt: (n) => `Im Polnischen insgesamt ${n / 1000} km gelaufen.` }
 };
 const STUFE_FARBE = ["", "Grün", "Blau", "Rot", "Lila"];
 /* Wert einer Gruppe lesbar: 1.000 Becher, 2 km, 3 Clubabende */
 const stufeFmt = (g, n) => { const d = BADGE_STUFEN[g]; return d.km ? `${(Math.floor(n / 100) / 10).toLocaleString("de-DE")} km` : `${fmtNum(n)} ${n === 1 && g === "abende" ? "Clubabend" : d.unit}`; };
 /* Abzeichen, die erst ab einem Zeitpunkt in der Liste auftauchen (vorher geheim) */
-const BADGE_AB = { regenbogen: new Date(2026, 11, 24, 8, 0) };   /* Heiligabend: ab Öffnung des 24. Türchens */
+const BADGE_AB = { regenbogen: new Date(2026, 11, 24, 8, 0),   /* Heiligabend: ab Öffnung des 24. Türchens */
+  bleigiesser: new Date(2026, 11, 27), prosit: new Date(2026, 11, 27),
+  ...Object.fromEntries(["rad", "blackjack", "vollhaus", "schatz", "volltreffer", "high-1", "high-2", "high-3", "high-4"].map((id) => [id, new Date(2027, 0, 4, 20, 0)])) };
 const BADGE_LIST = [
   /* Gold – thematisch sortiert */
   {"id": "eiskalt", "name": "Eiskalt", "desc": "Bei der Vodka Night dabei.", "tier": 0, "cat": "Gold"},
@@ -35,6 +38,8 @@ const BADGE_LIST = [
   {"id": "endstation", "name": "Busfahrer Gold", "desc": "Alle 51 Karten richtig – Endstation!", "tier": 0, "cat": "Gold"},
   {"id": "zapfgold", "name": "Zapfmeister Gold", "desc": "Das Glas geschafft, bei dem 99 % gefordert sind.", "tier": 0, "cat": "Gold"},
   {"id": "sammgold", "name": "Sammler Gold", "desc": "Alle Abzeichen außer den goldenen gesammelt.", "tier": 0, "cat": "Gold"},
+  {"id": "prosit", "name": "Prosit Neujahr", "desc": "Am 1.1.2027 zwischen 0 und 1 Uhr die App geöffnet.", "tier": 0, "cat": "Gold", "einmal": true},
+  {"id": "neujahr", "name": "Neustart", "desc": "Bei der Neujahrsparty dabei.", "tier": 0, "cat": "Gold"},
   /* Am Abend – thematisch sortiert */
   {"id": "erste", "name": "Erste Runde", "desc": "Deinen ersten Drink eingetragen.", "tier": 1, "cat": "Am Abend"},
   {"id": "vorglueh", "name": "Vorglüher", "desc": "Vor 22 Uhr eingetragen.", "tier": 2, "cat": "Am Abend"},
@@ -78,6 +83,14 @@ const BADGE_LIST = [
   {"id": "milli", "name": "Millimeterarbeit", "desc": "Füllmenge über 99,900 %.", "tier": 4, "cat": "Minispiele"},
   {"id": "sauerei", "name": "Sauerei", "desc": "Beim Zapfmeister jede Glassorte einmal überlaufen lassen.", "tier": 3, "cat": "Minispiele"},
   "@zock",
+  /* Casino (und Silvester) – zeitlich begrenzt, zählen nicht für Sammler Gold */
+  {"id": "bleigiesser", "name": "Bleigießer", "desc": "An Silvester Blei gegossen.", "tier": 1, "cat": "Casino", "einmal": true},
+  {"id": "rad", "name": "Glückskind", "desc": "Am Glücksrad gedreht.", "tier": 1, "cat": "Casino", "einmal": true},
+  {"id": "blackjack", "name": "Blackjack!", "desc": "21 mit den ersten zwei Karten.", "tier": 2, "cat": "Casino", "einmal": true},
+  {"id": "vollhaus", "name": "Volles Haus", "desc": "Full House oder besser im Bilderpoker.", "tier": 3, "cat": "Casino", "einmal": true},
+  {"id": "schatz", "name": "Schatzsucher", "desc": "Mindestens ×10 im Diamantenfeld mitgenommen.", "tier": 3, "cat": "Casino", "einmal": true},
+  {"id": "volltreffer", "name": "Volltreffer", "desc": "Eine Kugel ins ×16-Fach beim Plinko.", "tier": 4, "cat": "Casino", "einmal": true},
+  "@high",
   /* Geheim – thematisch sortiert */
   {"id": "abgang", "name": "Polnischer Abgang", "desc": "Das geheime Spiel gefunden.", "tier": 2, "cat": "Geheim"},
   {"id": "heim", "name": "Heimgekommen", "desc": "Im Polnischen die Haustür erreicht.", "tier": 3, "cat": "Geheim"},
@@ -89,10 +102,10 @@ const BADGE_LIST = [
   {"id": "kleingedr", "name": "Kleingedrucktes", "desc": "Die Datenschutzerklärung bis ganz unten gelesen.", "tier": 3, "cat": "Geheim"}
 ].flatMap((b) => {
   if (typeof b !== "string") return [b];
-  const g = b.slice(1), d = BADGE_STUFEN[g], cat = { abende: "Treue", samm: "Treue", tuer: "Treue", polt: "Geheim" }[g] || "Minispiele";
-  return d.need.map((n, k) => ({ id: `${g}-${k + 1}`, name: d.names ? d.names[k] : `${d.name} ${STUFE_FARBE[k + 1]}`, desc: d.txt(n), tier: k + 1, cat, grp: g, lv: k + 1 }));
+  const g = b.slice(1), d = BADGE_STUFEN[g], cat = { abende: "Treue", samm: "Treue", tuer: "Treue", polt: "Geheim", high: "Casino" }[g] || "Minispiele";
+  return d.need.map((n, k) => ({ id: `${g}-${k + 1}`, name: d.names ? d.names[k] : `${d.name} ${STUFE_FARBE[k + 1]}`, desc: d.txt(n), tier: k + 1, cat, grp: g, lv: k + 1, einmal: g === "high" }));
 });
-const BADGE_CATS = ["Gold", "Am Abend", "Treue", "Minispiele", "Geheim"];
+const BADGE_CATS = ["Gold", "Am Abend", "Treue", "Minispiele", "Casino", "Geheim"];
 const Badges = (() => {
   const BMAP = Object.fromEntries(BADGE_LIST.map((b) => [b.id, b]));
   const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch { return d; } };
@@ -160,7 +173,7 @@ const Badges = (() => {
     if (sammBusy) return; sammBusy = true;
     try {
       stufe("samm", BADGE_LIST.filter((b) => have[b.id] && b.grp !== "samm").length);
-      if (BADGE_LIST.every((b) => b.cat === "Gold" || have[b.id])) unlock("sammgold");
+      if (BADGE_LIST.every((b) => b.cat === "Gold" || b.einmal || have[b.id])) unlock("sammgold");
     } finally { sammBusy = false; }
   }
   /* Zähler hochsetzen und gestufte Gesamt-Abzeichen prüfen */
@@ -172,7 +185,7 @@ const Badges = (() => {
     if (k === "runs") stufe("zock", log.tot.runs);
     if (k === "bus0" && log.tot.bus0 >= 5) unlock("pechvogel");
   }
-  const cur = (g) => g === "abende" ? log.visits.length : g === "samm" ? BADGE_LIST.filter((b) => have[b.id] && b.grp !== "samm").length : log.tot[{ bpt: "bp", bust: "bus", zt: "z", polt: "pol", zock: "runs" }[g]] || 0;
+  const cur = (g) => g === "high" ? log.tot.high || 0 : g === "abende" ? log.visits.length : g === "samm" ? BADGE_LIST.filter((b) => have[b.id] && b.grp !== "samm").length : log.tot[{ bpt: "bp", bust: "bus", zt: "z", polt: "pol", zock: "runs" }[g]] || 0;
   function stufe(g, n) {
     const reach = BADGE_STUFEN[g].need.filter((x) => n >= x).length;
     for (let k = 1; k < reach; k++) { const id = `${g}-${k}`; if (!have[id]) { have[id] = Date.now() - (reach - k); save(); } }
@@ -353,6 +366,7 @@ const Badges = (() => {
   function tick() {
     const now = new Date(), h = now.getHours();
     if (h >= 3 && h < 5) unlock("nacht");
+    if (now.getFullYear() === 2027 && now.getMonth() === 0 && now.getDate() === 1 && h === 0) unlock("prosit");
     try { if (matchMedia("(display-mode: standalone)").matches || navigator.standalone) unlock("hatapp"); } catch {}
     const ev = clubNow(now);
     if (ev) {
@@ -414,7 +428,8 @@ const Badges = (() => {
     if (i === 0) unlock("koenig");
   }
   return {
-    BMAP, chip, art, unlock, drink, played, board, card, tick, tally, _shot: shot,
+    BMAP, chip, art, unlock,
+    hoch(n) { if (n > (log.tot.high || 0)) { log.tot.high = n; save(); } stufe("high", n); }, drink, played, board, card, tick, tally, _shot: shot,
     /* Zapfmeister: diese Glassorte ist übergelaufen – Sauerei, wenn jede Sorte einmal dabei war */
     spill(name) {
       if (!log.tot.spill.includes(name)) { log.tot.spill.push(name); save(); }
