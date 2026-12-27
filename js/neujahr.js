@@ -228,7 +228,7 @@ window.NJ = (() => {
     /* ---- Happy Hour als Teilchenschrift ---- */
     const PTS = [];
     { const [, x] = make(W, H, 1); x.fillStyle = "#fff"; x.textAlign = "center";
-      [["HAPPY HOUR 22–23", 31, 326], ["1+1 MISCHE", 44, 312], ["GRATIS", 44, 240]].forEach(([txt, sz, w], i) => { x.font = `800 ${sz * ts}px 'Bricolage Grotesque'`; const m = x.measureText(txt).width; x.save(); x.translate(W / 2, LY[i]); x.scale(Math.min(1, w / m), 1); x.letterSpacing = i ? "0px" : "1.2px"; x.fillText(txt, 0, 0); x.restore(); });
+      [["HAPPY HOUR 22–23", 28, 292], ["1+1 MISCHE", 41, 280], ["GRATIS", 41, 220]].forEach(([txt, sz, w], i) => { x.font = `800 ${sz * ts}px 'Bricolage Grotesque'`; x.letterSpacing = i ? "0px" : "1.2px"; const m = x.measureText(txt).width; x.save(); x.translate(W / 2, LY[i]); x.scale(Math.min(1, w / m), 1); x.letterSpacing = i ? "0px" : "1.2px"; x.fillText(txt, i ? 0 : 0.6, 0); x.restore(); });
       const d = x.getImageData(0, 0, W, Math.ceil(H)).data, R = rng(9), step = 2.35 * (0.4 + 0.6 * ts);
       for (let y = LY[0] - 32; y < LY[2] + 12; y += y < LY[0] + 6 ? step * 0.86 : step) { const top = y < LY[0] + 6, sx = top ? step * 0.86 : step; for (let X = 14; X < 348; X += sx) if (d[((y | 0) * W + (X | 0)) * 4 + 3] > (top ? 140 : 110)) PTS.push({ top, x: X + (R() - 0.5) * (top ? 0.3 : 0.8), y: y + (R() - 0.5) * (top ? 0.3 : 0.8), d: R() * 0.8 + (X / W) * 0.45, j: R(), k: R() }); }
     }

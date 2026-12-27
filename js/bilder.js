@@ -510,6 +510,7 @@ const DRINKS = {
   diesel:  { glow: "#d98a2b", custom: true },  /* Diesel: Bier mit Cola, dahinter Cola- und Bierflasche */
   skinny:  { glow: "#b6e24a", custom: true },  /* Skinny Bitch: Longdrinkglas mit Eis und Limette */
   limoncello: { glow: "#ffd23f", custom: true },  /* Limoncello Spritz: Weinglas, Zitrone, Minze */
+  turbine: { glow: "#ff9a3d", custom: true },  /* Turbine: Krümmeltee mit Goldkrone, Windrad schwimmt im Glas */
   vorsatz: { glow: "#f2c46b", custom: true }   /* Vorsatzbrecher: Wodka-Mate mit Limette, goldener Halm */
 };
 /* Volltanken-Specials: Whiskey Sour (Bier mit Cola, dahinter Cola- und Bierflasche) und Skinny Bitch */
@@ -687,7 +688,32 @@ function vorsatzArt() {
       <rect x="-22" y="-2" width="12" height="4" fill="#0e0e0f" transform="rotate(20)"/></g>
   </svg>`;
 }
+/* Turbine: Krümmeltee mit Goldkrone, darin schwimmt ein Windrad */
+function turbineArt() {
+  const p = "dk" + (++drinkUid) + "_";
+  const glas = "M46 52 H114 L106 178 Q106 186 98 186 H62 Q54 186 54 178 Z";
+  const ice = [[63, 118, 18, -14], [98, 132, 20, 12], [70, 154, 17, 20]].map(([x, y, s, r]) => `<rect x="${-s / 2}" y="${-s / 2}" width="${s}" height="${s}" rx="4" fill="#fff" fill-opacity=".22" stroke="#fff" stroke-opacity=".7" transform="translate(${x} ${y}) rotate(${r})"/>`).join("");
+  const blatt = (a) => `<path d="M-2.6 -3 C-6 -14 -3 -28 0 -36 C2 -26 3 -14 2.6 -3 Z" fill="url(#${p}blade)" stroke="#8b97a8" stroke-width=".6" transform="rotate(${a})"/>`;
+  return `<svg viewBox="0 0 160 200" aria-hidden="true"><defs>
+    <linearGradient id="${p}liq" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc25a" stop-opacity=".85"/><stop offset=".55" stop-color="#e8791c" stop-opacity=".9"/><stop offset="1" stop-color="#a8420e" stop-opacity=".95"/></linearGradient>
+    <linearGradient id="${p}mast" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#dbe2ec"/><stop offset="1" stop-color="#8b97a8"/></linearGradient>
+    <linearGradient id="${p}blade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#c3ccd9"/></linearGradient></defs>
+    <ellipse cx="80" cy="190" rx="38" ry="5" fill="#000" opacity=".4"/>
+    <path d="${glas}" fill="#fff" fill-opacity=".06"/>
+    <path d="M50.5 94 H109.5 L104.5 176 Q104 183 97 183 H63 Q56 183 55.5 176 Z" fill="url(#${p}liq)"/>
+    ${ice}
+    <ellipse cx="80" cy="94" rx="29.5" ry="4" fill="#ffd486"/>
+    <path d="M68 93 V98 A12 3.4 0 0 0 92 98 V93 Z" fill="#c99a12"/><ellipse cx="80" cy="93" rx="12" ry="3.4" fill="#ffd23f"/>
+    <path d="M77.2 95 L78.8 40 H81.2 L82.8 95 Z" fill="url(#${p}mast)"/>
+    <ellipse cx="80" cy="95" rx="17" ry="3" fill="none" stroke="#fff6dc" stroke-width="1.2" opacity=".85"/>
+    <rect x="75" y="35" width="13" height="9" rx="4" fill="url(#${p}mast)"/>
+    <g transform="translate(80 39)"><g>${blatt(0)}${blatt(120)}${blatt(240)}<animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="4s" repeatCount="indefinite"/></g><circle r="4" fill="#fff" stroke="#8b97a8" stroke-width="1"/></g>
+    <path d="${glas}" fill="none" stroke="#fff" stroke-opacity=".65" stroke-width="1.6"/>
+    <path d="M55 62 L61 174" stroke="#fff" stroke-opacity=".45" stroke-width="3" stroke-linecap="round"/>
+  </svg>`;
+}
 function drinkArt(kind) {
+  if (kind === "turbine") return turbineArt();
    if (kind === "whiskey-sour") return whiskeySourArt();
   if (kind === "limoncello") return limoncelloArt();
   if (kind === "vorsatz") return vorsatzArt();

@@ -645,3 +645,7 @@ Version 294
 
 Version 295
 - Casino-Anmeldung: Teilnahmebedingungen und Datenschutz müssen akzeptiert werden.
+
+Version 296
+- Neujahrskachel: Happy-Hour-Funkenschrift schmaler
+- Drink "Turbine": Windrad schwimmt im Glas
