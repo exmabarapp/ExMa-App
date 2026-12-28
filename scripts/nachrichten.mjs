@@ -10,6 +10,6 @@ export const NACHRICHTEN = [
     text: "Ein Türchen, ein Minispiel, dann zurück an den Schreibtisch. Euer Rekord im Dezember wartet noch.", link: "#spiele" },
   { tag: "2026-12-19", zeit: "18:00", titel: "Psst … ExMa Royale 🎰",
     text: "Ab Januar gibt's ein Casino in der App: fünf Tische, und eure Abzeichen werden zu Chips.", link: "" },
-  { tag: "2026-12-28", zeit: "17:00", titel: "Zwischen den Jahren 🎆",
-    text: "Am 6. Januar starten wir mit der Neujahrsparty ins neue Jahr – und es gibt Limoncello.", link: "" }
+  { tag: "2026-12-28", zeit: "17:00", titel: "Unser Plan für Neujahr 🎆",
+    text: "Bleigießen jetzt in der App, Silvester läuft der Countdown, am 6.1. Neujahrsparty!", link: "" }
 ];
