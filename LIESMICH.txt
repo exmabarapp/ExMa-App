@@ -646,6 +646,9 @@ Version 294
 Version 295
 - Casino-Anmeldung: Teilnahmebedingungen und Datenschutz müssen akzeptiert werden.
 
+Version 299
+- Neuer Abend: Designs und Specials sind animiert (auch in der Vorschau)
+
 Version 298
 - Neuer Abend: 8 Oberdesigns plus Beerpong, eine Hauptfarbe bestimmt das Farbschema
 - Specials: Sprudelglas, Cocktail, Shot, Bier, Weinglas, jeweils mit eigener Farbe
