@@ -10,7 +10,7 @@ const obj = (p) => ({ type: "object", properties: p, required: Object.keys(p) })
 const SCHEMA = obj({
   titel: text, untertitel: text, vorlage: text,
   farben: obj({ night: text, night2: text, a1: text, a2: text, a3: text }),
-  specials: { type: "array", items: obj({ name: text, info: text, farbe: text, glas: text, deko: text }) },
+  specials: { type: "array", items: obj({ name: text, info: text, farbe: text, glas: text }) },
   hh: obj({ name: text, info: text })
 });
 
@@ -34,7 +34,7 @@ export default {
         messages: [
           { role: "system", content: "Du planst Clubabende für einen Studentenclub. Antworte auf Deutsch. titel: höchstens 2 kurze Wörter. untertitel: höchstens 6 Wörter. " +
             "vorlage: genau ein Kürzel aus dieser Liste: " + vorlagen + ". farben: Hex-Werte wie #1a2b3c; night und night2 sehr dunkel, a1, a2, a3 leuchtend. " +
-            "specials: genau 2 Getränke, info = Zutaten, farbe als Hex, glas: longdrink, kelch oder shot, deko: zitrone, limette, minze oder ohne. hh: eine Happy-Hour-Aktion. " +
+            "specials: genau 2 Getränke, info = Zutaten, farbe als Hex, glas: sprudel, cocktail, shot, bier oder wein. hh: eine Happy-Hour-Aktion. " +
             "Keine Marken, keine geschützten Figuren, nichts, was zum Wetttrinken auffordert." },
           { role: "user", content: JSON.stringify({ titel: d.titel, ideen: d.ideen, beerpongTurnier: !!d.turnier, vorhandeneGetraenke: d.specials }) }
         ],

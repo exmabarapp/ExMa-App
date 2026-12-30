@@ -4,7 +4,7 @@ Keine Passwörter oder Schlüssel in diese Datei schreiben (das Repo ist öffent
 
 ## Neuen Abend anlegen
 1. In der App ins Team einloggen, Kachel „Neuer Abend“.
-2. Titel, Datum, Farben, Vorlage, Specials und Happy Hour eintragen.
+2. Titel, Datum, Oberdesign, Hauptfarbe, Specials (Glas und Farbe) und Happy Hour eintragen.
 3. Beerpong-Turnier: Haken „Beerpong-Turnier einspielen“ setzen und den Link vom Google-Formular einfügen.
 4. „Vorschau ansehen“, dann „Veröffentlichen“. Alle sehen den Abend beim nächsten Öffnen der App.
 

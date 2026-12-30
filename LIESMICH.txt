@@ -646,6 +646,10 @@ Version 294
 Version 295
 - Casino-Anmeldung: Teilnahmebedingungen und Datenschutz müssen akzeptiert werden.
 
+Version 298
+- Neuer Abend: 8 Oberdesigns plus Beerpong, eine Hauptfarbe bestimmt das Farbschema
+- Specials: Sprudelglas, Cocktail, Shot, Bier, Weinglas, jeweils mit eigener Farbe
+
 Version 297
 - Team: Kachel „Neuer Abend“ (anlegen, ändern, löschen, Vorschau, Vorlagen, Beerpong-Turnier per Haken, Anmeldelink)
 - Push-Nachrichten kennen auch diese Abende, Sicherung nimmt „inhalte“ mit

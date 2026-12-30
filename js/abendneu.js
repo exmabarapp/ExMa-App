@@ -3,9 +3,8 @@ let anId = null;   /* gerade bearbeiteter Abend, null = neu */
 const anSpecial = (i) => `<fieldset class="an-sp"><legend>Specialdrink ${i + 1}${i ? " (optional)" : ""}</legend>
   <input id="anS${i}name" maxlength="30" placeholder="Name"><input id="anS${i}info" maxlength="80" placeholder="Was ist drin?">
   <div class="an-2"><input id="anS${i}preis" inputmode="decimal" placeholder="Preis in €"><label class="an-f">Farbe<input type="color" id="anS${i}farbe" value="#ff9f2e"></label></div>
-  <div class="an-2"><select id="anS${i}glas"><option value="longdrink">Longdrinkglas</option><option value="kelch">Weinglas</option><option value="shot">Shotglas</option></select>
-  <select id="anS${i}deko"><option value="zitrone">Zitrone</option><option value="limette">Limette</option><option value="minze">Minze</option><option value="ohne">ohne Deko</option></select></div></fieldset>`;
-const AN_FARBEN = ["night", "night2", "a1", "a2", "a3"];
+  <select id="anS${i}glas">${AN_GLAESER.map(([k, n]) => `<option value="${k}">${n}</option>`).join("")}</select></fieldset>`;
+const AN_GLAESER = [["sprudel", "Sprudelglas mit Zitrone"], ["cocktail", "Cocktail mit Eis & Schirmchen"], ["shot", "Shot"], ["bier", "Bier"], ["wein", "Weinglas"]];
 function renderAbendNeu() {
   if (!teamAuthed) { location.hash = "team"; return; }
   anId = null;
@@ -21,9 +20,8 @@ function renderAbendNeu() {
 
       <label class="an-f">Ideen fürs Design (für die KI)<textarea id="anIdeen" rows="2" maxlength="300" placeholder="z. B. 90er, viel Pink, Discokugel"></textarea></label>
       <button type="button" class="adv-btn an-ki" id="anKi">✨ KI-Vorschläge holen</button>
-      <label class="an-f">Vorlage<select id="anVorlage">${VORLAGEN.map(([k, n]) => `<option value="${k}">${n}</option>`).join("")}</select></label>
-      <label class="an-f">Farbschema<select id="anPalette"><option value="">eigene Farben</option>${PALETTEN.map((p, i) => `<option value="${i}">${p[0]}</option>`).join("")}</select></label>
-      <div class="an-farben">${[["night", "Hintergrund"], ["night2", "Licht"], ["a1", "Akzent"], ["a2", "Fläche"], ["a3", "Knall"]].map(([k, n]) => `<label>${n}<input type="color" id="anF${k}"></label>`).join("")}</div>
+      <label class="an-f">Oberdesign<select id="anVorlage">${VORLAGEN.map(([k, n]) => `<option value="${k}">${n}</option>`).join("")}</select></label>
+      <label class="an-f">Hauptfarbe<input type="color" id="anFarbe"></label>
 
       ${[0, 1, 2].map(anSpecial).join("")}
 
@@ -45,12 +43,11 @@ function renderAbendNeu() {
     <details class="cbox team tm-acc"><summary><span>KI einrichten <small>einmalig</small></span></summary>
       <div class="adv-form"><input id="anKiUrl" type="url" placeholder="https://….workers.dev"><button type="button" class="adv-btn" id="anKiSave">Adresse speichern</button>
       <small>Anleitung: docs/UEBERGABE.md im GitHub-Projekt.</small></div></details>`);
-  anFarben(0);
+  anFarbe();
   $("anKiUrl").value = Abende.ki();
   anListe();
   Abende.laden().then(() => { if ($("anListe")) { anListe(); if (!$("anKiUrl").value) $("anKiUrl").value = Abende.ki(); } });
-  $("anPalette").addEventListener("change", (e) => { if (e.target.value !== "") anFarben(+e.target.value); });
-  AN_FARBEN.forEach((k) => $("anF" + k).addEventListener("input", () => { $("anPalette").value = ""; }));
+  $("anVorlage").addEventListener("change", anFarbe);
   $("anZeigen").addEventListener("click", anVorschau);
   $("anKi").addEventListener("click", anKi);
   $("anForm").addEventListener("submit", anSpeichern);
@@ -62,20 +59,21 @@ function renderAbendNeu() {
 }
 const anMelden = (t) => { const m = $("anMsg"); if (m) { m.textContent = t; m.scrollIntoView({ block: "nearest" }); } };
 const anFehler = (e) => { console.warn(e); anMelden(e && e.code === "permission-denied" ? "Nicht erlaubt: Sind die neuen Firestore-Regeln veröffentlicht?" : "Hat nicht geklappt – Internet da?"); };
-function anFarben(i) { $("anPalette").value = String(i); AN_FARBEN.forEach((k, n) => { $("anF" + k).value = PALETTEN[i][n + 1]; }); }
+/* Jedes Oberdesign bringt eine Startfarbe mit */
+function anFarbe() { const x = VORLAGEN.find((v) => v[0] === $("anVorlage").value); if (x) $("anFarbe").value = x[2]; }
 function anLesen() {
   const w = (id) => $(id).value.trim();
   return { titel: w("anTitel"), untertitel: w("anUnter"), datum: w("anDatum"), beginn: w("anBeginn"), ende: w("anEnde"), ab: w("anAb"), ideen: w("anIdeen"),
-    vorlage: w("anVorlage"), farben: Object.fromEntries(AN_FARBEN.map((k) => [k, w("anF" + k)])),
-    specials: [0, 1, 2].map((i) => Object.fromEntries(["name", "info", "preis", "farbe", "glas", "deko"].map((k) => [k, w(`anS${i}${k}`)]))).filter((s) => s.name),
+    vorlage: w("anVorlage"), farbe: w("anFarbe"),
+    specials: [0, 1, 2].map((i) => Object.fromEntries(["name", "info", "preis", "farbe", "glas"].map((k) => [k, w(`anS${i}${k}`)]))).filter((s) => s.name),
     hh: Object.fromEntries(["name", "info", "von", "bis", "preis", "statt"].map((k) => [k, w("anH" + k)])),
     ablauf: w("anAblauf"), turnier: $("anTurnier").checked, link: w("anLink") };
 }
 function anFuellen(d) {
   const s = (id, v) => { $(id).value = v == null ? "" : v; };
   s("anTitel", d.titel); s("anUnter", d.untertitel); s("anDatum", d.datum); s("anBeginn", d.beginn || "21:00"); s("anEnde", d.ende || "03:00"); s("anAb", d.ab); s("anIdeen", d.ideen);
-  s("anVorlage", d.vorlage || "disco"); $("anPalette").value = ""; AN_FARBEN.forEach((k) => { if (d.farben && d.farben[k]) s("anF" + k, d.farben[k]); });
-  [0, 1, 2].forEach((i) => { const x = (d.specials || [])[i] || {}; s(`anS${i}name`, x.name); s(`anS${i}info`, x.info); s(`anS${i}preis`, x.preis); s(`anS${i}farbe`, x.farbe || "#ff9f2e"); s(`anS${i}glas`, x.glas || "longdrink"); s(`anS${i}deko`, x.deko || "zitrone"); });
+  s("anVorlage", VORLAGEN.some((v) => v[0] === d.vorlage) ? d.vorlage : "disco"); s("anFarbe", d.farbe || (d.farben && d.farben.a1) || "#c86bff");
+  [0, 1, 2].forEach((i) => { const x = (d.specials || [])[i] || {}; s(`anS${i}name`, x.name); s(`anS${i}info`, x.info); s(`anS${i}preis`, x.preis); s(`anS${i}farbe`, x.farbe || "#ff9f2e"); s(`anS${i}glas`, { longdrink: "sprudel", kelch: "cocktail" }[x.glas] || x.glas || "sprudel"); });
   const h = d.hh || {}; s("anHname", h.name); s("anHinfo", h.info); s("anHvon", h.von || "22:00"); s("anHbis", h.bis || "23:00"); s("anHpreis", h.preis); s("anHstatt", h.statt);
   s("anAblauf", d.ablauf); $("anTurnier").checked = !!d.turnier; s("anLink", d.link);
 }
@@ -140,11 +138,9 @@ async function anKi() {
     if (!neu.titel) neu.titel = x.titel;
     if (!neu.untertitel) neu.untertitel = x.untertitel;
     if (VORLAGEN.some((v) => v[0] === x.vorlage)) neu.vorlage = x.vorlage;
-    neu.farben = { ...d.farben, ...(x.farben || {}) };
+    if (x.farben && /^#[0-9a-f]{6}$/i.test(x.farben.a1)) neu.farbe = x.farben.a1;
     if (!neu.specials.length) neu.specials = x.specials || [];
     if (!neu.hh.name && x.hh) neu.hh = { ...neu.hh, name: x.hh.name, info: x.hh.info };
-    const ev = abendAusDaten("vorschau", { ...neu, datum: neu.datum || "2030-01-01", titel: neu.titel || "Clubabend" });   /* Werte säubern */
-    neu.farben = ev.farben;
     anFuellen(neu);
     anMelden("Vorschläge eingetragen – bitte prüfen (Preise selbst eintragen).");
     if (neu.datum) anVorschau();
