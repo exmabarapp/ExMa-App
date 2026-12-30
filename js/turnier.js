@@ -23,13 +23,23 @@ const KO_ROUNDS = [
   { rd: "Finale", keys: ["F"], timed: false }
 ];
 
+/* Turnier eines selbst angelegten Abends (Haken „Beerpong-Turnier“): der laufende/nächste, sonst der letzte; sonst Miami */
+function tnWahl(spaeter) {
+  const t = EVENTS.filter((e) => e.turnier && e.eigen), ev = t.find((e) => !isPast(e)) || t[t.length - 1];
+  const id = ev ? ev.id : "miami";
+  if (id === TURNIER.id) return;
+  if (spaeter) TStore.reset();
+  TURNIER.id = id; TURNIER.event = ev ? ev.id : "miami-vibes";
+}
+tnWahl();
+
 /* ---- Speicher: Firebase (live) oder lokal auf dem Gerät ---- */
 const TStore = (() => {
-  const LKEY = "exmaTurnier_" + TURNIER.id, DEL = { del: true }, subs = new Set();
+  const LKEY = () => "exmaTurnier_" + TURNIER.id, DEL = { del: true }, subs = new Set();
   let data = null, unsub = null, wanted = false, retry = null;
   const ref = () => FB.db.doc("turnier/" + TURNIER.id);
   const emit = () => subs.forEach((f) => f(data));
-  const local = () => { try { return JSON.parse(localStorage.getItem(LKEY) || "{}"); } catch { return {}; } };
+  const local = () => { try { return JSON.parse(localStorage.getItem(LKEY()) || "{}"); } catch { return {}; } };
   function setPath(o, path, v) {
     const ks = path.split("."); ks.slice(0, -1).forEach((k) => { if (!o[k] || typeof o[k] !== "object" || Array.isArray(o[k])) o[k] = {}; o = o[k]; });
     if (v === DEL) delete o[ks[ks.length - 1]]; else o[ks[ks.length - 1]] = v;
@@ -49,6 +59,7 @@ const TStore = (() => {
   return {
     DEL,
     get data() { return data; },
+    reset() { this.stop(); data = null; },
     start() { wanted = true; tryStart(); },
     stop() { wanted = false; clearTimeout(retry); if (unsub) unsub(); unsub = null; },
     on(fn) { subs.add(fn); if (data) fn(data); return () => subs.delete(fn); },
@@ -59,7 +70,7 @@ const TStore = (() => {
     },
     /* patch: { "erg.A10": [7, 4] } – Punkte im Schlüssel = verschachtelte Felder */
     async save(patch) {
-      if (!Live.remote) { data = data || local(); for (const [k, v] of Object.entries(patch)) setPath(data, k, v); localStorage.setItem(LKEY, JSON.stringify(data)); emit(); return; }
+      if (!Live.remote) { data = data || local(); for (const [k, v] of Object.entries(patch)) setPath(data, k, v); localStorage.setItem(LKEY(), JSON.stringify(data)); emit(); return; }
       const out = {};
       for (const [k, v] of Object.entries(patch)) out[k] = v === DEL ? FB.fv.delete() : v;
       try { await ref().update(out); }
@@ -70,7 +81,7 @@ const TStore = (() => {
       }
     },
     async replace(obj) {
-      if (!Live.remote) { data = obj; localStorage.setItem(LKEY, JSON.stringify(obj)); emit(); return; }
+      if (!Live.remote) { data = obj; localStorage.setItem(LKEY(), JSON.stringify(obj)); emit(); return; }
       await ref().set(obj);
     }
   };

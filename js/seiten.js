@@ -1663,6 +1663,7 @@ function routeInner() {
   if (id === "advent") { setMenu(false); renderAdvent(); show(true); return; }
   if (id === "casino") { setMenu(false); Casino.open(); show(true); return; }
   if (id === "advent-team") { setMenu(false); renderAdventTeam(); show(true); return; }
+  if (id === "abend-neu") { setMenu(false); renderAbendNeu(); show(true); return; }
   if (id === "casino-stat") { setMenu(false); renderCasinoStat(); show(true); return; }
   if (id === "nutzung") { setMenu(false); renderNutzungTeam(); show(true); return; }
   if (id === "turnier") { renderTurnier(); show(true); return; }
@@ -1710,7 +1711,7 @@ function tabFor(id) {
   if (id === "advent" || id === "casino") return "start";
   return null;
 }
-const TAB_HIDE = ["team", "turnier-team", "advent-team", "casino-stat", "nutzung", "dj", "polnischen"];
+const TAB_HIDE = ["team", "turnier-team", "advent-team", "abend-neu", "casino-stat", "nutzung", "dj", "polnischen"];
 let tabMode = "", tabAva = "";
 function tabbarRender() {
   const bar = $("tabbar"); if (!bar) return;
@@ -1971,6 +1972,7 @@ function renderLegal(which) {
       <p><b>Casino:</b> Wer im Casino mitspielt, steht mit dem gewählten Namen, Studiengang, Matrikel und Chip-Stand in der Rangliste. Außerdem zählt die App, wie gespielt wird (Spiel, Einsätze, Gewinne, genutzte Extras, Uhrzeit, Matrikel). Für die Auswertung werden Tages-Summen ohne Namen gespeichert. Zusätzlich wird pro Spieler ein Spielverlauf gespeichert (Start-Chips, Zu- und Abgänge, je Spiel Runden, Einsätze, Gewinne), um Manipulation zu erkennen. Beides sieht nur das Clubteam (Art. 6 Abs. 1 lit. f DSGVO). Auffällige Chip-Stände kann das Clubteam vom Gewinn ausschließen.</p>
       <p><b>Fotos der Clubabende:</b> Die Fotos eines Abends liegen in einem Ordner bei Google Drive (Google Ireland Limited). Wenn Sie die Fotos in der App ansehen, lädt Ihr Gerät die Bilder und die Liste der Fotos direkt von Servern von Google. Dabei wird Ihre IP-Adresse an Google übertragen. Wir erfahren nicht, wer welche Fotos ansieht. Wenn Sie auf einem Foto zu sehen sind und es entfernt haben möchten, tippen Sie im Vollbild auf „Entfernen lassen“ oder schreiben Sie an ${mail}. Wir löschen es umgehend (Art. 17 und Art. 21 DSGVO).</p>
       <p><b>Musikwünsche:</b> Wenn Sie am Clubabend einen Song wünschen, für einen Wunsch stimmen oder bei der Stimmung abstimmen, speichern wir Titel, Interpret, Albumbild-Adresse und die zufällige Kennung Ihres Geräts (kein Name, keine E-Mail) in unserer Datenbank (Google Firebase, Frankfurt). Die Wunschliste ist für alle Gäste sichtbar, ohne Angabe, wer gewünscht hat. Für die Songsuche wird Ihr Suchbegriff direkt an die iTunes-Suche von Apple (Apple Inc.) geschickt, dabei wird Ihre IP-Adresse an Apple übertragen; Albumbilder werden von Apple-Servern geladen.</p>
+      <p><b>KI-Vorschläge (nur Clubteam):</b> Legt das Team in der App einen Abend an und nutzt dabei die KI-Vorschläge, werden Titel, Ideen und Getränkenamen an einen eigenen Dienst bei Cloudflare (Cloudflare, Inc., USA) geschickt und dort von einem KI-Modell verarbeitet. Zur Prüfung, ob die Anfrage vom Team kommt, wird der Anmeldeschlüssel des Teamkontos mitgeschickt. Daten von Gästen werden dabei nicht übertragen. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO.</p>
       <p><b>Benachrichtigungen:</b> Nur wenn Sie auf der Ich-Seite „Benachrichtigungen erlauben“ antippen und zustimmen, meldet Ihr Browser die App bei Firebase Cloud Messaging (Google Ireland Limited) an. Dabei entsteht eine zufällige Empfangsadresse für Ihr Gerät, über die wir Hinweise zu Clubabenden schicken können. Damit diese Hinweise automatisch verschickt werden können (z. B. am Tag eines Clubabends oder bei einer Absage), speichern wir diese Adresse in Firebase – ohne Namen oder andere Angaben, wir erfahren also nicht, wer Sie sind. Den Versand übernimmt ein automatischer Ablauf bei GitHub (GitHub Inc., USA), der dafür auf diese Adressen zugreift. Ungültige Adressen löschen wir automatisch. Rechtsgrundlage ist Ihre Einwilligung (Art. 6 Abs. 1 lit. a DSGVO). Abschalten können Sie die Benachrichtigungen jederzeit in den Einstellungen Ihres Handys bzw. Browsers.</p>
       <h3>7. Kontakt per E-Mail</h3>
       <p>Wenn Sie uns schreiben, verwenden wir Ihre Angaben nur, um Ihre Anfrage zu beantworten (Art. 6 Abs. 1 lit. f DSGVO), und löschen sie, wenn sie nicht mehr gebraucht werden.</p>

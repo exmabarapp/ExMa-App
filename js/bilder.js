@@ -713,6 +713,7 @@ function turbineArt() {
   </svg>`;
 }
 function drinkArt(kind) {
+  if (typeof eigenerDrink === "function" && String(kind).startsWith("x-")) { const s = eigenerDrink(kind); if (s) return s; }
   if (kind === "turbine") return turbineArt();
    if (kind === "whiskey-sour") return whiskeySourArt();
   if (kind === "limoncello") return limoncelloArt();

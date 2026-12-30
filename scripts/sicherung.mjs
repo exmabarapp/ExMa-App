@@ -17,7 +17,7 @@ const db = admin.firestore();
 
 const SAMMLUNGEN = ["live", "advent", "adventName", "adventT", "adventEinl", "adventZiehung", "adventGewinn",
   "casino", "casinoTest", "beerpong", "busfahrer", "zapfmeister", "polnischen", "turnier", "musik", "musikSperre",
-  "musikSperreInfo", "wuensche", "nutzung", "team"];
+  "musikSperreInfo", "wuensche", "nutzung", "team", "inhalte"];
 /* Zeitstempel und Sonderfelder in JSON-taugliche Werte umwandeln */
 const roh2 = (v) => {
   if (v && typeof v.toDate === "function") return { __zeit: v.toDate().toISOString() };

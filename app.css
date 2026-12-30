@@ -4010,3 +4010,28 @@ button:not(:disabled):active, a.tile:active, a.mtile:active, a.adv-tile:active, 
 #csPop .cs-anm { max-height: calc(100dvh - 40px - env(safe-area-inset-top, 0px)); overflow-y: auto; overscroll-behavior: contain; }
 #csAnmForm .advt-chk { display: flex; flex-direction: row; align-items: flex-start; gap: 10px; font: 600 12px/1.45 var(--f-body); text-align: left; }
 #csAnmForm .advt-chk input { flex: none; width: 20px; height: 20px; min-height: 0; margin: 0; padding: 0; accent-color: #C8A951; }
+
+/* ===== Team: Neuer Abend ===== */
+.an-form label.an-f { display: grid; gap: 5px; font: 700 12px var(--f-body); color: rgba(255,255,255,.7); min-width: 0; }
+.an-form input, .an-form select, .an-form textarea { width: 100%; min-width: 0; box-sizing: border-box; }
+.an-form select, .an-form textarea { padding: 11px 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,.2); background: #14090c; color: #fff; font: 600 16px var(--f-body); }
+.an-form textarea { resize: vertical; }
+.an-form input[type="color"] { height: 42px; padding: 4px; }
+.an-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.an-sp { display: grid; gap: 8px; margin: 0; padding: 10px; min-width: 0; border-radius: 14px; border: 1px solid rgba(255,255,255,.16); }
+.an-sp legend { padding: 0 6px; font: 800 13px var(--f-body); }
+.an-farben { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.an-farben label { display: grid; gap: 4px; justify-items: center; font: 700 10px var(--f-body); color: rgba(255,255,255,.6); }
+.an-check { display: flex; align-items: center; gap: 10px; font: 700 14px var(--f-body); }
+.an-form .an-check input { width: 22px; height: 22px; flex: none; }
+.an-form .adv-btn.an-zweit, .an-form .adv-btn.an-ki { background: transparent; color: #ffd68a; border: 1px solid #ffd68a; }
+.an-kachel { position: relative; height: 430px; overflow: hidden; isolation: isolate; border-radius: 24px; border: 1px solid; }
+.an-drinks #s-karte { display: none; }
+.an-msg { margin: 0; font: 700 13.5px/1.4 var(--f-body); color: #ffd68a; }
+.an-msg:empty { display: none; }
+.an-zeile { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--c-line); }
+.an-zeile span { flex: 1; min-width: 0; display: grid; }
+.an-zeile small, .an-leer { color: var(--c-dim); font-size: 12px; }
+.an-zeile button { flex: none; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--c-line); background: transparent; color: #fff; font: 700 12px var(--f-body); }
+.an-form > *, .an-vorschau > * { min-width: 0; }
+.an-vorschau { overflow: hidden; }

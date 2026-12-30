@@ -593,7 +593,7 @@ async function initFirebase() {
       const team = !u.isAnonymous && !!u.email;
       if (team !== teamAuthed) { teamAuthed = team; renderTeam(); if (document.querySelector(".ich-page")) renderIchPage(); }
       if (team) teamPruefen().catch(() => {});
-      if (!FB.ready) { FB.ready = true; Live.goRemote(); fillBest(document); if (Push.stand() === "an") Push.an(false).catch(() => {}); }
+      if (!FB.ready) { FB.ready = true; if (typeof Abende !== "undefined") Abende.laden(); Live.goRemote(); fillBest(document); if (Push.stand() === "an") Push.an(false).catch(() => {}); }
     });
   } catch (e) { console.warn("Firebase nicht erreichbar, lokaler Modus", e); FB.off = true; fillBest(document); }
 }
@@ -618,7 +618,7 @@ const Live = (() => {
   const emit = (changed) => { const st = toState(flat); subs.forEach((fn) => fn(st, changed)); };
   const statsRef = () => FB.db.doc("live/stats");
   const page = () => location.hash.slice(1);
-  const OTHER = ["casino", "advent", "advent-team", "casino-stat", "nutzung", "fotowand", "musik", "dj", "ranking", "team", "beerpong", "beerpong2", "busfahrer", "zapfmeister", "polnischen", "abzeichen", "impressum", "datenschutz", "paypal", "wuensche"];
+  const OTHER = ["casino", "advent", "advent-team", "abend-neu", "casino-stat", "nutzung", "fotowand", "musik", "dj", "ranking", "team", "beerpong", "beerpong2", "busfahrer", "zapfmeister", "polnischen", "abzeichen", "impressum", "datenschutz", "paypal", "wuensche"];
   const menuVisible = () => { const id = page(); return !id || (!OTHER.includes(id) && !id.startsWith("fotos-") && !EVENTS.some((e) => e.id === id)); };
   const interval = () => (tresen ? 60000 : LIVE_POLL[page()] || (menuMs && menuVisible() ? menuMs : 0));
   const wanted = () => remote && !document.hidden && interval();
@@ -1304,6 +1304,7 @@ function renderTeam() {
     <div class="tm-launch" role="group" aria-label="Starten">
       <button type="button" class="tm-go" id="tTresen"><span aria-hidden="true">🖥️</span><b>Tresen</b><small>Vollbild am Laptop</small></button>
       <a class="tm-go" href="#dj"><span aria-hidden="true">🎧</span><b>DJ-Pult</b><small>Musikwünsche</small></a>
+      <a class="tm-go" href="#abend-neu"><span aria-hidden="true">✨</span><b>Neuer Abend</b><small>Anlegen &amp; veröffentlichen</small></a>
       <a class="tm-go" href="#turnier-team"><span aria-hidden="true">🏆</span><b>Turnier</b><small>Turnierleitung</small></a>
       <a class="tm-go" href="#casino"><span aria-hidden="true">🎰</span><b>Casino</b><small>Test, nur fürs Team</small></a>
       <a class="tm-go" href="#casino-stat"><span aria-hidden="true">📈</span><b>Casino-Analyse</b><small>Spiele, Chips, Matrikel</small></a>

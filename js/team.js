@@ -280,7 +280,7 @@ function fitTitle(el, max) {
   el.style.fontSize = max + "px";
   const ps = getComputedStyle(el.parentElement);
   const avail = el.parentElement.clientWidth - parseFloat(ps.paddingLeft) - parseFloat(ps.paddingRight);
-  const widest = Math.max(...[...el.children].map((s) => s.getBoundingClientRect().width));
+  const widest = Math.max(...[...el.children].map((s) => Math.max(s.getBoundingClientRect().width, s.scrollWidth)));
   if (widest > avail) el.style.fontSize = Math.floor(max * avail / widest) + "px";
 }
 function fitAll() {

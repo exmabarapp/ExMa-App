@@ -1,5 +1,5 @@
 /* Automatische Benachrichtigungen – läuft alle 10 Minuten über GitHub Actions (.github/workflows/benachrichtigungen.yml).
-   Liest die Abende (EVENTS) aus js/abende.js, die Türchen aus Firestore „advent“ und feste Nachrichten aus scripts/nachrichten.mjs.
+   Liest die Abende (EVENTS) aus js/abende.js, die in der App angelegten aus Firestore „inhalte/abende“, die Türchen aus Firestore „advent“ und feste Nachrichten aus scripts/nachrichten.mjs.
    Geht an alle Geräte in Firestore „push“. Was verschickt wurde, steht in „pushlog“ – jede Nachricht nur einmal.
 
    Damit niemand zugespammt wird:
@@ -28,7 +28,23 @@ const NEU_AB = "2026-12-07";   /* Vorfreude, Advent, feste Nachrichten und 3-Stu
 const js = readFileSync(new URL("../js/abende.js", import.meta.url), "utf8");
 const a = js.indexOf("const EVENTS = ["), b = js.indexOf("\n];", a);
 if (a < 0 || b < 0) throw new Error("EVENTS nicht gefunden");
-const EVENTS = new Function("return " + js.slice(a + "const EVENTS = ".length, b + 2))()
+const ausCode = new Function("return " + js.slice(a + "const EVENTS = ".length, b + 2))();
+
+/* Abende, die das Team in der App angelegt hat (Firestore „inhalte/abende“, öffentlich lesbar).
+   Geprüft werden sie mit demselben Code wie in der App (js/eigene.js). Klappt das Laden nicht, gelten nur die Abende aus dem Code. */
+async function teamAbende() {
+  try {
+    const q = readFileSync(new URL("../js/eigene.js", import.meta.url), "utf8");
+    const block = q.slice(q.indexOf("/* DATEN-ANFANG */"), q.indexOf("/* DATEN-ENDE */"));
+    const aus = new Function(block + "\nreturn abendeAusJson;")();
+    const r = await fetch("https://firestore.googleapis.com/v1/projects/exma-bar-app/databases/(default)/documents/inhalte/abende",
+      { signal: AbortSignal.timeout(15000) });
+    if (r.status === 404) return [];
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    return aus((await r.json()).fields?.json?.stringValue);
+  } catch (e) { console.log(`Abende aus der App nicht geladen (${e.message})`); return []; }
+}
+const EVENTS = [...ausCode, ...(await teamAbende()).filter((t) => !ausCode.some((c) => c.id === t.id))]
   .filter((e) => !e.ab || Date.now() >= Date.parse(e.ab));
 
 /* ---- Zeit in Deutschland ---- */

@@ -646,6 +646,12 @@ Version 294
 Version 295
 - Casino-Anmeldung: Teilnahmebedingungen und Datenschutz müssen akzeptiert werden.
 
+Version 297
+- Team: Kachel „Neuer Abend“ (anlegen, ändern, löschen, Vorschau, Vorlagen, Beerpong-Turnier per Haken, Anmeldelink)
+- Push-Nachrichten kennen auch diese Abende, Sicherung nimmt „inhalte“ mit
+- KI-Vorschläge über eigenen Cloudflare-Worker (freiwillig), Anleitung in docs/UEBERGABE.md
+- Neue firestore.rules veröffentlichen!
+
 Version 296
 - Neujahrskachel: Happy-Hour-Funkenschrift schmaler
 - Drink "Turbine": Windrad schwimmt im Glas
